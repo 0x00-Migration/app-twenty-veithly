@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { lstatSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve } from 'node:path';
+import { verifyFrontendBuild } from './frontend-provenance.mjs';
 
 const root = resolve('.acde');
 const lock = JSON.parse(readFileSync('upstream.lock.json', 'utf8'));
@@ -40,6 +41,7 @@ for (const bin of ['postgres/usr/lib/postgresql/16/bin/postgres', 'postgres/usr/
 }
 assert.ok(readFileSync(join(root, 'backend/vendor/native/postgres/usr/share/postgresql/16/postgresql.conf.sample')).length > 0);
 const frontHtml = readFileSync(join(root, 'backend/vendor/twenty/front/index.html'), 'utf8');
+verifyFrontendBuild(process.cwd(), join(root, 'web'), Buffer.from(frontHtml));
 assert.match(frontHtml, /<html/i);
 const frontReferences = [...frontHtml.matchAll(/(?:src|href)="(\/assets\/[^\"]+\.(?:js|css))"/g)].map(match => match[1]);
 assert.ok(frontReferences.some(path => path.endsWith('.js')), 'The bootstrap must reference an actual entry module.');

@@ -1,9 +1,11 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { verifyFrontendBuild } from './frontend-provenance.mjs';
 
 const source = resolve('build/upstream/packages/twenty-front/build');
 const target = resolve('public');
 const marker = resolve(target, '.dopame-generated');
+verifyFrontendBuild(process.cwd(), source, readFileSync(resolve(source, 'index.html')));
 if (existsSync(target) && !existsSync(marker)) throw new Error('Refusing to replace an unmarked public directory.');
 if (existsSync(marker)) rmSync(target, { recursive: true });
 mkdirSync(target, { recursive: true });

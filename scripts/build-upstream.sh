@@ -27,8 +27,9 @@ docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" -e HOME=/tmp \
 docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" -e HOME=/tmp \
   -e VITE_DISABLE_TYPESCRIPT_CHECKER=true -e VITE_DISABLE_ESLINT_CHECKER=true \
   -e REACT_APP_SERVER_BASE_URL=http://acde.local -e NODE_OPTIONS=--max-old-space-size=5000 \
+  -v "$PWD:/adapter:ro" \
   -v "$PWD/build/upstream:/work" -w /work/packages/twenty-front "$image" \
-  node ../../node_modules/vite/bin/vite.js build
+  node /adapter/scripts/build-front.mjs /work
 docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" -e HOME=/tmp \
   -v "$PWD:/adapter" -w /adapter "$image" sh -c 'node scripts/compile-server.mjs && node scripts/test-upstream.mjs'
 node scripts/stage-front.mjs

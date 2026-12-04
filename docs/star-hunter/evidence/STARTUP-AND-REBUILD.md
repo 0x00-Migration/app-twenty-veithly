@@ -73,3 +73,20 @@ Logs: `artifacts/lazy-google-{unit,build,package}.log`, accompanying exit files,
 and `artifacts/persistent-yarn-retrieval.{log,exit}`. The new full source rebuild,
 native UI revision check, installed-OS UI and genuine system-agent approval must
 be recorded separately when they actually finish.
+
+## Stale incremental frontend discovered before release
+
+The incremental package's bootstrap and assets agreed with each other, but its
+entry `index-BRtm6o3u.js` predated the committed persistent **Open record** control.
+Thus an existing-file check alone was insufficient, and its API passes must not
+be promoted to a current-source UI pass. No such incremental archive is the final
+release artifact.
+
+The Vite build now records a deterministic digest of all declared frontend adapter
+inputs and the actual compiled JS/CSS files. Staging and payload audit verify that
+record, the exact bootstrap HTML and every recorded asset. The record is created
+only after a successful Vite execution with unchanged inputs, not while staging
+an old build directory. A regression rejects absent provenance, changed source,
+different bootstrap HTML, changed compiled code and escaping asset paths. A fresh
+source build is required to produce the new provenance; old generated assets are
+not re-labelled. With this regression, the unit suite contains 25 tests.
