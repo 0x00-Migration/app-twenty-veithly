@@ -117,9 +117,9 @@ try {
     console.log('PASS native relationship UI: real cross-company mismatch and saved local audit.');
   }
   const errors = await session.console({ level: 'errors', since: before.next });
-  await writeFile(join(output, 'tools-console.json'), JSON.stringify(errors, null, 2));
+  await writeFile(join(output, verifyOnly ? 'tools-restart-console.json' : 'tools-console.json'), JSON.stringify(errors, null, 2));
   assert.equal(errors.entries.length, 0, 'Tools produced new console errors.');
-  await writeFile(join(output, 'tools-file-receipts.json'), JSON.stringify(receipts, null, 2));
+  if (!verifyOnly) await writeFile(join(output, 'tools-file-receipts.json'), JSON.stringify(receipts, null, 2));
   await button('Close tools').click();
   console.log('PASS native tools workflow; no new console errors.');
 } catch (error) {

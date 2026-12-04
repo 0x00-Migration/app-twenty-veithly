@@ -129,7 +129,7 @@ tar -czf twenty-linux-x64.tar.gz -C .acde .
 
 ## 总管与直接调用
 
-界面保留原始拖放和导入流程，补充了 `Edit Company`、`Edit Point of Contact`、具名看板列、字段分组及 `Import records` 对话框。测试脚本以角色和名称定位；拖放坐标从已定位的卡片和目标列计算，不使用硬编码屏幕位置。
+界面保留原始拖放和导入流程，补充了表格第一列始终显示的 **Open record** 按钮、`Edit Company`、`Edit Point of Contact`、具名看板列、字段分组及 `Import records` 对话框。记录名称仍使用上游样式；打开详情优先点同一行的箭头按钮，避免悬停切换单元格内容时链接节点被替换。测试脚本以角色和名称定位；拖放坐标从已定位的卡片和目标列计算，不使用硬编码屏幕位置。
 
 | action | 业务与校验 | 风险 |
 | --- | --- | --- |

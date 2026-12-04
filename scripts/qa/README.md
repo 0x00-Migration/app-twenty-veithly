@@ -60,6 +60,20 @@ business-data round are deliberately independent: do not replace a workspace
 between the two business passes. A separately created second account tests the
 new-account path and isolation, but does not replace the same-workspace gate.
 
+`ui-ensure-login.mjs` reuses the existing synthetic credentials through the normal
+login controls and checks the visible workspace name; it never creates a replacement
+account or writes browser storage. `QA_CASE=Final` adds distinct business names and
+field names so a fresh, uninterrupted two-round run does not overwrite earlier
+diagnostic records. `--resume-after-drag` is explicitly marked as a resumed run,
+not an uninterrupted stability pass. Record the earlier phase log alongside it.
+
+With `QA_SESSION=vm`, onboarding/core drivers attach to the actual guest session
+using the SDK's `AttachOptions.session: 'vm'`. CSV fixtures are copied to a new
+guest temporary file and picked through the native file picker. The SDK on the
+controller must still be 1.2.3; record the guest's independently versioned system
+session, Bun, and OS image separately. A fixture-generated file is synthetic test
+input, not a manually installed application dependency.
+
 `QA_OUTPUT` defaults to `/tmp/twenty-ui-evidence` and `QA_SCREENSHOTS=1` requires
 actual screen captures; without it the log explicitly reports semantic evidence,
 not screenshot assertions. Keep screenshot timeouts rather than hiding them.

@@ -22,7 +22,7 @@ const credentials = login ? JSON.parse(await readFile(credentialFile, 'utf8')) :
   workspace: `Star Hunter UI Round ${round}`,
 };
 if (!login) await writeFile(credentialFile, JSON.stringify(credentials), { flag: 'wx', mode: 0o600 });
-const session = await Acde.attach({ cwd: process.cwd(), timeout: 20000 });
+const session = await Acde.attach({ session: process.env.QA_SESSION === 'vm' ? 'vm' : undefined, cwd: process.cwd(), timeout: 30000 });
 const app = session.window(process.env.QA_APP_ID ?? 'twenty');
 const button = name => app.getByRole('button', { name, exact: true });
 const textbox = name => app.getByRole('textbox', { name, exact: true });

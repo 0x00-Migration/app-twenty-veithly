@@ -11,15 +11,21 @@ const { Acde } = await import(pathToFileURL(resolve(skill, '../../dist/driver/in
 const round = Number(process.env.QA_ROUND ?? 2);
 assert.ok([1, 2].includes(round));
 const verifyOnly = process.argv.includes('--verify-only');
+const resumeAfterDrag = process.argv.includes('--resume-after-drag');
 const screenshots = process.env.QA_SCREENSHOTS === '1';
 const output = resolve(process.env.QA_OUTPUT ?? '/tmp/twenty-ui-evidence');
 await mkdir(output, { recursive: true, mode: 0o700 });
-const company = `QA Harbor Labs ${round}`;
-const person = `QA Lin ${round}`;
-const opportunity = `QA Renewal ${round}`;
-const fieldName = `QA Source Note ${round}`;
-const csvNames = round === 1 ? ['QA CSV Harbor Studio', 'QA CSV Cliff Workshop'] : ['QA CSV Harbor Studio 2', 'QA CSV Cliff Workshop 2'];
-const session = await Acde.attach({ cwd: process.cwd(), timeout: 30000 });
+const caseTag = process.env.QA_CASE ?? '';
+assert.match(caseTag, /^[A-Za-z0-9]{0,16}$/);
+const tag = caseTag ? `${caseTag} ` : '';
+const company = `QA ${tag}Harbor Labs ${round}`;
+const person = `QA ${tag}Lin ${round}`;
+const opportunity = `QA ${tag}Renewal ${round}`;
+const fieldName = `QA ${tag}Source Note ${round}`;
+const suffix = round === 1 ? '' : ' 2';
+const csvNames = [`QA CSV ${tag}Harbor Studio${suffix}`, `QA CSV ${tag}Cliff Workshop${suffix}`];
+const guest = process.env.QA_SESSION === 'vm';
+const session = await Acde.attach({ session: guest ? 'vm' : undefined, cwd: process.cwd(), timeout: 30000 });
 const app = session.window(process.env.QA_APP_ID ?? 'twenty');
 const role = (kind, name) => app.getByRole(kind, { name, exact: true });
 const button = name => role('button', name);
@@ -27,6 +33,7 @@ const link = name => role('link', name);
 const text = name => role('textbox', name);
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const phase = value => console.log(`[UI round ${round}] ${value}`);
+const consoleBefore = await session.console({ level: 'errors' });
 
 async function evidence(name) {
   await writeFile(join(output, `${name}-${round}.txt`), await app.snapshot());
@@ -43,14 +50,20 @@ async function navigate(name) { await link(name).click(); }
 async function openRecord(name) {
   const target = link(`Q ${name}`);
   await target.waitFor({ timeout: 60000 });
-  await target.click();
-  try { await role('clickable', name).waitFor({ timeout: 5000 }); }
-  catch {
-    // A just-created row can be replaced after its network response. Re-resolve
-    // the navigation link only; never repeat the create mutation.
-    await target.click();
-    await role('clickable', name).waitFor({ timeout: 30000 });
+  // The stable first-column button is outside the hover-replaced cell content.
+  // It uses the normal application's navigation; no URL assignment in tests.
+  if (await app.getByRole('table').isVisible()) {
+    await app.getByRole('row').filter({ hasText: name }).getByRole('button', { name: 'Open record', exact: true }).click();
   }
+  else await target.click();
+  // Detail sections may preserve their scroll position; the window title is a
+  // visible route-level signal even when the editable name is above the fold.
+  const deadline = Date.now() + 30000;
+  while (Date.now() < deadline) {
+    if ((await app.info()).title?.includes(name)) return;
+    await delay(250);
+  }
+  throw new Error(`The actual record detail did not open: ${name}`);
 }
 async function selectRelation(label, name) {
   await button(`Edit ${label}`).click();
@@ -67,6 +80,7 @@ async function createNamed(section, name) {
 
 try {
   if (!verifyOnly) {
+    if (!resumeAfterDrag) {
     phase('create company, person and opportunity through upstream editors');
     await createNamed('Companies', company);
     await navigate('People');
@@ -74,7 +88,7 @@ try {
     const first = app.getByRole('textbox', { name: /irst name/i });
     const last = app.getByRole('textbox', { name: /ast name/i });
     await first.fill('QA');
-    await last.fill(`Lin ${round}`);
+    await last.fill(`${tag}Lin ${round}`);
     await last.press('Enter');
     await openRecord(person);
     await selectRelation('Company', company);
@@ -108,8 +122,16 @@ try {
     await app.mouse.up();
     await role('region', 'Meeting stage').getByRole('button', { name: new RegExp(opportunity) }).waitFor({ timeout: 30000 });
     await evidence('ui-board');
+    } else {
+      phase('resume after the recorded pointer drag; do not recreate existing records');
+      await navigate('Opportunities');
+      await navigate('By Stage');
+      await role('region', 'Meeting stage').getByRole('button', { name: new RegExp(opportunity) }).waitFor({ timeout: 30000 });
+    }
     await openRecord(opportunity);
     await role('heading', 'Meeting').waitFor();
+    await link(`Q ${company}`).waitFor();
+    await link(`Q ${person}`).waitFor();
 
     phase('create and fill a custom text field');
     await navigate('Settings');
@@ -135,7 +157,13 @@ try {
     await navigate('Companies');
     await button('Options').click();
     await role('clickable', 'Import').click();
-    await session.chooseFiles(csv);
+    let selectedCsv = csv;
+    if (guest) {
+      selectedCsv = `/tmp/twenty-acceptance-companies-${round}.csv`;
+      execFileSync('acdev', ['vm', 'push', csv, selectedCsv], { stdio: 'inherit' });
+      execFileSync('acdev', ['vm', 'run', `chmod 0644 ${selectedCsv}`], { stdio: 'inherit' });
+    }
+    await session.chooseFiles(selectedCsv);
     await button('Select file').click();
     const dialog = role('dialog', 'Import records');
     await dialog.getByRole('clickable', { name: 'Select column...', exact: true }).click();
@@ -179,15 +207,23 @@ try {
   await link(`Q ${company}`).waitFor();
   await link(`Q ${person}`).waitFor();
   await evidence(verifyOnly ? 'ui-restored-opportunity' : 'ui-opportunity');
-  if (verifyOnly && round === 1) {
+  if (round === 1) {
     await navigate('Settings');
     await navigate('Experience');
-    await app.getByRole('clickable', { name: /^\d{4} [A-Za-z]+ \d{1,2}$/, exact: true }).waitFor();
+    const yearFirst = app.getByRole('clickable', { name: /^\d{4} [A-Za-z]+ \d{1,2}$/, exact: true });
+    if (!verifyOnly && !await yearFirst.isVisible()) {
+      await app.getByRole('clickable', { name: /^(System settings - )?[A-Za-z]+ \d{1,2}, \d{4}$/, exact: true }).click();
+      await yearFirst.click();
+    }
+    await yearFirst.waitFor();
     await evidence('ui-restored-settings');
-    phase('explicit year-first date preference survived complete restart');
+    phase('explicit year-first date preference verified; lifecycle log establishes restart');
     await navigate('Exit Settings');
   }
-  console.log(`PASS real-window core round ${round}${verifyOnly ? ' persisted state' : ''}; semantic evidence saved; screenshot assertions ${screenshots ? 'enabled' : 'not run'}.`);
+  const consoleAfter = await session.console({ level: 'errors', since: consoleBefore.next });
+  await writeFile(join(output, `core-${round}-console.json`), JSON.stringify(consoleAfter, null, 2));
+  assert.equal(consoleAfter.entries.length, 0, 'The core workflow produced new console errors; inspect retained evidence.');
+  console.log(`PASS real-window core ${caseTag ? `${caseTag} ` : ''}round ${round}${verifyOnly ? ' persisted state' : ''}${resumeAfterDrag ? ' (resumed after recorded drag)' : ''}; no new console errors; semantic evidence saved; screenshot assertions ${screenshots ? 'enabled' : 'not run'}.`);
 } catch (error) {
   await writeFile(join(output, `core-${round}-failure.txt`), await app.snapshot()).catch(() => {});
   if (screenshots) await session.screen({ path: join(output, `core-${round}-failure.png`) }).catch(() => {});

@@ -88,6 +88,18 @@ export function patchFrontend(root) {
     ['      ref={droppableProvided?.innerRef}',
       '      ref={droppableProvided?.innerRef}\n      role="region"\n      aria-label={`${columnDefinition.title} stage`}'],
   ]);
+  edit('modules/object-record/record-table/record-table-cell/components/RecordTableCellBaseContainer.tsx', [
+    ["import { BORDER_COMMON, ThemeContext } from 'twenty-ui';",
+      "import { BORDER_COMMON, ThemeContext, LightIconButton, IconArrowUpRight } from 'twenty-ui';\nimport { useNavigate } from 'react-router-dom';\nimport { useIsFieldEmpty } from '@/object-record/record-field/hooks/useIsFieldEmpty';\nimport { RecordIndexRootPropsContext } from '@/object-record/record-index/contexts/RecordIndexRootPropsContext';"],
+    ['  const { setIsFocused } = useFieldFocus();',
+      '  const navigate = useNavigate();\n  const isEmpty = useIsFieldEmpty();\n  const { indexIdentifierUrl } = useContext(RecordIndexRootPropsContext);\n  const { setIsFocused } = useFieldFocus();'],
+    ['        {children}\n',
+      '        {children}\n        {cellPosition.column === 0 && !isEmpty && indexIdentifierUrl && (\n          <span data-select-disable onMouseDown={(event) => event.stopPropagation()} style={{ display: "flex", flexShrink: 0 }}>\n            <LightIconButton Icon={IconArrowUpRight} aria-label="Open record" title="Open record"\n              onClick={(event) => {\n                event.preventDefault();\n                event.stopPropagation();\n                navigate(indexIdentifierUrl(recordId));\n              }} />\n          </span>\n        )}\n'],
+  ]);
+  edit('modules/object-record/record-table/record-table-cell/components/RecordTableCellSoftFocusMode.tsx', [
+    ['    (!isFirstColumn || !isEmpty) &&',
+      '    // The first-column open button lives in the stable base container.\n    !isFirstColumn &&'],
+  ]);
   edit('modules/object-record/record-inline-cell/components/RecordInlineCellContainer.tsx', [
     ['    <StyledInlineCellBaseContainer\n', '    <StyledInlineCellBaseContainer\n      role="group"\n      aria-label={label}\n'],
   ]);
