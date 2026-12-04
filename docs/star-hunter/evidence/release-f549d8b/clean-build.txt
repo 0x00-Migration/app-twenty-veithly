@@ -1,0 +1,46 @@
+Clean source: f549d8b38129d8d21af1ad703e636ce1567303bb
+Reuse only verified raw Git objects and checksum-checked dependency download archives. No node_modules, frontend, backend, public or native output copied.
+ℹ tests 25
+ℹ pass 25
+ℹ fail 0
+PASS local UTF-8 CSV with quoted commas, accents and Chinese; optimistic actor fields complete without changing mutation input.
+PASS frontend partial Apollo writes preserve existing fields/nulls without errors; company avatars stay local.
+PASS actual Apollo factory: private session renewal, fresh headers and no ambiguous mutation retry.
+PASS frontend output bound to the actual source inputs and compiled asset hashes.
+PASS upstream metadata cold/warm response, workspace/version/user/query isolation and uncached errors.
+PASS compiled Google integrations: no eager SDK load, real on-demand OAuth/calendar/mail clients, credential failures preserved; no network requests.
+PASS compiled authentication: inherited error codes, malformed tokens and expired signatures remain UNAUTHENTICATED.
+PASS expected authorization refusals retain their code; unknown faults remain visible internal errors.
+PASS compiled Redis lifecycle: normal quit, group shutdown, idempotency and visible live failures.
+PASS payload audit: 54736 files, 3095 confined links, Linux x86_64 executables, no Enterprise-marked source.
+PASS actual Linux non-root install: exact payload, executable modes, preserved existing data, repeat refusal and invalid-path rejection.
+PASS actual Linux non-root install: exact payload, executable modes, preserved existing data, repeat refusal and invalid-path rejection.
+PASS native round 1: private sockets, real data, clean process shutdown.
+PASS native round 2: private sockets, real data, clean process shutdown.
+PASS native restart persistence.
+PASS packaged native image dependency.
+PASS native Request proxy accessors and methods.
+Startup: starting
+Startup: migrating
+Startup: server
+Startup: worker
+Startup: ready
+PASS real account and active workspace created through the upstream API (fe3b0c11-fe6c-49cf-8a3e-689548b293b8).
+PASS packaged expired and malformed access tokens reject with UNAUTHENTICATED, without exposing workspace data.
+PASS server-enforced expected-workspace boundary: mismatched mutation rejected and no record created.
+PASS cold and cached metadata responses contain the real CRM schema.
+PASS API round 1: linked company/person/opportunity, custom text field/value, persisted stage.
+PASS actual CRM helpers: linked bundle, stable-ID retry, conditional stage change, custom Unicode text and workspace guard.
+PASS actual CRM local tools: paginated Unicode snapshot, saved-data comparison, exact forecast, overdue worklist, one linked task after retry and non-mutating relationship audit.
+Startup: starting
+Startup: migrating
+Startup: server
+Startup: worker
+Startup: ready
+PASS sign in after complete service restart; account, workspace and signing settings persisted.
+PASS local-tool records, Unicode custom field and follow-up relationship survive complete service restart.
+PASS API round 2: linked company/person/opportunity, custom text field/value, persisted stage.
+PASS first-round CRM relationships, custom field/value and stage survive restart and a second API round.
+PASS packaged backend smoke. This is not Dopame UI acceptance.
+PASS complete clean-source build and packaged persistence: f549d8b38129d8d21af1ad703e636ce1567303bb
+Observed process exit: 0

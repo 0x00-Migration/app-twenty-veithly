@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 
 assert.equal(execFileSync('acdev', ['--version'], { encoding: 'utf8' }).split('\n')[0], '1.2.3');
 const skill = execFileSync('acdev', ['skills', 'path'], { encoding: 'utf8' }).trim();
@@ -107,7 +107,7 @@ try {
     await followup.click();
     await status(/^Follow-up task saved and linked/);
     await evidence('tools-followup');
-    execFileSync(process.execPath, ['/tmp/prepare-tool-fixtures.mjs', '--verify-task'], { stdio: 'inherit' });
+    execFileSync(process.execPath, [fileURLToPath(new URL('./prepare-tool-fixtures.mjs', import.meta.url)), '--verify-task'], { stdio: 'inherit' });
     console.log('PASS native follow-up UI: two clicks, one actual task and one actual opportunity relationship.');
 
     await tab('Relationships').click();

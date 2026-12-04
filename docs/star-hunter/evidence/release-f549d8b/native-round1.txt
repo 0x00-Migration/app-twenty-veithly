@@ -1,0 +1,11 @@
+PASS normal UI logout returned to the genuine account form.
+Submitted local signup through the real window.
+Workspace created and profile submitted through upstream controls.
+PASS real-window onboarding round 1; Companies is actionable.
+[UI round 1] create company, person and opportunity through upstream editors
+[UI round 1] drag the actual board card from New to Meeting
+[UI round 1] create and fill a custom text field
+[UI round 1] import a CSV through the native file picker and map both columns
+[UI round 1] reopen records and verify fields, both relationships, stage and CSV values
+[UI round 1] explicit year-first date preference verified; lifecycle log establishes restart
+PASS real-window core F549 round 1; no new console errors; semantic evidence saved; screenshot assertions not run.

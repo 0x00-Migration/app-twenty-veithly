@@ -6,8 +6,10 @@ import { request } from 'node:http';
 import { join, resolve } from 'node:path';
 
 const output = resolve(process.env.QA_OUTPUT ?? '/tmp/twenty-ui-evidence');
-const credentials = JSON.parse(await readFile(join(output, 'credentials-2.json'), 'utf8'));
-assert.match(credentials.email, /^dopame-ui-2-[0-9a-f]+@example\.test$/);
+const loginRound = Number(process.env.QA_LOGIN_ROUND ?? 2);
+assert.ok([1, 2].includes(loginRound), 'Select the existing synthetic QA account explicitly.');
+const credentials = JSON.parse(await readFile(join(output, `credentials-${loginRound}.json`), 'utf8'));
+assert.match(credentials.email, new RegExp(`^dopame-ui-${loginRound}-[0-9a-f]+@example\\.test$`));
 const native = JSON.parse(await readFile(join(output, 'native-action-fixture.json'), 'utf8'));
 const runtime = join(process.env.XDG_RUNTIME_DIR, 'acde');
 const sockets = [];

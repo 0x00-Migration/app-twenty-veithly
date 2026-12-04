@@ -216,7 +216,9 @@ async function supervise() {
     if (settings.version !== 1 || !/^[a-f0-9]{64}$/.test(settings.appSecret)) throw new Error('Invalid persisted settings; refusing to regenerate the existing signing secret.');
     secret = settings.appSecret;
     await chmod(settingsFile, 0o600);
-    services = new NativeServices({ nativeRoot: join(root, 'vendor/native'), dataDir: data, socketDir, log, onFailure: error => void fail(error) });
+    services = new NativeServices({ nativeRoot: join(root, 'vendor/native'), dataDir: data, socketDir, log,
+      onProgress: message => { if (!failing && !shuttingDown) update('starting', message); },
+      onFailure: error => void fail(error) });
     const serviceEnv = await services.start();
     if (shuttingDown || failing) return;
     const env = {

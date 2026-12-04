@@ -1,0 +1,12 @@
+PASS native action dispatch: linked CRM bundle and stable-ID duplicate prevention.
+PASS native action dispatch: stage change, idempotent replay and stale/workspace conflict refusals.
+PASS native action dispatch: custom Unicode text field creation and read-back.
+All action receipts have approved:false. Actual system-agent approval remains a separate acceptance gate.
+Prepared synthetic USD/EUR, overdue and cross-company fixtures using authenticated API. This is setup, not UI acceptance.
+PASS native forecast UI: separate currencies, edited weights, and exact saved report.
+PASS native snapshot UI: actual save/open pickers, no-change and single-change comparison, saved review.
+PASS actual follow-up UI result: exactly one persisted task and one relationship after repeated clicks.
+PASS native follow-up UI: two clicks, one actual task and one actual opportunity relationship.
+PASS native relationship UI: real cross-company mismatch and saved local audit.
+PASS native tools workflow; no new console errors.
+PASS native file-picker CSV import: quoted comma, Chinese, accent, exact two records and employee values, no new console errors.

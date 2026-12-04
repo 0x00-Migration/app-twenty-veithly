@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
-import { chmod, mkdir, readFile, readdir } from 'node:fs/promises';
+import { chmod, mkdir, readFile, readdir, unlink, writeFile } from 'node:fs/promises';
 import { join, isAbsolute } from 'node:path';
+import { STARTUP_TIMEOUT_MS, startupDeadline } from './startup-deadline.mjs';
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -16,6 +17,7 @@ export function servicePaths(nativeRoot, dataDir, socketDir) {
     pgShare: join(nativeRoot, 'postgres/usr/share/postgresql/16'),
     pgLib: join(nativeRoot, 'postgres/lib'),
     pgData: join(dataDir, 'postgres'),
+    pgInitMarker: join(dataDir, '.postgres-initializing'),
     redisBin: join(nativeRoot, 'redis/bin'),
     redisLib: join(nativeRoot, 'redis/lib'),
     redisData: join(dataDir, 'redis'),
@@ -26,10 +28,13 @@ export function servicePaths(nativeRoot, dataDir, socketDir) {
 
 // Native programs stay in the runtime's process group; none daemonizes.
 export class NativeServices {
-  constructor({ nativeRoot, dataDir, socketDir, log = console.log, onFailure = () => {} }) {
+  constructor({ nativeRoot, dataDir, socketDir, log = console.log, onFailure = () => {},
+    onProgress = () => {}, deadline = startupDeadline }) {
     this.paths = servicePaths(nativeRoot, dataDir, socketDir);
     this.log = log;
     this.onFailure = onFailure;
+    this.onProgress = onProgress;
+    this.deadline = deadline;
     this.children = new Map();
     this.stopping = false;
   }
@@ -64,14 +69,22 @@ export class NativeServices {
   }
 
   async command(name, file, args, env, timeout = 30000) {
+    if (!Number.isSafeInteger(timeout) || timeout <= 0 || timeout > 900000) throw new RangeError('Native command timeout must be bounded.');
     const state = this.launch(name, file, args, env);
-    const timer = setTimeout(() => state.child.kill('SIGKILL'), timeout);
+    let expired = false;
+    const cancel = this.deadline({ timeoutMs: timeout,
+      onTimeout: () => { expired = true; state.child.kill('SIGKILL'); },
+      onWaiting: seconds => {
+        if (name === 'initdb') this.onProgress(`正在初始化本地 PostgreSQL（已等待 ${seconds} 秒，仍在等待完成）`);
+      },
+    });
     try {
       const code = await state.done;
       if (state.error) throw state.error;
+      if (expired) throw new Error(`${name} timed out after ${timeout} ms; existing data was preserved. ${state.output.slice(-3000)}`);
       if (code !== 0) throw new Error(`${name} failed (${code}): ${state.output.slice(-3000)}`);
       return state.output.trim();
-    } finally { clearTimeout(timer); }
+    } finally { cancel(); }
   }
 
   async ready(name, probe, timeout = 30000) {
@@ -99,6 +112,35 @@ export class NativeServices {
     return this.command('redis-cli', join(p.redisBin, 'redis-cli'), ['-s', p.redisSocket, '--raw', ...args], this.env('redis'));
   }
 
+  async initializePostgres() {
+    const p = this.paths;
+    try {
+      await readFile(p.pgInitMarker);
+      throw new Error('Previous PostgreSQL initialization did not finish; preserve the data directory and inspect the startup log.');
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
+    try {
+      const version = (await readFile(join(p.pgData, 'PG_VERSION'), 'utf8')).trim();
+      if (version !== '16') throw new Error(`Unsupported PostgreSQL data version ${version}; do not overwrite existing data.`);
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+      if ((await readdir(p.pgData)).length) throw new Error('Incomplete PostgreSQL initialization; preserve the data directory and inspect the startup log.');
+      // PG_VERSION is written before initdb finishes. An interruption must not
+      // make a partially initialized cluster look complete on its next launch.
+      // The marker is removed only after the real command completes and syncs.
+      await writeFile(p.pgInitMarker, 'PostgreSQL initialization in progress; preserve data after an interrupted startup.\n', { flag: 'wx', mode: 0o600 });
+      this.log('Initializing the private PostgreSQL cluster.');
+      this.onProgress('正在初始化本地 PostgreSQL；完成后将保存到磁盘');
+      await this.command('initdb', join(p.pgBin, 'initdb'), [
+        '-D', p.pgData, '-L', p.pgShare, '--username=twenty', '--encoding=UTF8',
+        '--no-locale', '--auth-local=trust', '--auth-host=reject',
+      ], this.env('pg'), STARTUP_TIMEOUT_MS);
+      if ((await readFile(join(p.pgData, 'PG_VERSION'), 'utf8')).trim() !== '16') throw new Error('PostgreSQL initialization did not create the expected cluster; data preserved.');
+      await unlink(p.pgInitMarker);
+    }
+  }
+
   async start() {
     if (process.platform !== 'linux' || process.arch !== 'x64') {
       throw new Error('This package contains Linux x86_64 services; use the Linux target environment.');
@@ -109,19 +151,9 @@ export class NativeServices {
       await mkdir(dir, { recursive: true, mode: 0o700 });
       await chmod(dir, 0o700);
     }
-    try {
-      const version = (await readFile(join(p.pgData, 'PG_VERSION'), 'utf8')).trim();
-      if (version !== '16') throw new Error(`Unsupported PostgreSQL data version ${version}; do not overwrite existing data.`);
-    } catch (error) {
-      if (error.code !== 'ENOENT') throw error;
-      if ((await readdir(p.pgData)).length) throw new Error('Incomplete PostgreSQL initialization; preserve the data directory and inspect the startup log.');
-      this.log('Initializing the private PostgreSQL cluster.');
-      await this.command('initdb', join(p.pgBin, 'initdb'), [
-        '-D', p.pgData, '-L', p.pgShare, '--username=twenty', '--encoding=UTF8',
-        '--no-locale', '--auth-local=trust', '--auth-host=reject',
-      ], this.env('pg'), 120000);
-    }
+    await this.initializePostgres();
     if (this.stopping) throw new Error('Startup cancelled.');
+    this.onProgress('正在启动本地 PostgreSQL');
     this.launch('postgres', join(p.pgBin, 'postgres'), [
       '-D', p.pgData, '-c', 'listen_addresses=', '-c', `unix_socket_directories=${p.socketDir}`,
       '-c', 'unix_socket_permissions=0700', '-c', 'jit=off',
@@ -134,6 +166,7 @@ export class NativeServices {
     }
     await this.sql('CREATE SCHEMA IF NOT EXISTS core; CREATE SCHEMA IF NOT EXISTS metadata; CREATE EXTENSION IF NOT EXISTS "uuid-ossp";');
     if (this.stopping) throw new Error('Startup cancelled.');
+    this.onProgress('正在启动本地 Redis');
     this.launch('redis', join(p.redisBin, 'redis-server'), [
       '--port', '0', '--unixsocket', p.redisSocket, '--unixsocketperm', '700',
       '--dir', p.redisData, '--daemonize', 'no', '--appendonly', 'yes',

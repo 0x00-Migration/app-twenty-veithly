@@ -1,6 +1,6 @@
 # Twenty CRM for Dopame OS
 
-将 Twenty 社区版的真实 CRM、后台任务、PostgreSQL 和 Redis 打进一个本地应用。固定 1.2.3 运行时完成同一工作区两轮核心 UI、完整服务重启及精确回查，并提供四项本地工具与三个写入 action。**开发运行时、正式 Dopame OS 安装及系统总管审批分开验收。** 当前发布验证以 [提交级证据与原始回执](docs/star-hunter/evidence/release-85dc978/README.md) 为准；早期排障记录不替代最终结果。
+将 Twenty 社区版的真实 CRM、后台任务、PostgreSQL 和 Redis 打进一个本地应用。固定 1.2.3 运行时完成同一工作区两轮核心 UI、完整服务重启及精确回查，并提供四项本地工具与三个写入 action。**开发运行时、正式 Dopame OS 安装及系统总管审批分开验收。** 最近完整 UI 验证以 [f549d8b 的提交级证据与原始回执](docs/star-hunter/evidence/release-f549d8b/README.md) 为准；之后的初始化修复另行记录，不自动继承旧包的全部结果。
 
 ## 原项目与版本
 
@@ -110,14 +110,14 @@ sh install-package.sh .
 | 中文 CSV | 原生选择器导入中文、重音字符及带逗号名称，实际两条记录与人数正确，复测无新增控制台错误。 |
 | 原生动作调用 | `acdev action` 已实际调用四个动作，包含三项写入业务、重复调用、阶段冲突及工作区冲突；回执明确为 `approved:false`，不等于系统总管审批。 |
 | 四项本地工具 | 最终包已重跑原生窗口、保存/打开文件、精确报表及任务去重检查；最后一次完整重启后，概率设置、计算结果和唯一跟进任务仍保留。 |
-| 适配层回归 | 24 项单元测试通过，包括有上限的慢启动等待、带安装器的发布归档、哈希、拒绝覆盖和原生库环境隔离；实际编译产物覆盖元数据缓存、认证错误码、Redis 生命周期、Apollo 续期和中文 CSV。未知运行错误仍报告，不用吞异常换取通过。 |
+| 适配层回归 | 28 项单元测试通过，包括前端来源绑定、半成品数据库保护、有上限的慢启动等待、安装归档、拒绝覆盖及原生库隔离；实际编译产物覆盖 Google SDK 按需加载、元数据缓存、认证错误码、Redis 生命周期、Apollo 续期和中文 CSV。未知错误仍报告。 |
 | 干净 Dopame OS 安装、优秀复验 | 未完成。容器与 API 测试不替代此项。 |
 
-可重跑命令在上方；过程状态见 [PROGRESS.md](docs/star-hunter/PROGRESS.md)，核心验收操作见 [ACCEPTANCE.md](docs/star-hunter/ACCEPTANCE.md)。[发布证据目录](docs/star-hunter/evidence/release-85dc978/README.md) 已保留不含凭据的精确记录路径、控制台检查、动作回执和实际生成报表；本地原始日志仍在忽略提交的 `artifacts/`，不公开原始网络或数据库内容。
+可重跑命令在上方；过程状态见 [PROGRESS.md](docs/star-hunter/PROGRESS.md)，核心验收操作见 [ACCEPTANCE.md](docs/star-hunter/ACCEPTANCE.md)。[f549d8b 发布证据目录](docs/star-hunter/evidence/release-f549d8b/README.md) 保留了新账号、同工作区两轮完整操作和最后重启、精确关系路径、控制台检查、动作回执及实际生成报表；本地原始日志仍在忽略提交的 `artifacts/`，不公开凭据、原始网络或数据库内容。
 
 正式 OS 首启另发现系统 shell 与旧全局库路径冲突，现已改为包内 ELF RUNPATH 并通过完整离线包回归；这是 `85dc978` 之后的应用变更，不能直接沿用旧提交的所有 UI 结论。见[原生服务可移植性记录](docs/star-hunter/evidence/NATIVE-PORTABILITY.md)。
 
-后续候选包增加启动阶段日志，并将四处非核心 Google SDK 导入延迟到实际调用时；实际客户端与错误传播的编译回归、24 项单元测试、完整包业务及重启测试已通过。旧正式 OS 的诊断包已经达到后台 `ready`，但页面请求随后超时，不能写成登录或完整 UI 通过。依赖下载失败与后续缓存修复也单独保留，见[启动与复建记录](docs/star-hunter/evidence/STARTUP-AND-REBUILD.md)。
+`f549d8b` 已从独立源码完整构建，并在真实 1.2.3 窗口重跑新账号、双轮业务、四项工具、原生动作及最后一次完整重启。此前的依赖下载失败与旧生成物问题没有改写为成功，见[启动与复建记录](docs/star-hunter/evidence/STARTUP-AND-REBUILD.md)。正式 OS 的旧诊断包曾达到后台 `ready`，但页面随后超时；新包空白首启又暴露了 `initdb` 的旧 120 秒预算。后续初始化修复保留同步写盘、增加可见进度与中断标记，已通过 28 项单元和完整离线包回归，但其 OS 首启结果仍必须单独实测。
 
 当前后端检查点的环境、测试范围、包哈希与失败记录见 [M1-API.md](docs/star-hunter/evidence/M1-API.md)。它明确区分 API 已通过和窗口尚未通过。
 本轮原生渲染器、传输复现及仍未完成的项目见 [运行时复验记录](docs/star-hunter/evidence/M1-RUNTIME.md)。

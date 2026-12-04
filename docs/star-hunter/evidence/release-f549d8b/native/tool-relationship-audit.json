@@ -1,0 +1,13 @@
+{
+  "workspaceId": "a4e3dbbb-a440-4cb1-99ce-32d055ce9fa4",
+  "capturedAt": "2026-12-04T18:46:01.197Z",
+  "issues": [
+    {
+      "kind": "Company/contact mismatch",
+      "type": "opportunity",
+      "id": "708a7134-fa57-4ba2-b3bf-d9885ab18c1c",
+      "name": "QA Forecast EUR Review",
+      "detail": "The opportunity and its point of contact belong to different companies. No automatic repair was made."
+    }
+  ]
+}

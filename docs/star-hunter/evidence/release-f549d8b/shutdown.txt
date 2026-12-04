@@ -1,0 +1,10 @@
+=== f549d8b-native-runtime.log; actual runtime/container exit 0 ===
+1304516.410 I acde-child-out acde::host::child: [twenty#backend] [startup] stopping: 正在保存数据并停止服务
+1304586.517 I acde-child-out acde::host::child: [twenty#backend] [redis] 153:M 04 Dec 2026 18:31:34.946 # Redis is now ready to exit, bye bye...
+1304700.570 I acde-child-out acde::host::child: [twenty#backend] [postgres] 2026-12-04 18:31:35.063 UTC [129] LOG:  database system is shut down
+1305393.881 I acde acde_host: [twenty#backend] stopped
+=== f549d8b-native-runtime-round2.log; actual runtime/container exit 0 ===
+758496.665 I acde-child-out acde::host::child: [twenty#backend] [startup] stopping: 正在保存数据并停止服务
+758638.661 I acde-child-out acde::host::child: [twenty#backend] 153:M 04 Dec 2026 18:48:07.209 # Redis is now ready to exit, bye bye...
+759835.072 I acde-child-out acde::host::child: [twenty#backend] [postgres] 2026-12-04 18:48:08.469 UTC [129] LOG:  database system is shut down
+759955.924 I acde acde_host: [twenty#backend] stopped

@@ -1,5 +1,21 @@
 # Migration work log
 
+## Verified `f549d8b` and subsequent first-init correction
+
+The exact `f549d8b38129d8d21af1ad703e636ce1567303bb` application completed a full
+independent source rebuild (exit 0), a new actual account/workspace, two complete
+native 1.2.3 core UI rounds in that same workspace, all local tools/actions and a
+final full restart with both rounds and settings retained. The explicit public
+allowlist is [release-f549d8b](evidence/release-f549d8b/README.md).
+
+The archive also installed normally in the older official OS fixture, but its
+empty-profile `initdb` exceeded the old 120-second deadline during post-bootstrap
+work. It is not an OS pass. The follow-up adds bounded progress and an interrupted
+initialization marker without skipping disk sync or deleting data; 28 unit tests
+and the full offline package suite passed. A new clean build and actual installed
+OS retest must establish the correction's own result. Real system-agent approval
+and authorized remote submission remain separate gates.
+
 ## Latest startup/build follow-up
 
 The post-`0a4b350` candidate passes 24 unit tests, compiled upstream regressions,

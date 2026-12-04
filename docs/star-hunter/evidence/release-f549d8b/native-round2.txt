@@ -1,0 +1,13 @@
+PASS existing authenticated QA workspace 1 restored without re-login.
+[UI round 1] reopen records and verify fields, both relationships, stage and CSV values
+[UI round 1] explicit year-first date preference verified; lifecycle log establishes restart
+PASS real-window core F549 round 1 persisted state; no new console errors; semantic evidence saved; screenshot assertions not run.
+[UI round 2] create company, person and opportunity through upstream editors
+[UI round 2] drag the actual board card from New to Meeting
+[UI round 2] create and fill a custom text field
+[UI round 2] import a CSV through the native file picker and map both columns
+[UI round 2] reopen records and verify fields, both relationships, stage and CSV values
+PASS real-window core F549 round 2; no new console errors; semantic evidence saved; screenshot assertions not run.
+[UI round 1] reopen records and verify fields, both relationships, stage and CSV values
+[UI round 1] explicit year-first date preference verified; lifecycle log establishes restart
+PASS real-window core F549 round 1 persisted state; no new console errors; semantic evidence saved; screenshot assertions not run.

@@ -86,3 +86,35 @@ installation checks, both native-service rounds, the complete CRM/action/tool
 API suite and full service restart (exit 0); see the local
 `artifacts/startup-deadline-package.log`. Installed-OS startup and UI results for
 this change remain separate checks, not inferred from that package regression.
+
+## Fresh-cluster initialization follow-up
+
+The exact clean `f549d8b` archive was installed into a fresh synthetic OS profile;
+all earlier test package/data directories were moved to a private backup first,
+not deleted. The normal installer completed as the desktop user and all checked
+installed hashes matched. The actual launcher then started the app. This fresh
+run failed during `initdb` post-bootstrap work when the existing 120-second
+command deadline killed it. Guest and host disks still had free space; the log
+did not report an I/O error or out-of-space condition. Native-runtime tests had
+been running concurrently, so this is not a controlled speed benchmark.
+
+The follow-up gives first-cluster initialization the same bounded 300-second
+budget as application children and emits visible elapsed progress. It does not
+use `--no-sync`, skip disk durability, pre-seed a database, or grant readiness
+based on elapsed time. Command timeouts now report an explicit timeout rather
+than only an exit code of `null`.
+
+`PG_VERSION` can exist before `initdb` has finished. A private, exclusively
+created `.postgres-initializing` marker therefore remains after any interrupted
+new initialization, even when `PG_VERSION` says 16. Only a successful real
+initialization with the expected version removes it. Subsequent starts reject
+an unfinished cluster and preserve its files; existing completed clusters are
+not recreated. No automatic database reset was added.
+
+All **28 unit tests** and the complete rebuilt offline package suite passed
+(exit 0), including actual native initialization and persistence, two ordinary
+installer users, both CRM rounds, actions/tools and a full service restart.
+The three new deterministic tests cover durable initialization, completed-cluster
+reuse, the early-`PG_VERSION` interruption case, progress, bounded timeout and
+timer cleanup. Logs: `artifacts/native-init-progress-{unit,build,package}.log`.
+The corresponding fresh installed-OS retest is still a separate requirement.
