@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+mkdir -p vendor
+temporary=$(mktemp -d vendor/native.XXXXXX)
+trap 'rm -rf "$temporary"' EXIT HUP INT TERM
+docker buildx build --platform linux/amd64 --progress plain \
+  --file scripts/native.Dockerfile --target payload \
+  --output "type=local,dest=$temporary" .
+test -s "$temporary/postgres/usr/share/postgresql/16/postgresql.conf.sample"
+rm -rf vendor/native
+mv "$temporary" vendor/native
+printf '\nNative service versions:\n'
+cat vendor/native/postgres/version.txt vendor/native/redis/version.txt

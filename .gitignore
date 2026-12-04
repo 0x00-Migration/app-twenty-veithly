@@ -1,2 +1,12 @@
 node_modules/
 .acde/
+.acde.next/
+.cache/
+/vendor/
+build/
+public/
+artifacts/
+.env
+.env.*
+!.env.example
+*.log

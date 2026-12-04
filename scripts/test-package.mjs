@@ -1,0 +1,161 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { mkdtemp, mkdir, readFile, rm } from 'node:fs/promises';
+import { request } from 'node:http';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+
+const backend = resolve('.acde/backend');
+const requirePayload = createRequire(join(backend, 'vendor/twenty/twenty.cjs'));
+const sharp = requirePayload('sharp');
+const image = await sharp({ create: { width: 2, height: 2, channels: 4, background: '#ffffff' } }).png().toBuffer();
+assert.equal(image.readUInt32BE(0), 0x89504e47, 'Packaged sharp/libvips must work without host libraries.');
+console.log('PASS packaged native image dependency.');
+const adapterUtils = requirePayload(join(dirname(requirePayload.resolve('@whatwg-node/server')), 'utils.js'));
+const normalized = adapterUtils.normalizeNodeRequest({
+  method: 'POST', url: '/graphql', headers: { host: 'acde.local', 'content-type': 'application/json' },
+  body: { query: '{__typename}' },
+}, Request);
+assert.equal(normalized.url, 'http://acde.local/graphql');
+assert.equal(normalized.method, 'POST');
+assert.deepEqual(await normalized.json(), { query: '{__typename}' });
+assert.equal(normalized.clone().url, normalized.url);
+console.log('PASS native Request proxy accessors and methods.');
+const dir = await mkdtemp(join(tmpdir(), 'twenty-package-'));
+const data = join(dir, 'data');
+const sockets = join(dir, 's');
+await mkdir(data, { mode: 0o700 });
+await mkdir(sockets, { mode: 0o700 });
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+let child;
+let closed;
+let exitCode;
+let tail = '';
+let failure;
+
+function call(path, body, token) {
+  return new Promise((resolve, reject) => {
+    const req = request({
+      socketPath: join(sockets, '3000.sock'), path, method: body ? 'POST' : 'GET',
+      headers: { Host: 'acde.local', ...(body ? { 'Content-Type': 'application/json' } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    }, res => {
+      let text = '';
+      res.on('data', chunk => { text += chunk; });
+      res.on('error', reject);
+      res.on('end', () => resolve({ status: res.statusCode, text, headers: res.headers }));
+    });
+    req.on('error', reject);
+    req.setTimeout(90000, () => req.destroy(new Error('API request timed out.')));
+    req.end(body ? JSON.stringify(body) : undefined);
+  });
+}
+async function graphql(query, variables = {}, token) {
+  const response = await call('/graphql', { query, variables }, token);
+  let result;
+  try { result = JSON.parse(response.text); }
+  catch { throw new Error(`Non-JSON GraphQL response (${response.status}): ${response.text.slice(0, 2500)}\n${tail.slice(-5000)}`); }
+  assert.equal(response.status, 200, JSON.stringify(result.errors ?? result));
+  assert.equal(Number(response.headers['content-length']), Buffer.byteLength(response.text), 'GraphQL must use complete byte-accurate HTTP framing.');
+  assert.equal(response.headers['transfer-encoding'], undefined);
+  assert.ok(!result.errors, JSON.stringify(result.errors));
+  return result.data;
+}
+async function start() {
+  exitCode = undefined;
+  tail = '';
+  child = spawn(process.execPath, ['--preload', join(backend, 'acde-listen.js'), join(backend, 'server.js')], {
+    cwd: data,
+    // Match the isolated process group the real runtime owns, so a failed test
+    // can also reap PostgreSQL and every worker rather than orphaning them.
+    detached: true,
+    env: { ...process.env, ACDE_APP_ID: 'twenty', ACDE_APP_DATA: data, ACDE_APP_SOCKETS: sockets, NODE_ENV: 'production' },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  closed = new Promise(resolve => {
+    child.once('error', error => { tail += error.stack; exitCode = -1; resolve(); });
+    child.once('close', code => { exitCode = code; resolve(); });
+  });
+  for (const stream of [child.stdout, child.stderr]) stream.on('data', chunk => {
+    tail = (tail + chunk.toString()).slice(-20000);
+    if (process.env.VERBOSE_TEST === '1') process.stdout.write(chunk);
+  });
+  let lastPhase;
+  for (let attempt = 0; attempt < 240; attempt++) {
+    if (exitCode !== undefined) throw new Error(`Packaged backend exited (${exitCode}).\n${tail}`);
+    try {
+      const response = await call('/__dopame/status');
+      const status = JSON.parse(response.text);
+      if (lastPhase !== status.phase) { console.log(`Startup: ${status.phase}`); lastPhase = status.phase; }
+      if (status.phase === 'ready') return;
+      if (status.phase === 'failed') throw new Error(`Packaged startup failed.\n${tail}`);
+    } catch (error) {
+      if (!['ENOENT', 'ECONNREFUSED', 'ECONNRESET'].includes(error.code)) throw error;
+    }
+    await delay(500);
+  }
+  throw new Error(`Packaged startup timeout.\n${tail}`);
+}
+async function stop() {
+  if (!child || exitCode !== undefined) return;
+  child.kill('SIGTERM');
+  let timer;
+  await Promise.race([closed, new Promise(resolve => { timer = setTimeout(resolve, 3500); })]);
+  clearTimeout(timer);
+  if (exitCode === undefined) {
+    try { process.kill(-child.pid, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
+    await closed;
+    throw new Error(`Supervisor did not stop within the runtime shutdown budget.\n${tail}`);
+  }
+  assert.equal(exitCode, 0, tail);
+}
+
+try {
+  await start();
+  assert.match((await call('/')).text, /<html/i);
+  assert.match((await call('/env-config.js')).text, /window\.location\.origin/);
+  if (process.env.BOOT_ONLY !== '1') {
+    const email = 'star-hunter-package@example.test';
+    const password = `Qa!${randomBytes(20).toString('hex')}`;
+    const loginFields = '{ loginToken { token } }';
+    const signup = await graphql(`mutation($email:String!,$password:String!){signUp(email:$email,password:$password)${loginFields}}`, { email, password });
+    const verifyQuery = `mutation($token:String!){verify(loginToken:$token){user{id email defaultWorkspace{id displayName activationStatus}} tokens{accessToken{token} refreshToken{token}}}}`;
+    const first = (await graphql(verifyQuery, { token: signup.signUp.loginToken.token })).verify;
+    assert.equal(first.user.email, email);
+    assert.ok(first.user.defaultWorkspace?.id, 'Signup must create a real workspace.');
+    const workspaceId = first.user.defaultWorkspace.id;
+    const token = first.tokens.accessToken.token;
+    await graphql('mutation($data:ActivateWorkspaceInput!){activateWorkspace(data:$data){id}}',
+      { data: { displayName: 'Star Hunter Package QA' } }, token);
+    const workspace = (await graphql('{currentWorkspace{id displayName activationStatus}}', {}, token)).currentWorkspace;
+    assert.equal(workspace.id, workspaceId);
+    assert.equal(workspace.displayName, 'Star Hunter Package QA');
+    assert.equal(workspace.activationStatus, 'ACTIVE');
+    console.log(`PASS real account and active workspace created through the upstream API (${workspaceId}).`);
+    const settings = await readFile(join(data, 'settings.json'), 'utf8');
+    await stop();
+    await start();
+    assert.equal(await readFile(join(data, 'settings.json'), 'utf8'), settings, 'Signing secret changed on restart.');
+    const challenge = await graphql(`mutation($email:String!,$password:String!){challenge(email:$email,password:$password)${loginFields}}`, { email, password });
+    const second = (await graphql(verifyQuery, { token: challenge.challenge.loginToken.token })).verify;
+    assert.equal(second.user.id, first.user.id);
+    assert.equal(second.user.defaultWorkspace.id, workspaceId);
+    const restored = (await graphql('{currentWorkspace{id displayName activationStatus}}', {}, second.tokens.accessToken.token)).currentWorkspace;
+    assert.deepEqual(restored, workspace);
+    console.log('PASS sign in after complete service restart; account, workspace and signing settings persisted.');
+  }
+  await stop();
+  console.log('PASS packaged backend smoke. This is not Dopame UI acceptance.');
+} catch (error) {
+  failure = error;
+} finally {
+  try { await stop(); }
+  catch (error) {
+    if (failure) console.error('Additional shutdown failure:', error);
+    else failure = error;
+  }
+  await rm(dir, { recursive: true, force: true });
+}
+if (failure) throw failure;

@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import { lstatSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { isAbsolute, join, relative, resolve } from 'node:path';
+
+const root = resolve('.acde');
+const lock = JSON.parse(readFileSync('upstream.lock.json', 'utf8'));
+const info = JSON.parse(readFileSync(join(root, 'backend/vendor/twenty/build-info.json'), 'utf8'));
+assert.equal(info.upstream, lock.commit);
+assert.equal(info.target, 'linux-x64');
+assert.ok(info.registries.coreEntities > 0 && info.registries.coreMigrations > 0);
+let files = 0;
+let links = 0;
+function walk(dir) {
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    const st = lstatSync(path);
+    if (st.isSymbolicLink()) {
+      const target = realpathSync(path);
+      const rel = relative(root, target);
+      assert.ok(rel !== '..' && !rel.startsWith('../') && !isAbsolute(rel), `Link escapes package: ${path}`);
+      links++;
+    } else if (st.isDirectory()) walk(path);
+    else {
+      files++;
+      if (name.endsWith('.js') || name.endsWith('.cjs') || name.endsWith('.ts') || name.endsWith('.tsx')) {
+        assert.ok(!readFileSync(path, 'utf8').includes('@license Enterprise'), `Commercial source in payload: ${path}`);
+      }
+    }
+  }
+}
+walk(root);
+for (const bin of ['postgres/usr/lib/postgresql/16/bin/postgres', 'postgres/usr/lib/postgresql/16/bin/initdb', 'redis/bin/redis-server']) {
+  const path = join(root, 'backend/vendor/native', bin);
+  assert.ok(statSync(path).mode & 0o111, `Not executable: ${bin}`);
+  const header = readFileSync(path).subarray(0, 20);
+  assert.equal(header.subarray(0, 4).toString('hex'), '7f454c46');
+  assert.equal(header[4], 2, 'Native executable is not 64-bit ELF.');
+  assert.equal(header.readUInt16LE(18), 62, 'Native executable is not x86_64.');
+}
+assert.ok(readFileSync(join(root, 'backend/vendor/native/postgres/usr/share/postgresql/16/postgresql.conf.sample')).length > 0);
+assert.match(readFileSync(join(root, 'backend/vendor/twenty/front/index.html'), 'utf8'), /<html/i);
+assert.ok(readdirSync(join(root, 'web/assets')).some(name => /^index-.*\.js$/.test(name)), 'The frontend entry must be a local runtime asset.');
+console.log(`PASS payload audit: ${files} files, ${links} confined links, Linux x86_64 executables, no Enterprise-marked source.`);

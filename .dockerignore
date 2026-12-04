@@ -1,0 +1,11 @@
+.git
+.cache
+.acde
+.acde-sdk
+node_modules
+vendor
+artifacts
+build
+public
+.env*
+*.log

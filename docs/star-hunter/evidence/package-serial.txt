@@ -1,0 +1,15 @@
+PASS packaged native image dependency.
+PASS native Request proxy accessors and methods.
+Startup: starting
+Startup: migrating
+Startup: server
+Startup: worker
+Startup: ready
+PASS real account and active workspace created through the upstream API (d550da83-0688-4af2-8c00-39be79f803f3).
+Startup: starting
+Startup: migrating
+Startup: server
+Startup: worker
+Startup: ready
+PASS sign in after complete service restart; account, workspace and signing settings persisted.
+PASS packaged backend smoke. This is not Dopame UI acceptance.

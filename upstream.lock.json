@@ -1,0 +1,14 @@
+{
+  "repository": "https://github.com/twentyhq/twenty.git",
+  "tag": "v0.32.0",
+  "commit": "9cb4093b264af2a4f2edc8d2497fcd1e63a089d0",
+  "tree": "a647a47a4d1de6d64292ae4244f1540824d74f45",
+  "yarnLockSha256": "d7a74f7011154b9c609b11c4a5132ed82d11eddcfbef48eaf742c2879f711043",
+  "licenseSha256": "327d638e06df0bbf9491e0a3683d70c2ffdb6b5a0b7f1a79ac35bd73c89fbf8a",
+  "yarn": "4.4.0",
+  "acdev": "1.2.3",
+  "bun": "1.4.5",
+  "target": "linux-x64",
+  "buildImage": "node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb",
+  "bunImage": "oven/bun:1.4.5-debian@sha256:3dddea58e1f8f2240eca906b023fedb944f9a8352515a35309fd0c879fe00aaa"
+}

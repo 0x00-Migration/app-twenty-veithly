@@ -1,14 +1,26 @@
 {
-  "name": "my-app",
+  "name": "twenty-dopame",
+  "license": "AGPL-3.0-only",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "acdev dev",
-    "build": "acdev build",
-    "check": "acdev check"
+    "build": "sh scripts/build.sh",
+    "build:package": "acdev build",
+    "check": "acdev check",
+    "prepare:upstream": "node scripts/prepare-upstream.mjs",
+    "build:native": "sh scripts/build-native.sh",
+    "build:upstream": "sh scripts/build-upstream.sh",
+    "test": "node --test tests/*.test.mjs",
+    "test:package": "sh scripts/test-package.sh",
+    "test:native": "bun scripts/test-native.mjs"
+  },
+  "dependencies": {
+    "bcryptjs": "2.4.3",
+    "sharp": "0.33.5"
   },
   "devDependencies": {
-    "@acde/api": "https://pkgs.dopame.ai/acdev/0.1.3/acde-api-0.1.3.tar.gz"
+    "@acde/api": "file:./.acde-sdk"
   },
   "packageManager": "bun@1.4.5"
 }
