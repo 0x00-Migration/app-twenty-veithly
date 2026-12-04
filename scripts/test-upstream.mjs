@@ -53,6 +53,28 @@ const unregister = serverRequire('tsconfig-paths').register({
 const previousShutdown = process.env.DOPAME_SHUTTING_DOWN;
 const originalError = console.error;
 try {
+  const googleModules = () => Object.keys(require.cache).filter(path => path.includes('/googleapis/'));
+  assert.equal(googleModules().length, 0, 'The regression must start without a preloaded Google SDK.');
+  const compiledRoot = 'build/upstream/packages/twenty-server/dist/src/';
+  const { GoogleOAuth2ClientManagerService } = require(resolve(compiledRoot + 'modules/connected-account/oauth2-client-manager/drivers/google/google-oauth2-client-manager.service.js'));
+  const { GoogleEmailAliasManagerService } = require(resolve(compiledRoot + 'modules/connected-account/email-alias-manager/drivers/google/google-email-alias-manager.service.js'));
+  const { GoogleCalendarClientProvider } = require(resolve(compiledRoot + 'modules/calendar/calendar-event-import-manager/drivers/google-calendar/providers/google-calendar.provider.js'));
+  const { GmailClientProvider } = require(resolve(compiledRoot + 'modules/messaging/message-import-manager/drivers/gmail/providers/gmail-client.provider.js'));
+  const oauth = new GoogleOAuth2ClientManagerService({ get: () => 'synthetic-client-config' });
+  const manager = { getOAuth2Client: () => oauth.getOAuth2Client('synthetic-unused-refresh-token') };
+  const calendar = new GoogleCalendarClientProvider(manager);
+  const gmail = new GmailClientProvider(manager);
+  assert.equal(googleModules().length, 0, 'Provider construction must not load hundreds of unused Google APIs.');
+  // Construct real SDK clients without making an external request.
+  const oauthClient = await manager.getOAuth2Client();
+  assert.equal(typeof oauthClient.getAccessToken, 'function');
+  assert.ok(googleModules().length > 0, 'The SDK must be genuinely loaded on demand, not replaced with a stub.');
+  assert.equal(typeof (await calendar.getGoogleCalendarClient({})).events.list, 'function');
+  assert.equal(typeof (await gmail.getGmailClient({})).users.messages.list, 'function');
+  const refused = new Error('Synthetic credential lookup refusal');
+  const aliases = new GoogleEmailAliasManagerService({ getOAuth2Client: async () => { throw refused; } });
+  await assert.rejects(() => aliases.getHandleAliases({}), error => error === refused);
+  console.log('PASS compiled Google integrations: no eager SDK load, real on-demand OAuth/calendar/mail clients, credential failures preserved; no network requests.');
   const { AuthException, AuthExceptionCode } = require(resolve('build/upstream/packages/twenty-server/dist/src/engine/core-modules/auth/auth.exception.js'));
   const { AuthGraphqlApiExceptionFilter } = require(resolve('build/upstream/packages/twenty-server/dist/src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter.js'));
   const expired = new AuthException('Expired synthetic token', AuthExceptionCode.UNAUTHENTICATED);

@@ -25,7 +25,11 @@ if (mode !== 'supervisor') {
   }
   const require = createRequire(import.meta.url);
   try {
-    await require(join(root, 'vendor/twenty/twenty.cjs')).run(mode);
+    console.log(`[startup child] ${mode}: loading the packaged module graph`);
+    const upstream = require(join(root, 'vendor/twenty/twenty.cjs'));
+    console.log(`[startup child] ${mode}: entering upstream bootstrap`);
+    await upstream.run(mode);
+    console.log(`[startup child] ${mode}: upstream bootstrap completed`);
     if (mode === 'migrate') process.exit(0);
   } catch (error) {
     console.error(`[${mode}]`, error);
@@ -222,7 +226,9 @@ async function supervise() {
       AUTH_PASSWORD_ENABLED: 'true', AUTH_GOOGLE_ENABLED: 'false', AUTH_MICROSOFT_ENABLED: 'false',
       AUTH_SSO_ENABLED: 'false', SIGN_IN_PREFILLED: 'false', IS_SIGN_UP_DISABLED: 'false',
       IS_BILLING_ENABLED: 'false', ANALYTICS_ENABLED: 'false', TELEMETRY_ENABLED: 'false', EMAIL_DRIVER: 'logger',
-      EXCEPTION_HANDLER_DRIVER: 'console', LOGGER_DRIVER: 'console', LOG_LEVELS: 'error,warn,log',
+      // Emit initialization diagnostics as they happen, rather than hiding all
+      // worker progress until Nest finishes constructing its application.
+      EXCEPTION_HANDLER_DRIVER: 'console', LOGGER_DRIVER: 'console', LOG_LEVELS: 'error,warn,log', LOGGER_IS_BUFFER_ENABLED: 'false',
       MESSAGE_QUEUE_TYPE: 'bull-mq', CACHE_STORAGE_TYPE: 'redis', STORAGE_TYPE: 'local',
       STORAGE_LOCAL_PATH: join(data, 'storage'),
       TWENTY_FRONT_DIR: join(root, 'vendor/twenty/front'), TWENTY_ASSET_DIR: join(root, 'vendor/twenty/assets'),

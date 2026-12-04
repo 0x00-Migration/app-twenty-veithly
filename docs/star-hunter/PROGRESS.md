@@ -1,5 +1,17 @@
 # Migration work log
 
+## Latest startup/build follow-up
+
+The post-`0a4b350` candidate passes 24 unit tests, compiled upstream regressions,
+and the complete offline package/persistence suite. Optional Google SDK imports
+are deferred without replacing clients; immutable download archives persist
+across interrupted builds. See [STARTUP-AND-REBUILD](evidence/STARTUP-AND-REBUILD.md).
+The earlier clean export's TLS failure is retained as a failure. A real
+launcher-started diagnostic reached all-services-ready inside the old OS
+sandbox, but its frontend probe timed out; full installed-OS UI and system-agent
+approval remain open. Historical checkbox results below retain their stated
+revision and environment, not an implicit pass for the new candidate.
+
 ## Current release checkpoint — 2026-12-04
 
 The last fully archived application checkpoint is

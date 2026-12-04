@@ -34,6 +34,26 @@ export function patchRuntime(root) {
     ['    app.useLogger(loggerService ?? false);', "    app.useLogger(loggerService ?? false);\n    app.enableShutdownHooks();\n    process.send?.({ type: 'ready', mode: 'worker' });"],
     ['\nbootstrap();', ''],
   ]);
+  // These integrations are unused by the local CRM core. The Google package
+  // eagerly loads hundreds of API definitions; defer its genuine import until
+  // one of the already-async integration methods is actually requested.
+  // Keep all original implementations, credentials checks and SDK versions.
+  for (const [file, importBefore, importAfter, anchor] of [
+    ['modules/connected-account/oauth2-client-manager/drivers/google/google-oauth2-client-manager.service.ts',
+      "import { google } from 'googleapis';\n", '',
+      "    const gmailClientId = this.environmentService.get('AUTH_GOOGLE_CLIENT_ID');"],
+    ['modules/connected-account/email-alias-manager/drivers/google/google-email-alias-manager.service.ts',
+      "import { google } from 'googleapis';\n", '', '    const oAuth2Client ='],
+    ['modules/calendar/calendar-event-import-manager/drivers/google-calendar/providers/google-calendar.provider.ts',
+      "import { calendar_v3 as calendarV3, google } from 'googleapis';",
+      "import type { calendar_v3 as calendarV3 } from 'googleapis';", '    const oAuth2Client ='],
+    ['modules/messaging/message-import-manager/drivers/gmail/providers/gmail-client.provider.ts',
+      "import { gmail_v1, google } from 'googleapis';",
+      "import type { gmail_v1 } from 'googleapis';", '    const oAuth2Client ='],
+  ]) {
+    edit(file, [[importBefore, importAfter],
+      [anchor, "    const { google } = await import('googleapis');\n" + anchor]]);
+  }
   edit('app.module.ts', [
     ["const frontPath = join(__dirname, '..', 'front');", "const frontPath = process.env.TWENTY_FRONT_DIR ?? join(__dirname, '..', 'front');"],
   ]);

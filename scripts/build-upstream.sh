@@ -5,7 +5,18 @@ image=$(node -p 'require("./upstream.lock.json").buildImage')
 bun_image=$(node -p 'require("./upstream.lock.json").bunImage')
 node scripts/prepare-upstream.mjs "$@"
 # Build-only containers. Nothing here is needed on the installed user's system.
+# Keep verified download archives outside the disposable container. A failed
+# connection must not discard thousands of already-downloaded dependencies.
+# This is not node_modules or compiled-output reuse: immutable Yarn installation
+# still checks every archive against the unchanged upstream lockfile.
+yarn_cache=${TWENTY_YARN_CACHE:-"$PWD/.cache/yarn"}
+case "$yarn_cache" in /*) ;; *) echo 'TWENTY_YARN_CACHE must be absolute.' >&2; exit 2;; esac
+mkdir -p "$yarn_cache"
 docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" -e HOME=/tmp \
+  -e YARN_ENABLE_GLOBAL_CACHE=false -e YARN_CACHE_FOLDER=/yarn-cache \
+  -e YARN_CHECKSUM_BEHAVIOR=throw -e YARN_ENABLE_STRICT_SSL=true \
+  -e YARN_NPM_REGISTRY_SERVER=https://registry.npmjs.org -e YARN_NETWORK_CONCURRENCY=8 \
+  -v "$yarn_cache:/yarn-cache" \
   -v "$PWD/build/upstream:/work" -w /work "$image" \
   node .yarn/releases/yarn-4.4.0.cjs install --immutable --mode=skip-build
 docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" -e HOME=/tmp \

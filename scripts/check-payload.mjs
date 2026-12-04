@@ -39,6 +39,14 @@ for (const bin of ['postgres/usr/lib/postgresql/16/bin/postgres', 'postgres/usr/
   assert.equal(header.readUInt16LE(18), 62, 'Native executable is not x86_64.');
 }
 assert.ok(readFileSync(join(root, 'backend/vendor/native/postgres/usr/share/postgresql/16/postgresql.conf.sample')).length > 0);
-assert.match(readFileSync(join(root, 'backend/vendor/twenty/front/index.html'), 'utf8'), /<html/i);
+const frontHtml = readFileSync(join(root, 'backend/vendor/twenty/front/index.html'), 'utf8');
+assert.match(frontHtml, /<html/i);
+const frontReferences = [...frontHtml.matchAll(/(?:src|href)="(\/assets\/[^\"]+\.(?:js|css))"/g)].map(match => match[1]);
+assert.ok(frontReferences.some(path => path.endsWith('.js')), 'The bootstrap must reference an actual entry module.');
+for (const path of frontReferences) {
+  assert.match(path, /^\/assets\/[A-Za-z0-9._/-]+\.(?:js|css)$/);
+  assert.ok(!path.split('/').includes('..'), 'Frontend references cannot leave their local asset directory.');
+  assert.ok(statSync(join(root, 'web', path)).isFile(), `Bootstrap references a missing local asset: ${path}`);
+}
 assert.ok(readdirSync(join(root, 'web/assets')).some(name => /^index-.*\.js$/.test(name)), 'The frontend entry must be a local runtime asset.');
 console.log(`PASS payload audit: ${files} files, ${links} confined links, Linux x86_64 executables, no Enterprise-marked source.`);

@@ -36,6 +36,8 @@ sh scripts/verify-clean-source.sh HEAD --build-only  # 只验证复建，不执�
 `.acde-sdk/` 是固定 1.2.3 的类型声明副本，随源码保存，不指向开发者机器上的目录。
 `scripts/build-upstream.sh --reuse-dependencies` 只用于同一固定提交的本地迭代；正式干净复建不使用这个参数。
 
+冻结依赖的下载归档保存在 `.cache/yarn`，断线后可继续使用；`TWENTY_YARN_CACHE` 可指定共享的绝对缓存路径。安装仍强制锁文件、校验和及 TLS 检查，缓存不包含可代替源码构建的编译产物。
+
 构建产物是 `.acde/`。传输时使用 tar 保留原生程序执行位和包内相对符号链接：
 
 ```sh
@@ -114,6 +116,8 @@ sh install-package.sh .
 可重跑命令在上方；过程状态见 [PROGRESS.md](docs/star-hunter/PROGRESS.md)，核心验收操作见 [ACCEPTANCE.md](docs/star-hunter/ACCEPTANCE.md)。[发布证据目录](docs/star-hunter/evidence/release-85dc978/README.md) 已保留不含凭据的精确记录路径、控制台检查、动作回执和实际生成报表；本地原始日志仍在忽略提交的 `artifacts/`，不公开原始网络或数据库内容。
 
 正式 OS 首启另发现系统 shell 与旧全局库路径冲突，现已改为包内 ELF RUNPATH 并通过完整离线包回归；这是 `85dc978` 之后的应用变更，不能直接沿用旧提交的所有 UI 结论。见[原生服务可移植性记录](docs/star-hunter/evidence/NATIVE-PORTABILITY.md)。
+
+后续候选包增加启动阶段日志，并将四处非核心 Google SDK 导入延迟到实际调用时；实际客户端与错误传播的编译回归、24 项单元测试、完整包业务及重启测试已通过。旧正式 OS 的诊断包已经达到后台 `ready`，但页面请求随后超时，不能写成登录或完整 UI 通过。依赖下载失败与后续缓存修复也单独保留，见[启动与复建记录](docs/star-hunter/evidence/STARTUP-AND-REBUILD.md)。
 
 当前后端检查点的环境、测试范围、包哈希与失败记录见 [M1-API.md](docs/star-hunter/evidence/M1-API.md)。它明确区分 API 已通过和窗口尚未通过。
 本轮原生渲染器、传输复现及仍未完成的项目见 [运行时复验记录](docs/star-hunter/evidence/M1-RUNTIME.md)。
