@@ -1,0 +1,56 @@
+Source: fa8b416ec057c9d0ba1986a606cba6f8a952e3e5
+Command exit: 0
+Full raw build log SHA-256: a1f379ee8072fa6f0b14506615699d41a5969c9e263e0208d7cbaeea0048cff1
+Selected exact result lines; raw network/guest logs and credentials are not public evidence.
+
+Clean source: fa8b416ec057c9d0ba1986a606cba6f8a952e3e5
+Raw upstream Git objects and immutable downloaded archives only; no generated package inputs copied.
+Staged 6 production packages with their license files.
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1995.454958
+Native service versions:
+postgres (PostgreSQL) 16.16 (Debian 16.16-1.pgdg12+1)
+Redis server v=7.2.17 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=2cfb83b5d904764e
+PASS local UTF-8 CSV with quoted commas, accents and Chinese; optimistic actor fields complete without changing mutation input.
+PASS frontend partial Apollo writes preserve existing fields/nulls without errors; company avatars stay local.
+PASS actual Apollo factory: private session renewal, fresh headers and no ambiguous mutation retry.
+PASS frontend output bound to the actual source inputs and compiled asset hashes.
+Compiled 1448 source modules with Nest decorator metadata.
+Staged 1040 production packages with their license files.
+Built a single Twenty bundle with server, worker and migrate modes.
+PASS upstream metadata cold/warm response, workspace/version/user/query isolation and uncached errors.
+PASS compiled Google integrations: no eager SDK load, real on-demand OAuth/calendar/mail clients, credential failures preserved; no network requests.
+PASS compiled authentication: inherited error codes, malformed tokens and expired signatures remain UNAUTHENTICATED.
+PASS expected authorization refusals retain their code; unknown faults remain visible internal errors.
+PASS compiled Redis lifecycle: normal quit, group shutdown, idempotency and visible live failures.
+Staged local frontend assets in public/; the backend retains only the bootstrap index.
+ok: twenty-dopame, app (acde.config.jsonc)
+ok: linux (session, desktop, standalone): every required capability is there
+warning: app twenty: its backend is 599 MB; is backend.files carrying only what it uses?
+PASS payload audit: 54736 files, 3095 confined links, Linux x86_64 executables, no Enterprise-marked source.
+PASS actual Linux non-root install: exact payload, executable modes, preserved existing data, repeat refusal and invalid-path rejection.
+PASS actual Linux non-root install: exact payload, executable modes, preserved existing data, repeat refusal and invalid-path rejection.
+PASS native round 1: private sockets, real data, clean process shutdown.
+PASS native round 2: private sockets, real data, clean process shutdown.
+PASS native restart persistence.
+PASS packaged native image dependency.
+PASS native Request proxy accessors and methods.
+PASS real account and active workspace created through the upstream API (5b701465-f349-455a-8452-428c70e4bdc8).
+PASS packaged expired and malformed access tokens reject with UNAUTHENTICATED, without exposing workspace data.
+PASS server-enforced expected-workspace boundary: mismatched mutation rejected and no record created.
+PASS cold and cached metadata responses contain the real CRM schema.
+PASS API round 1: linked company/person/opportunity, custom text field/value, persisted stage.
+PASS actual CRM helpers: linked bundle, stable-ID retry, conditional stage change, custom Unicode text and workspace guard.
+PASS actual CRM local tools: paginated Unicode snapshot, saved-data comparison, exact forecast, overdue worklist, one linked task after retry and non-mutating relationship audit.
+PASS sign in after complete service restart; account, workspace and signing settings persisted.
+PASS local-tool records, Unicode custom field and follow-up relationship survive complete service restart.
+PASS API round 2: linked company/person/opportunity, custom text field/value, persisted stage.
+PASS first-round CRM relationships, custom field/value and stage survive restart and a second API round.
+PASS packaged backend smoke. This is not Dopame UI acceptance.
+PASS clean source rebuild and packaged persistence tests: fa8b416ec057c9d0ba1986a606cba6f8a952e3e5

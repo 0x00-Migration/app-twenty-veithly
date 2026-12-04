@@ -1,5 +1,42 @@
 # Migration work log
 
+## Installed-OS memory follow-up
+
+The exact `fa8b416` archive now completed genuine first initialization and all
+backend readiness milestones in the old OS sandbox, but its frontend inspection
+timed out before account submission. The app's measured soft/hard memory limits
+were approximately 922 MiB / 1 GiB, with repeated kernel memory reclaim. This is
+not a full installed-OS UI pass. See [APP-MEMORY](evidence/APP-MEMORY.md).
+
+The follow-up selects Bun low-memory GC for the actual application child modes
+and uses a 32 MiB PostgreSQL buffer pool. System limits, sandbox rules, private
+connections and service readiness are unchanged. All 30 unit tests and the
+complete actual-package installation/API/persistence suite passed with exit 0.
+Its new clean-source, constrained-window and installed-OS checks remain separate.
+
+## Current application checkpoint — `fa8b416`
+
+Exact application commit: `fa8b416ec057c9d0ba1986a606cba6f8a952e3e5`.
+[Current public evidence](evidence/release-fa8b416/README.md) records a new full
+independent source rebuild and a separate complete native-window suite, both
+exit **0**, after the first-initialization protection change.
+
+- 28 unit tests; real compiled frontend/backend regressions; payload audit;
+  two non-root installers; complete API/native-service persistence tests passed.
+- A new real-window account completed two full core rounds in one workspace,
+  exact relationship/CSV checks, native pointer dragging and two full restarts.
+- Native actions, Unicode CSV and all four local tools passed; final settings,
+  records and the unique follow-up task/link persisted. All scoped console
+  checks were empty. Actual runtime exit 0, `OOMKilled=false`.
+- Three actual ready phases match three PostgreSQL shutdowns and Redis exits.
+  The new `scripts/qa/verify-native-release.sh` ran this sequence successfully.
+- The immutable archive was verified and installed as the ordinary user in the
+  separate older OS fixture; its first-launch/UI result is still being recorded.
+  This is not a relabelled 1.2.3 system or a genuine system-agent approval.
+
+No remote push has been made. The historical sections below keep each older
+revision's actual passes and failures; they are not the current gate checklist.
+
 ## Verified `f549d8b` and subsequent first-init correction
 
 The exact `f549d8b38129d8d21af1ad703e636ce1567303bb` application completed a full

@@ -1,0 +1,9 @@
+{
+  "recordedAt": "2026-12-04T19:47:38.367Z",
+  "sourceCommit": "fa8b416ec057c9d0ba1986a606cba6f8a952e3e5",
+  "startupReady": 3,
+  "postgresShutdown": 3,
+  "redisExit": 3,
+  "container": "exit=0 running=false OOMKilled=false",
+  "rawRuntimeSha256": "c455bde52b58d6d9e66a2813f3e5e65db2443095bd81c0765f4cec476f6c7e55"
+}

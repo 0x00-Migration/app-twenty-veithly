@@ -1,6 +1,6 @@
 # Twenty CRM for Dopame OS
 
-将 Twenty 社区版的真实 CRM、后台任务、PostgreSQL 和 Redis 打进一个本地应用。固定 1.2.3 运行时完成同一工作区两轮核心 UI、完整服务重启及精确回查，并提供四项本地工具与三个写入 action。**开发运行时、正式 Dopame OS 安装及系统总管审批分开验收。** 最近完整 UI 验证以 [f549d8b 的提交级证据与原始回执](docs/star-hunter/evidence/release-f549d8b/README.md) 为准；之后的初始化修复另行记录，不自动继承旧包的全部结果。
+将 Twenty 社区版的真实 CRM、后台任务、PostgreSQL 和 Redis 打进一个本地应用。固定 1.2.3 运行时完成同一工作区两轮核心 UI、完整服务重启及精确回查，并提供四项本地工具与三个写入 action。**开发运行时、正式 Dopame OS 安装及系统总管审批分开验收。** 最近完整窗口检查点 [fa8b416 的提交级证据与原始回执](docs/star-hunter/evidence/release-fa8b416/README.md) 已包含首次初始化保护、独立复建和新账号全套原生复验；其后的[内存占用改进](docs/star-hunter/evidence/APP-MEMORY.md)另行记录，不自动继承旧包结论。
 
 ## 原项目与版本
 
@@ -103,21 +103,21 @@ sh install-package.sh .
 | 固定社区版源码、冻结 Yarn 依赖、真实 React 前端、统一后端编译 | 已成功；前端本次构建关闭了上游 TypeScript / ESLint checker，不能记作它们通过。 |
 | `acdev check --platform linux`、`acdev build` | 1.2.3 已通过；构建提示后端体积较大，尚待优化。 |
 | 随包数据库和 Redis 两轮测试 | 已通过：普通用户、断网、无 TCP、真实 SQL / AOF 数据重启保留、相关子进程退出。 |
-| 提交级干净复建 | `85dc978` 从独立 `git archive` 完整重建，包含全部打包与离线业务重启测试，退出码 0；不是 build-only。见 [CLEAN-REBUILD.md](docs/star-hunter/evidence/CLEAN-REBUILD.md)。 |
+| 提交级干净复建 | `fa8b416` 从独立 `git archive` 完整重建，包含 28 项单元测试、真实前后端、原生服务、两种普通用户安装与离线业务重启测试，退出码 0；不是 build-only。见 [CLEAN-REBUILD.md](docs/star-hunter/evidence/CLEAN-REBUILD.md)。 |
 | 扩展 CRM API 回归 | 两轮真实关联记录、字段/值和阶段通过；完整服务重启后首轮数据保留，新增工具记录及跟进任务关系也保留。过期/畸形令牌和跨工作区写入拒绝测试通过。 |
 | 包内原生图片依赖、Request 兼容补丁 | 已通过 PNG 编码和原生 Request 属性/方法回归测试。 |
-| 真实 Linux x86_64 / 1.2.3 界面 | 两次真实注册后，在同一工作区以不同名称完成两轮业务：真实指针拖放、手动两列映射、字段写入和精确关系核对。最后一次完整重启后，两轮数据及日期设置再次通过，均无新增控制台错误。 |
+| 真实 Linux x86_64 / 1.2.3 界面 | `fa8b416` 的新合成账号完成真实注册，在同一工作区以不同名称执行两轮业务：真实指针拖放、原生文件选择和手动两列映射、字段写入及精确关系核对。两次完整重启后两轮数据与日期设置保留，各流程无新增控制台错误；整套脚本退出码 0。 |
 | 中文 CSV | 原生选择器导入中文、重音字符及带逗号名称，实际两条记录与人数正确，复测无新增控制台错误。 |
 | 原生动作调用 | `acdev action` 已实际调用四个动作，包含三项写入业务、重复调用、阶段冲突及工作区冲突；回执明确为 `approved:false`，不等于系统总管审批。 |
 | 四项本地工具 | 最终包已重跑原生窗口、保存/打开文件、精确报表及任务去重检查；最后一次完整重启后，概率设置、计算结果和唯一跟进任务仍保留。 |
 | 适配层回归 | 28 项单元测试通过，包括前端来源绑定、半成品数据库保护、有上限的慢启动等待、安装归档、拒绝覆盖及原生库隔离；实际编译产物覆盖 Google SDK 按需加载、元数据缓存、认证错误码、Redis 生命周期、Apollo 续期和中文 CSV。未知错误仍报告。 |
 | 干净 Dopame OS 安装、优秀复验 | 未完成。容器与 API 测试不替代此项。 |
 
-可重跑命令在上方；过程状态见 [PROGRESS.md](docs/star-hunter/PROGRESS.md)，核心验收操作见 [ACCEPTANCE.md](docs/star-hunter/ACCEPTANCE.md)。[f549d8b 发布证据目录](docs/star-hunter/evidence/release-f549d8b/README.md) 保留了新账号、同工作区两轮完整操作和最后重启、精确关系路径、控制台检查、动作回执及实际生成报表；本地原始日志仍在忽略提交的 `artifacts/`，不公开凭据、原始网络或数据库内容。
+可重跑命令在上方；过程状态见 [PROGRESS.md](docs/star-hunter/PROGRESS.md)，核心验收操作见 [ACCEPTANCE.md](docs/star-hunter/ACCEPTANCE.md)。[fa8b416 发布证据目录](docs/star-hunter/evidence/release-fa8b416/README.md) 保留了新账号、同工作区双轮及最终重启、精确关系路径、零新增错误检查、动作回执和实际生成报表。整套原生窗口流程可通过 [verify-native-release.sh](scripts/qa/verify-native-release.sh) 重跑；需单独准备已核验的 1.2.3 测试镜像与图形驱动，不是终端用户安装步骤。本地原始 `artifacts/` 含私有测试凭据，不能整目录公开；仓库仅保留逐文件白名单。
 
 正式 OS 首启另发现系统 shell 与旧全局库路径冲突，现已改为包内 ELF RUNPATH 并通过完整离线包回归；这是 `85dc978` 之后的应用变更，不能直接沿用旧提交的所有 UI 结论。见[原生服务可移植性记录](docs/star-hunter/evidence/NATIVE-PORTABILITY.md)。
 
-`f549d8b` 已从独立源码完整构建，并在真实 1.2.3 窗口重跑新账号、双轮业务、四项工具、原生动作及最后一次完整重启。此前的依赖下载失败与旧生成物问题没有改写为成功，见[启动与复建记录](docs/star-hunter/evidence/STARTUP-AND-REBUILD.md)。正式 OS 的旧诊断包曾达到后台 `ready`，但页面随后超时；新包空白首启又暴露了 `initdb` 的旧 120 秒预算。后续初始化修复保留同步写盘、增加可见进度与中断标记，已通过 28 项单元和完整离线包回归，但其 OS 首启结果仍必须单独实测。
+`fa8b416` 的全套验证已重跑首次初始化修复：保留同步写盘、显示有上限的等待进度，且不会把已写出 `PG_VERSION` 的半成品数据库误判为完成。三次实际服务就绪均对应正常 PostgreSQL／Redis 关闭，最终容器退出 0 且未 OOM。此前的 TLS 下载失败、旧生成物及旧 OS 超时仍保留为失败，见[启动与复建记录](docs/star-hunter/evidence/STARTUP-AND-REBUILD.md)及[可移植性记录](docs/star-hunter/evidence/NATIVE-PORTABILITY.md)。额外的旧正式 OS 测试不自动继承 1.2.3 原生测试结论。
 
 当前后端检查点的环境、测试范围、包哈希与失败记录见 [M1-API.md](docs/star-hunter/evidence/M1-API.md)。它明确区分 API 已通过和窗口尚未通过。
 本轮原生渲染器、传输复现及仍未完成的项目见 [运行时复验记录](docs/star-hunter/evidence/M1-RUNTIME.md)。

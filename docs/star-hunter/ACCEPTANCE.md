@@ -1,6 +1,6 @@
 # Twenty 验收单
 
-五项来自[官方项目卡](https://0x00.community/zh-CN/events/star-hunter/projects/#sh-019)。以下保留可复做的测试步骤；当前结果见 [85dc978 发布证据](evidence/release-85dc978/README.md)。固定 Linux x86_64 1.2.3 运行时已完成同一工作区双轮及最后一次完整重启，不能将此自动替代正式 OS 安装或系统总管验收。
+五项来自[官方项目卡](https://0x00.community/zh-CN/events/star-hunter/projects/#sh-019)。以下保留可复做的测试步骤；当前结果见 [fa8b416 发布证据](evidence/release-fa8b416/README.md)。该固定应用在 Linux x86_64 1.2.3 运行时已从新账号执行同工作区双轮、四项工具及两次完整重启，整套脚本退出 0；不能将此自动替代正式 OS 安装或系统总管验收。
 
 ## 验收前准备
 

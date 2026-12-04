@@ -25,6 +25,8 @@ try {
     assert.ok(!env.REDIS_URL.includes('://'));
     pids.push(...[...services.children.values()].map(state => state.child.pid));
     assert.equal(await services.sql('SHOW listen_addresses'), '');
+    assert.equal(await services.sql('SHOW shared_buffers'), '32MB');
+    assert.equal(await services.sql('SHOW max_connections'), '60');
     assert.equal(await services.redis('CONFIG', 'GET', 'port'), 'port\n0');
     assert.equal((await stat(join(dir, 's'))).mode & 0o777, 0o700);
     if (round === 1) {

@@ -118,3 +118,20 @@ The three new deterministic tests cover durable initialization, completed-cluste
 reuse, the early-`PG_VERSION` interruption case, progress, bounded timeout and
 timer cleanup. Logs: `artifacts/native-init-progress-{unit,build,package}.log`.
 The corresponding fresh installed-OS retest is still a separate requirement.
+
+## Exact `fa8b416` installed retest and memory limit
+
+The immutable, clean-built `fa8b416` archive passed its checksum and installed
+normally as the desktop user, with all older synthetic profiles retained in a
+private backup. No system packages, sandbox settings or limits were changed.
+Opening **Applications → Twenty CRM** initialized the new PostgreSQL cluster,
+started Redis, ran migrations and obtained real API/worker readiness inside the
+desktop sandbox. That closes the new initialization check, not the full UI gate.
+
+The onboarding probe then timed out on read-only page inspection before it could
+submit an account. The actual app scope had `memory.high=966365184` and
+`memory.max=1073741824`; its usage exceeded the soft threshold and the runtime's
+kernel stack was reclaiming memory. This is retained as an installed-UI failure,
+not a pass inferred from backend readiness. The app was closed through the real
+window and the window's disappearance was observed. Logs and the current
+memory-reduction regression are documented in [APP-MEMORY.md](APP-MEMORY.md).

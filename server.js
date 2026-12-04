@@ -10,6 +10,7 @@ import { NativeServices } from './src/native-services.mjs';
 import { createStartPage } from './src/start-page.mjs';
 import { responseHeaders, sendBody } from './src/http-response.mjs';
 import { startupDeadline } from './src/startup-deadline.mjs';
+import { childRuntimeArguments } from './src/child-runtime.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const mode = process.argv[2] ?? 'supervisor';
@@ -166,7 +167,9 @@ async function supervise() {
 
   function launch(childMode, env) {
     return new Promise((resolve, reject) => {
-      const child = spawn(process.execPath, [...process.execArgv, process.argv[1], childMode], {
+      const args = childRuntimeArguments({ execArgv: process.execArgv, entry: process.argv[1],
+        mode: childMode, bun: Boolean(process.versions.bun) });
+      const child = spawn(process.execPath, args, {
         cwd: process.env.ACDE_APP_DATA, env, stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
       });
       let ready = false;

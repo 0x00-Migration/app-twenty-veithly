@@ -157,7 +157,7 @@ export class NativeServices {
     this.launch('postgres', join(p.pgBin, 'postgres'), [
       '-D', p.pgData, '-c', 'listen_addresses=', '-c', `unix_socket_directories=${p.socketDir}`,
       '-c', 'unix_socket_permissions=0700', '-c', 'jit=off',
-      '-c', 'shared_buffers=64MB', '-c', 'max_connections=60',
+      '-c', 'shared_buffers=32MB', '-c', 'max_connections=60',
     ], this.env('pg'), true);
     await this.ready('postgres', () => this.command('pg-isready', join(p.pgBin, 'pg_isready'),
       ['-h', p.socketDir, '-U', 'twenty', '-d', 'postgres'], this.env('pg'), 3000));
