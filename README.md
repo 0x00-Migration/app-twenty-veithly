@@ -44,7 +44,19 @@ sh scripts/archive-package.sh artifacts/twenty-linux-x64.tar.gz
 
 ### 目标安装状态
 
-安装后设计目标是直接从启动器打开 Twenty CRM，不安装数据库、不改环境变量、不执行初始化命令。**该安装流程尚未在干净 Dopame OS 完成实测，因此这里不声称“一次装好”。** Apple Silicon 宿主不能直接运行随包 Linux x86_64 服务；不能将宿主 `acdev dev` 的结果冒充目标系统验收。
+在 Dopame OS 的普通桌面用户下，取得构建包及同名 `.sha256` 文件后执行：
+
+```sh
+sha256sum -c twenty-linux-x64.tar.gz.sha256
+mkdir twenty-linux-x64
+tar -xzf twenty-linux-x64.tar.gz -C twenty-linux-x64
+cd twenty-linux-x64
+sh install-package.sh .
+```
+
+然后从系统启动器 **应用 → Twenty CRM** 打开。不要用 `sudo`；无需现场安装 PostgreSQL、Redis、Docker 或构建工具。安装器将完整包复制到当前用户的 `~/.local/share/acde/packages/twenty`（或 `XDG_DATA_HOME` 对应目录），保留执行位和相对链接，不复制数据库，不自动覆盖已有安装。若同名应用已存在，它会拒绝并保留旧包和数据；升级必须先关闭应用并主动归档旧包，不能通过删除业务数据处理启动故障。
+
+安装后设计目标是直接从启动器打开，不改环境变量、不执行初始化命令。**正式 OS 的安装、启动及业务结果单独记录在[可移植性验收](docs/star-hunter/evidence/NATIVE-PORTABILITY.md)，未完成的项目不声明“一次装好”。** Apple Silicon 宿主不能直接运行随包 Linux x86_64 服务；不能将宿主 `acdev dev` 的结果冒充目标系统验收。
 
 ### 数据与升级
 
@@ -67,6 +79,7 @@ sh scripts/archive-package.sh artifacts/twenty-linux-x64.tar.gz
 | `server.js`、`src/native-services.mjs` | 普通用户启动服务，迁移后启动 API / worker；同源代理、持久签名配置、慢关机处理；标记进程组退出，避免向已关闭的 Redis 再发 `QUIT`。 |
 | `src/start-page.mjs`、`scripts/stage-front.mjs` | 同页等待就绪，再加载真正的上游 React；ES 模块作为本地包资源，而不是后端返回的模块或远程网页壳。 |
 | `src/http-response.mjs` | 按实际字节数设置有限响应长度，保留 Cookie；先写响应体，再给关闭连接留出 100 毫秒，兼容实测的 1.2.3 EOF 竞态。不自动重试业务请求。 |
+| `src/startup-deadline.mjs` | 为慢速设备提供有上限的服务启动等待和已用时间反馈；只有真实就绪信号才放行，进程错误、提前退出或超时仍会失败，不重置数据。 |
 | `scripts/qa/` | 真实运行时的开发测试及只读传输最小复现；不进入应用包，不作为安装后依赖。 |
 | `src/dopame/` | 通过既有登录会话访问真实 CRM 的四项本地工具、三个写入动作及只读工作区动作；CSV 读取器加载本地编码表。 |
 
@@ -95,7 +108,7 @@ sh scripts/archive-package.sh artifacts/twenty-linux-x64.tar.gz
 | 中文 CSV | 原生选择器导入中文、重音字符及带逗号名称，实际两条记录与人数正确，复测无新增控制台错误。 |
 | 原生动作调用 | `acdev action` 已实际调用四个动作，包含三项写入业务、重复调用、阶段冲突及工作区冲突；回执明确为 `approved:false`，不等于系统总管审批。 |
 | 四项本地工具 | 最终包已重跑原生窗口、保存/打开文件、精确报表及任务去重检查；最后一次完整重启后，概率设置、计算结果和唯一跟进任务仍保留。 |
-| 适配层回归 | 21 项单元测试通过，包括带安装器的发布归档、哈希、拒绝覆盖和原生库环境隔离；实际编译产物覆盖元数据缓存、认证错误码、Redis 生命周期、Apollo 续期和中文 CSV。未知运行错误仍报告，不用吞异常换取通过。 |
+| 适配层回归 | 24 项单元测试通过，包括有上限的慢启动等待、带安装器的发布归档、哈希、拒绝覆盖和原生库环境隔离；实际编译产物覆盖元数据缓存、认证错误码、Redis 生命周期、Apollo 续期和中文 CSV。未知运行错误仍报告，不用吞异常换取通过。 |
 | 干净 Dopame OS 安装、优秀复验 | 未完成。容器与 API 测试不替代此项。 |
 
 可重跑命令在上方；过程状态见 [PROGRESS.md](docs/star-hunter/PROGRESS.md)，核心验收操作见 [ACCEPTANCE.md](docs/star-hunter/ACCEPTANCE.md)。[发布证据目录](docs/star-hunter/evidence/release-85dc978/README.md) 已保留不含凭据的精确记录路径、控制台检查、动作回执和实际生成报表；本地原始日志仍在忽略提交的 `artifacts/`，不公开原始网络或数据库内容。

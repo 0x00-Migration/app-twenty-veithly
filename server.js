@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { NativeServices } from './src/native-services.mjs';
 import { createStartPage } from './src/start-page.mjs';
 import { responseHeaders, sendBody } from './src/http-response.mjs';
+import { startupDeadline } from './src/startup-deadline.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const mode = process.argv[2] ?? 'supervisor';
@@ -166,11 +167,18 @@ async function supervise() {
       });
       let ready = false;
       const state = { child, exited: false, done: null };
-      const timer = setTimeout(() => { reject(new Error(`${childMode} startup timed out.`)); child.kill('SIGTERM'); }, 120000);
+      const labels = { migrate: '正在初始化或升级 CRM 数据结构', server: '正在启动 Twenty API', worker: '正在启动后台任务处理器' };
+      const cancelDeadline = startupDeadline({
+        onTimeout: () => { reject(new Error(`${childMode} startup timed out.`)); child.kill('SIGTERM'); },
+        onWaiting: seconds => {
+          if (!shuttingDown && !failing) update(childMode === 'migrate' ? 'migrating' : childMode,
+            `${labels[childMode]}（已等待 ${seconds} 秒，仍在等待服务就绪）`);
+        },
+      });
       state.done = new Promise(done => {
-        child.once('error', error => { clearTimeout(timer); reject(error); done(); });
+        child.once('error', error => { cancelDeadline(); reject(error); done(); });
         child.once('close', code => {
-          clearTimeout(timer);
+          cancelDeadline();
           state.exited = true;
           children.delete(childMode);
           done();
@@ -182,7 +190,7 @@ async function supervise() {
       child.on('message', message => {
         if (message?.type === 'ready' && message.mode === childMode) {
           ready = true;
-          clearTimeout(timer);
+          cancelDeadline();
           resolve();
         }
       });

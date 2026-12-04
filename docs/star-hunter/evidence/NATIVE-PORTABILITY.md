@@ -62,3 +62,27 @@ Formal OS startup, core-UI, restart and system-agent results must be recorded
 after they actually complete. In particular, a local action receipt with
 `approved:false` does not prove a system-agent decision, and the observed
 missing model API credential is not an application authorization to bypass it.
+
+## Installed `b0dae32` and slow-startup regression
+
+The immutable archive `twenty-b0dae32.tar.gz` passed SHA-256 verification in the
+guest, installed as the ordinary desktop user, and was opened from **Applications
+→ Twenty CRM**. The installed supervisor and Twenty bundle matched the built
+hashes. PostgreSQL initialized successfully inside the real app sandbox; Redis
+and the API also started. This closes the original host-shell library failure,
+not the full OS acceptance gate.
+
+On this two-vCPU software-emulated guest the worker did not signal readiness
+within the old 120-second deadline. The supervisor correctly showed a failure
+and stopped the services without resetting data. That run is retained in
+`artifacts/os-b0dae32-startup-failure.txt`; it is not a passing startup.
+
+The follow-up uses a bounded 300-second per-child deadline with visible elapsed
+waiting notices. Only an actual IPC readiness message (or a successful migration
+exit) can advance startup. Errors, exits and timeout still fail; timers are
+cancelled on completion. Three new deterministic timer tests pass, bringing the
+unit suite to 24. The rebuilt package subsequently passed both non-root
+installation checks, both native-service rounds, the complete CRM/action/tool
+API suite and full service restart (exit 0); see the local
+`artifacts/startup-deadline-package.log`. Installed-OS startup and UI results for
+this change remain separate checks, not inferred from that package regression.
