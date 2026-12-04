@@ -11,6 +11,7 @@ assert.ok(info.registries.coreEntities > 0 && info.registries.coreMigrations > 0
 let files = 0;
 let links = 0;
 function walk(dir) {
+  assert.equal(statSync(dir).mode & 0o005, 0o005, `Package directory is not readable/traversable by another user: ${dir}`);
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
     const st = lstatSync(path);

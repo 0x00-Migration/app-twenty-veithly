@@ -38,8 +38,7 @@ jobs:
         run: bun run test:package
       - name: Archive package preserving executable bits and relative symlinks
         run: |
-          tar -czf "twenty-linux-x64-${GITHUB_SHA}.tar.gz" -C .acde .
-          sha256sum "twenty-linux-x64-${GITHUB_SHA}.tar.gz" > "twenty-linux-x64-${GITHUB_SHA}.tar.gz.sha256"
+          sh scripts/archive-package.sh "twenty-linux-x64-${GITHUB_SHA}.tar.gz"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: package-${{ github.sha }}

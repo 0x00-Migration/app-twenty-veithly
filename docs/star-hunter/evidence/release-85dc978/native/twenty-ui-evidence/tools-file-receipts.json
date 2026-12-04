@@ -1,0 +1,22 @@
+[
+  {
+    "control": "Save forecast report",
+    "filename": "tool-forecast.json",
+    "bytes": 855
+  },
+  {
+    "control": "Save core snapshot",
+    "filename": "tool-core-snapshot.json",
+    "bytes": 13865
+  },
+  {
+    "control": "Save change review",
+    "filename": "tool-core-changes.json",
+    "bytes": 236
+  },
+  {
+    "control": "Save relationship report",
+    "filename": "tool-relationship-audit.json",
+    "bytes": 417
+  }
+]

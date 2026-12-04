@@ -34,6 +34,8 @@ const text = name => role('textbox', name);
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const phase = value => console.log(`[UI round ${round}] ${value}`);
 const consoleBefore = await session.console({ level: 'errors' });
+const web = await app.web();
+const settle = () => session.waitFor({ kind: 'network-idle', web, quiet: 700 }, 30000);
 
 async function evidence(name) {
   await writeFile(join(output, `${name}-${round}.txt`), await app.snapshot());
@@ -46,32 +48,46 @@ async function evidence(name) {
     await session.screen({ path: join(output, `${name}-${round}.png`) });
   }
 }
-async function navigate(name) { await link(name).click(); }
+async function navigate(name) { await link(name).click(); await settle(); }
 async function openRecord(name) {
+  // A newly created row is optimistic. Let the real mutation finish before
+  // opening a detail whose query depends on that newly committed ID.
+  await settle();
   const target = link(`Q ${name}`);
   await target.waitFor({ timeout: 60000 });
   // The stable first-column button is outside the hover-replaced cell content.
   // It uses the normal application's navigation; no URL assignment in tests.
   if (await app.getByRole('table').isVisible()) {
-    await app.getByRole('row').filter({ hasText: name }).getByRole('button', { name: 'Open record', exact: true }).click();
+    await app.getByRole('row').filter({ has: target }).getByRole('button', { name: 'Open record', exact: true }).click();
   }
   else await target.click();
   // Detail sections may preserve their scroll position; the window title is a
   // visible route-level signal even when the editable name is above the fold.
   const deadline = Date.now() + 30000;
   while (Date.now() < deadline) {
-    if ((await app.info()).title?.includes(name)) return;
+    if ((await app.info()).title?.includes(name)) { await settle(); return; }
     await delay(250);
   }
   throw new Error(`The actual record detail did not open: ${name}`);
 }
 async function selectRelation(label, name) {
   await button(`Edit ${label}`).click();
+  // Later rounds keep earlier data. Filter the real picker instead of assuming
+  // the desired record happens to be among the initial visible suggestions.
+  await text('Search').fill(name);
+  await settle();
   await role('clickable', `Q ${name}`).click();
+  await settle();
   await link(`Q ${name}`).waitFor({ timeout: 30000 });
 }
 async function createNamed(section, name) {
   await navigate(section);
+  if (section === 'Opportunities') {
+    // The workspace remembers its last view. A Kanban Add opens a stage menu,
+    // not the table's Name editor; choose the real All view explicitly.
+    await link('All').waitFor({ timeout: 30000 });
+    await link('All').click();
+  }
   await button('Add').click();
   await text('Name').fill(name);
   await text('Name').press('Enter');
@@ -102,23 +118,31 @@ try {
     await navigate('By Stage');
     const card = app.getByRole('button', { name: new RegExp(opportunity) });
     await card.waitFor({ timeout: 60000 });
-    const destination = role('region', 'Meeting stage').getByRole('button', { name: 'New', exact: true });
+    await session.waitFor({ kind: 'network-idle', web: await app.web(), quiet: 700 }, 30000);
+    const destination = role('region', 'Meeting stage');
     const from = await card.evaluate(element => {
       const rect = element.getBoundingClientRect();
-      return { x: rect.x + 10, y: rect.y + 10 };
+      return { x: rect.x + 4, y: rect.y + 4 };
     });
     const to = await destination.evaluate(element => {
       const rect = element.getBoundingClientRect();
-      return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+      // Keep the grabbed top-left offset, so the card is centered in the
+      // destination column, not balanced at its far-right boundary.
+      return { x: rect.x + 4, y: rect.y + 4 };
     });
     // Start in the card padding, not on an editable field or nested link.
     await app.mouse.move(from.x, from.y);
     await app.mouse.down();
-    await delay(300);
+    await delay(500);
     await app.mouse.move(from.x + 15, from.y + 15, { steps: 3 });
-    await delay(350);
-    await app.mouse.move(to.x, to.y, { steps: 20 });
-    await delay(400);
+    let lifted = false;
+    for (let attempt = 0; attempt < 40; attempt++) {
+      if (await card.evaluate(element => element.style.position === 'fixed')) { lifted = true; break; }
+      await delay(100);
+    }
+    assert.equal(lifted, true, 'The real pointer must lift the draggable before moving it.');
+    await app.mouse.move(to.x, to.y, { steps: 25 });
+    await delay(1000);
     await app.mouse.up();
     await role('region', 'Meeting stage').getByRole('button', { name: new RegExp(opportunity) }).waitFor({ timeout: 30000 });
     await evidence('ui-board');
@@ -168,10 +192,12 @@ try {
     const dialog = role('dialog', 'Import records');
     await dialog.getByRole('clickable', { name: 'Select column...', exact: true }).click();
     await text('Search').fill('Name');
+    await settle();
     await role('clickable', 'Name').click();
     // Explicitly map both columns; automatic matching is not the acceptance.
     await dialog.getByRole('clickable', { name: 'Employees', exact: true }).click();
     await text('Search').fill('Employees');
+    await settle();
     await role('clickable', 'Employees').last().click();
     assert.match(await dialog.textContent(), /Employees/);
     await evidence('ui-csv-mapping');
@@ -188,24 +214,32 @@ try {
   if (await link('Exit Settings').isVisible()) await navigate('Exit Settings');
   await navigate('Companies');
   for (const [index, employees] of ['12', '34'].entries()) {
-    const row = app.getByRole('row').filter({ hasText: csvNames[index] });
+    // The second-round name extends the first-round name. Match the exact
+    // link, not a substring that could accidentally identify both rows.
+    const row = app.getByRole('row').filter({ has: link(`Q ${csvNames[index]}`) });
     await row.waitFor({ timeout: 60000 });
-    assert.ok((await row.textContent()).includes(employees), `CSV row ${index} lost Employees`);
+    await row.getByRole('cell', { name: employees, exact: true }).waitFor();
   }
   await evidence('ui-csv-result');
   await openRecord(company);
+  const companyPath = await app.evaluate('location.pathname');
   await role('clickable', 'Showroom').waitFor();
   await link(`Q ${person}`).waitFor();
   await link(`Q ${opportunity}`).waitFor();
   await evidence('ui-company');
   await navigate('People');
   await openRecord(person);
+  const personPath = await app.evaluate('location.pathname');
   await link(`Q ${company}`).waitFor();
+  assert.equal(await link(`Q ${company}`).evaluate(element => new URL(element.getAttribute('href'), location.href).pathname), companyPath);
   await navigate('Opportunities');
   await openRecord(opportunity);
   await role('heading', 'Meeting').waitFor();
   await link(`Q ${company}`).waitFor();
   await link(`Q ${person}`).waitFor();
+  assert.equal(await link(`Q ${company}`).evaluate(element => new URL(element.getAttribute('href'), location.href).pathname), companyPath);
+  assert.equal(await link(`Q ${person}`).evaluate(element => new URL(element.getAttribute('href'), location.href).pathname), personPath);
+  await writeFile(join(output, `record-routes-${round}.json`), JSON.stringify({ companyPath, personPath, opportunityPath: await app.evaluate('location.pathname') }, null, 2));
   await evidence(verifyOnly ? 'ui-restored-opportunity' : 'ui-opportunity');
   if (round === 1) {
     await navigate('Settings');
@@ -225,6 +259,7 @@ try {
   assert.equal(consoleAfter.entries.length, 0, 'The core workflow produced new console errors; inspect retained evidence.');
   console.log(`PASS real-window core ${caseTag ? `${caseTag} ` : ''}round ${round}${verifyOnly ? ' persisted state' : ''}${resumeAfterDrag ? ' (resumed after recorded drag)' : ''}; no new console errors; semantic evidence saved; screenshot assertions ${screenshots ? 'enabled' : 'not run'}.`);
 } catch (error) {
+  await app.mouse.up().catch(() => {});
   await writeFile(join(output, `core-${round}-failure.txt`), await app.snapshot()).catch(() => {});
   if (screenshots) await session.screen({ path: join(output, `core-${round}-failure.png`) }).catch(() => {});
   throw error;

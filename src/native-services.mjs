@@ -34,8 +34,13 @@ export class NativeServices {
     this.stopping = false;
   }
 
-  env(kind) {
-    return { ...process.env, LC_ALL: 'C', LD_LIBRARY_PATH: this.paths[`${kind}Lib`] };
+  env() {
+    // Each shipped ELF has a confined $ORIGIN RUNPATH. A process-wide library
+    // path leaks into initdb's /bin/sh subprocess and can break a newer host
+    // Bash/readline ABI even though PostgreSQL itself uses compatible libraries.
+    const env = { ...process.env, LC_ALL: 'C' };
+    for (const name of ['LD_LIBRARY_PATH', 'LD_PRELOAD', 'LD_AUDIT']) delete env[name];
+    return env;
   }
 
   launch(name, file, args, env, required = false) {

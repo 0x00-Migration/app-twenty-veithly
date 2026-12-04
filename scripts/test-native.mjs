@@ -6,6 +6,8 @@ import { NativeServices, servicePaths } from '../src/native-services.mjs';
 
 assert.throws(() => servicePaths('relative', '/tmp/data', '/tmp/s'), /absolute/);
 assert.throws(() => servicePaths('/native', '/tmp/data', '/tmp/' + 'x'.repeat(100)), /too long/);
+assert.equal((await stat(resolve('.acde/backend/vendor/native'))).mode & 0o005, 0o005,
+  'The public program payload must be accessible independently of the build UID.');
 const dir = await mkdtemp(join(tmpdir(), 'twenty-native-'));
 const pids = [];
 let services;
@@ -16,6 +18,8 @@ try {
       nativeRoot: resolve('.acde/backend/vendor/native'), dataDir: join(dir, 'data'), socketDir: join(dir, 's'),
       onFailure: error => { failure = error; },
     });
+    assert.equal(services.env('pg').LD_LIBRARY_PATH, undefined);
+    assert.equal(await services.command('host-shell', '/bin/sh', ['-c', 'printf shell-isolated'], services.env('pg')), 'shell-isolated');
     const env = await services.start();
     assert.ok(env.PG_DATABASE_URL.includes('?host='));
     assert.ok(!env.REDIS_URL.includes('://'));

@@ -1,5 +1,29 @@
 # Migration work log
 
+## Current release checkpoint — 2026-12-04
+
+The last fully archived application checkpoint is
+`85dc9780c8228406e2970c40487b6288c8799c47`:
+[release-85dc978](evidence/release-85dc978/README.md).
+The post-checkpoint ELF RUNPATH correction changes the native payload and its
+launcher environment; its full offline regression passed, and its separate
+installed-OS evidence is tracked in [NATIVE-PORTABILITY](evidence/NATIVE-PORTABILITY.md).
+
+- [x] Clean source **full** rebuild plus offline native/API two-round persistence tests, exit 0.
+- [x] Genuine Linux 1.2.3 sign-up and two complete core UI rounds in one workspace.
+- [x] Final complete service restart preserves **both** rounds, exact relationships,
+  custom fields, CSV values, date preference, forecast settings and one follow-up task.
+- [x] Native action dispatch, three writes, repeat/conflict/workspace guards; explicitly `approved:false`.
+- [x] Four local tools with actual native open/save pickers and exact saved-result checks.
+- [x] Unicode CSV and scoped no-new-console-error checks; 21 unit tests including release packaging and native child-environment isolation.
+- [x] Public evidence is allowlisted and contains no login credentials or token-bearing traces.
+- [x] Non-root package installation into the official OS guest succeeds; launcher validation is separate.
+- [ ] Full OS launcher/core workflow and genuine system-agent approval.
+- [ ] Final documentation/installer commit and authorized remote submission.
+
+The historical notes below retain earlier failures and superseded checkpoints.
+They do not describe the current completion status above.
+
 ## Baseline
 
 - Repository baseline: `1a64bc2`; pre-existing handoff documents, SDK and native-service scripts retained.

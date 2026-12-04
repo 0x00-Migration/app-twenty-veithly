@@ -1,5 +1,10 @@
 # Native core, action and local-tool verification
 
+**Historical checkpoint:** final same-workspace two-round operation, final full
+restart and exact preserved records are now documented with public receipts in
+[release-85dc978](release-85dc978/README.md). Earlier failures and distinctions
+below are retained; this is not the current release gate table.
+
 Date: 2026-12-04. Synthetic QA data only. This record distinguishes actual
 Linux x86_64 acdev/runtime **1.2.3** development windows from a full Dopame OS
 desktop and its system agent. A successful developer action is not an approval.

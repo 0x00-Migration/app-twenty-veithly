@@ -1,0 +1,64 @@
+# Native service portability — post-85dc978
+
+The `85dc978` clean-rebuild and native-UI evidence remains historical evidence for
+that revision. A real installed-app launch in the official Dopame OS image found
+an additional dependency-isolation failure, so the native-service changes below
+must be rebuilt and retested rather than inheriting a release pass.
+
+## Reproduced failure
+
+The actual OS launcher started the installed app, whose `initdb` invoked the
+system `/bin/sh`. The former process-wide `LD_LIBRARY_PATH` caused the host shell
+to load bundled Debian readline instead of the OS's own compatible readline:
+
+```text
+sh: symbol lookup error: sh: undefined symbol: rl_print_keybinding
+initdb: error: program "postgres" is needed by initdb but was not found
+```
+
+The second message was a consequence of the shell failing, not a missing
+PostgreSQL executable. No PostgreSQL/Redis packages were installed into the OS,
+no authentication policy was weakened, and no application database was deleted.
+
+## Correction and observed regression results
+
+- `scripts/relocate-native.mjs` sets a relative `$ORIGIN` RUNPATH on each shipped
+  ELF object, including transitive libraries and PostgreSQL extensions.
+- `scripts/native.Dockerfile` downloads the build-only patchelf Debian package
+  with an exact SHA-256. Patchelf is not an end-user dependency or shipped tool.
+- `NativeServices.env()` removes inherited `LD_LIBRARY_PATH`, `LD_PRELOAD` and
+  `LD_AUDIT` only from its child environment, leaving the parent untouched.
+- Cross-UID installation also exposed the native staging root retaining
+  `mktemp`'s `0700` mode. The build now sets that public program directory to
+  `0755`; the payload audit checks traversal/read permission on every package
+  directory, and installer regression also runs under a second non-root UID.
+  Private databases and sockets remain `0700`; this does not expose user data.
+- The build verified **137 ELF objects**, no unresolved dependencies, and every
+  non-glibc dependency resolving inside its corresponding bundled service.
+  The generated `vendor/native/elf-runpaths.json` records every affected file.
+- **21 unit tests passed**. The complete offline, ordinary-user package suite
+  passed installation and repeat refusal, both native-service rounds, CRM
+  account/workspace creation, metadata caching, authentication refusals,
+  workspace isolation, both business rounds, all four local tools and full
+  service restart with persisted records and task relationships.
+
+Local raw logs: `artifacts/native-runpath-build.log`,
+`artifacts/native-runpath-package-tests.log`, `artifacts/closure-unit.log`.
+These regressions do not by themselves establish the OS-launcher result.
+
+## Actual OS fixture boundary
+
+The official image is `dopameos-20261203T130147Z-x86_64.qcow2`; its internal
+identity reports image `2026.11.22`, `acdes 1.1.1` (contract level 1) and Bun
+`1.4.4`. The external QA driver is pinned acdev **1.2.3**. This is additional
+installed-OS compatibility testing, not a relabelled 1.2.3 system runtime.
+
+The VM uses the image's own kernel/initrd with diagnostic console verbosity,
+software graphics and an isolated test user. The immutable base image remains
+read-only. A read-only host package share is used only to transfer/install the
+package; runtime acceptance must use the user's installed copy, not the share.
+
+Formal OS startup, core-UI, restart and system-agent results must be recorded
+after they actually complete. In particular, a local action receipt with
+`approved:false` does not prove a system-agent decision, and the observed
+missing model API credential is not an application authorization to bypass it.

@@ -1,6 +1,6 @@
 # Twenty CRM for Dopame OS
 
-将 Twenty 社区版的真实 CRM、后台任务、PostgreSQL 和 Redis 打进一个本地应用。五项核心已有真实 Linux 1.2.3 窗口操作、完整服务重启和数据回查证据；新增四项本地工具与三个写入 action。**开发运行时、正式 Dopame OS 安装及系统总管审批分开验收；尚未通过的门槛不计作完成。** 当前结果见下方测试表与 [验收证据](docs/star-hunter/evidence/CORE-UI-TOOLS.md)。
+将 Twenty 社区版的真实 CRM、后台任务、PostgreSQL 和 Redis 打进一个本地应用。固定 1.2.3 运行时完成同一工作区两轮核心 UI、完整服务重启及精确回查，并提供四项本地工具与三个写入 action。**开发运行时、正式 Dopame OS 安装及系统总管审批分开验收。** 当前发布验证以 [提交级证据与原始回执](docs/star-hunter/evidence/release-85dc978/README.md) 为准；早期排障记录不替代最终结果。
 
 ## 原项目与版本
 
@@ -39,7 +39,7 @@ sh scripts/verify-clean-source.sh HEAD --build-only  # 只验证复建，不执�
 构建产物是 `.acde/`。传输时使用 tar 保留原生程序执行位和包内相对符号链接：
 
 ```sh
-tar -czf twenty-linux-x64.tar.gz -C .acde .
+sh scripts/archive-package.sh artifacts/twenty-linux-x64.tar.gz
 ```
 
 ### 目标安装状态
@@ -62,6 +62,7 @@ tar -czf twenty-linux-x64.tar.gz -C .acde .
 | `patches/frontend.mjs` | 使用本地图标与真实登录表单；补充具名关系控件、字段分组、看板列及导入对话框；修复局部 Apollo 缓存写入、续期请求头和 CSV 创建者默认值，禁止网络异常时自动重试写操作。 |
 | `scripts/compile-server.mjs` | 保留 Nest 装饰器元数据及上游类字段语义，避免认证错误码被派生类覆盖；静态归集 TypeORM 实体/迁移，server / worker / migrate 共用同一个 `twenty.cjs`。 |
 | `scripts/stage-dependencies.mjs` | 按冻结依赖的真实解析位置归集生产依赖，保留不同版本、原生库相对路径、许可及包内链接。 |
+| `scripts/relocate-native.mjs` | 给随包 ELF 设置相对 RUNPATH，避免 PostgreSQL 初始化时将 Debian readline 注入正式 OS 的系统 shell；构建逐一核对依赖仍在包内。 |
 | `patches/dependencies.mjs` | 修正旧 `@whatwg-node/server` Proxy 对原生 Request 的接收者绑定；有 Bun 回归测试。 |
 | `server.js`、`src/native-services.mjs` | 普通用户启动服务，迁移后启动 API / worker；同源代理、持久签名配置、慢关机处理；标记进程组退出，避免向已关闭的 Redis 再发 `QUIT`。 |
 | `src/start-page.mjs`、`scripts/stage-front.mjs` | 同页等待就绪，再加载真正的上游 React；ES 模块作为本地包资源，而不是后端返回的模块或远程网页壳。 |
@@ -87,17 +88,19 @@ tar -czf twenty-linux-x64.tar.gz -C .acde .
 | 固定社区版源码、冻结 Yarn 依赖、真实 React 前端、统一后端编译 | 已成功；前端本次构建关闭了上游 TypeScript / ESLint checker，不能记作它们通过。 |
 | `acdev check --platform linux`、`acdev build` | 1.2.3 已通过；构建提示后端体积较大，尚待优化。 |
 | 随包数据库和 Redis 两轮测试 | 已通过：普通用户、断网、无 TCP、真实 SQL / AOF 数据重启保留、相关子进程退出。 |
-| 基线实际包 API 冒烟 | `fa8da24` 已通过：注册及激活工作区、完整重启再登录，保留工作区与签名设置。该提交也已完成干净源码复建。 |
+| 提交级干净复建 | `85dc978` 从独立 `git archive` 完整重建，包含全部打包与离线业务重启测试，退出码 0；不是 build-only。见 [CLEAN-REBUILD.md](docs/star-hunter/evidence/CLEAN-REBUILD.md)。 |
 | 扩展 CRM API 回归 | 两轮真实关联记录、字段/值和阶段通过；完整服务重启后首轮数据保留，新增工具记录及跟进任务关系也保留。过期/畸形令牌和跨工作区写入拒绝测试通过。 |
 | 包内原生图片依赖、Request 兼容补丁 | 已通过 PNG 编码和原生 Request 属性/方法回归测试。 |
-| 真实 Linux x86_64 / 1.2.3 界面 | 两个合成账号/工作区完成核心操作；真实指针拖放、文件选择器导入及数据回查通过。两组数据均已跨完整重启回查；首轮日期设置保留。同一工作区的完整双轮稳定性另列验收，不用两个隔离工作区替代。 |
+| 真实 Linux x86_64 / 1.2.3 界面 | 两次真实注册后，在同一工作区以不同名称完成两轮业务：真实指针拖放、手动两列映射、字段写入和精确关系核对。最后一次完整重启后，两轮数据及日期设置再次通过，均无新增控制台错误。 |
 | 中文 CSV | 原生选择器导入中文、重音字符及带逗号名称，实际两条记录与人数正确，复测无新增控制台错误。 |
 | 原生动作调用 | `acdev action` 已实际调用四个动作，包含三项写入业务、重复调用、阶段冲突及工作区冲突；回执明确为 `approved:false`，不等于系统总管审批。 |
-| 四项本地工具 | 原生窗口、保存/打开文件、报表内容、重复跟进任务检查通过；真实 API 两轮及重启通过。窗口内设置的完整重启检查见证据中的单独记录。 |
-| 适配层回归 | 19 项单元测试通过；实际编译产物覆盖元数据缓存、认证错误码、Redis 生命周期、Apollo 续期和中文 CSV。未知运行错误仍报告，不用吞异常换取通过。 |
+| 四项本地工具 | 最终包已重跑原生窗口、保存/打开文件、精确报表及任务去重检查；最后一次完整重启后，概率设置、计算结果和唯一跟进任务仍保留。 |
+| 适配层回归 | 21 项单元测试通过，包括带安装器的发布归档、哈希、拒绝覆盖和原生库环境隔离；实际编译产物覆盖元数据缓存、认证错误码、Redis 生命周期、Apollo 续期和中文 CSV。未知运行错误仍报告，不用吞异常换取通过。 |
 | 干净 Dopame OS 安装、优秀复验 | 未完成。容器与 API 测试不替代此项。 |
 
-可重跑命令在上方；过程状态见 [PROGRESS.md](docs/star-hunter/PROGRESS.md)，核心验收操作见 [ACCEPTANCE.md](docs/star-hunter/ACCEPTANCE.md)。本地详细日志在忽略提交的 `artifacts/`，最终发布前需整理去除密钥和个人数据的证据。
+可重跑命令在上方；过程状态见 [PROGRESS.md](docs/star-hunter/PROGRESS.md)，核心验收操作见 [ACCEPTANCE.md](docs/star-hunter/ACCEPTANCE.md)。[发布证据目录](docs/star-hunter/evidence/release-85dc978/README.md) 已保留不含凭据的精确记录路径、控制台检查、动作回执和实际生成报表；本地原始日志仍在忽略提交的 `artifacts/`，不公开原始网络或数据库内容。
+
+正式 OS 首启另发现系统 shell 与旧全局库路径冲突，现已改为包内 ELF RUNPATH 并通过完整离线包回归；这是 `85dc978` 之后的应用变更，不能直接沿用旧提交的所有 UI 结论。见[原生服务可移植性记录](docs/star-hunter/evidence/NATIVE-PORTABILITY.md)。
 
 当前后端检查点的环境、测试范围、包哈希与失败记录见 [M1-API.md](docs/star-hunter/evidence/M1-API.md)。它明确区分 API 已通过和窗口尚未通过。
 本轮原生渲染器、传输复现及仍未完成的项目见 [运行时复验记录](docs/star-hunter/evidence/M1-RUNTIME.md)。

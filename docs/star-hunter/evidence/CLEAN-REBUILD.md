@@ -1,5 +1,55 @@
 # 干净源码复建记录
 
+## `85dc9780c8228406e2970c40487b6288c8799c47` — 完整复建与业务重启测试
+
+2026-12-04，执行以下命令并取得退出码 **0**。本次不是 build-only：
+
+```sh
+sh scripts/verify-clean-source.sh 85dc9780c8228406e2970c40487b6288c8799c47
+```
+
+从该提交 `git archive` 导出新目录，重新获取固定上游、冻结安装 Bun/Yarn 依赖、
+导出随包原生服务，构建真实 React 前端和统一后台。没有复制工作目录的
+`node_modules`、`build`、`vendor`、`public` 或已有应用包。
+构建 SDK / 运行时为 1.2.3、Bun 1.4.5、Linux x86_64，镜像 digest 见根目录锁文件。
+
+实际完成的检查包括：
+
+* 19 项适配层单元测试；编译后的认证错误码、期望的授权拒绝、元数据缓存及 Redis 生命周期回归。
+* 前端 Unicode CSV 编码、局部 Apollo 写入、私密令牌续期及禁止网络异常时自动重试写请求。
+* `acdev check --platform linux`、`acdev build` 与载荷审计：54,734 文件、3,095 个受限包内链接，无 Enterprise 标记源码。
+* 普通用户、断网、只读安装目录的 PostgreSQL / Redis 两轮启停、SQL 与 AOF 持久化。
+* 实际包注册、工作区激活、过期/畸形令牌拒绝、服务端跨工作区拒绝且未写入。
+* 两轮关联公司/联系人/商机、自定义字段与值、阶段、元数据冷/热缓存；完整服务重启再登录并回查首轮数据。
+* 新动作辅助逻辑、快照/比较、分币种情景、跟进任务去重和关系审阅；完整服务重启后 Unicode 字段、记录与任务关系保留。
+
+最终输出：
+
+```text
+PASS sign in after complete service restart; account, workspace and signing settings persisted.
+PASS local-tool records, Unicode custom field and follow-up relationship survive complete service restart.
+PASS API round 2: linked company/person/opportunity, custom text field/value, persisted stage.
+PASS first-round CRM relationships, custom field/value and stage survive restart and a second API round.
+PASS packaged backend smoke. This is not Dopame UI acceptance.
+PASS clean source rebuild and packaged persistence tests: 85dc9780c8228406e2970c40487b6288c8799c47
+```
+
+本地完整日志：`artifacts/release-clean-source.log`。后续原生界面使用这次干净复建的
+包，而非旧目录残留资产。`artifacts/release-85dc978-fingerprint.json` 记录了测试前
+干净 HEAD 与每个生产 JS/CSS 哈希；关键 SHA-256：
+
+| 文件 | SHA-256 |
+| --- | --- |
+| `package.json` | `c930f28c79cfdb4eeaceba3e3c1c5364abc2441d793bf59d4dcef166279b1468` |
+| `backend/server.js` | `86acfcc8112103449e67b56294e32303b4b161858629f6daf0ca9db7edcc90f5` |
+| `backend/vendor/twenty/twenty.cjs` | `18d039128c2343ac415eafc9d5e886a587c79adbf24469e973214ecb2404f3ce` |
+| `web/assets/index-hC1uRa0C.js` | `3cd453c8f7873c5c74e0698cf11bf59f2b9fdfad7d3b291482e7bf7251097db7` |
+| 保留模式及相对链接的传输 tar.gz | `eb9c70d0fe47082b82c0075885e314b039717447165f05d814a698b0de7b90f2` |
+
+仍保留上游 peer dependency / 大 chunk 警告，未把关闭的 TypeScript / ESLint
+全量 checker 记为通过。源码可复建不是位级可重现承诺；压缩归档时间戳可改变归档哈希。
+**本节不替代真实界面、正式 OS 安装或系统审批验收。**
+
 ## `3bc15bef64c90a1d0df068a32f15b2e51e25e3a5`
 
 2026-12-04，从该提交的 `git archive` 导出到新建目录，不拷贝工作区中的
