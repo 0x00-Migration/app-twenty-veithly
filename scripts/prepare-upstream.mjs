@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { patchCommunity } from '../patches/community.mjs';
 import { patchRuntime } from '../patches/runtime.mjs';
+import { patchFrontend } from '../patches/frontend.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const lock = JSON.parse(readFileSync(resolve(root, 'upstream.lock.json'), 'utf8'));
@@ -45,6 +46,7 @@ for (const [file, expected] of [['yarn.lock', lock.yarnLockSha256], ['LICENSE', 
   const actual = createHash('sha256').update(readFileSync(resolve(dest, file))).digest('hex');
   if (actual !== expected) throw new Error(`Upstream checksum mismatch: ${file}`);
 }
-patchCommunity(dest);
+patchCommunity(dest, git('ls-tree', '-r', '-z', '--name-only', lock.commit).split('\0').filter(Boolean));
 patchRuntime(dest);
+patchFrontend(dest);
 console.log(`Prepared ${lock.tag} (${lock.commit}), community-only source in build/upstream.`);

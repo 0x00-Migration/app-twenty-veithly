@@ -154,6 +154,19 @@ export class NativeServices {
       new Promise(resolve => { timer = setTimeout(resolve, 1800); }),
     ]);
     clearTimeout(timer);
+    const postgres = states.find(([name]) => name === 'postgres')?.[1];
+    if (postgres && !postgres.exited) {
+      // Let the postmaster signal/reap its own children before the runtime's
+      // hard deadline. Killing only the postmaster can leave open child pipes.
+      // PostgreSQL replays its durable WAL on the next start after SIGQUIT.
+      this.log('[postgres] Fast shutdown exceeded its budget; requesting immediate shutdown and WAL recovery on restart.');
+      postgres.child.kill('SIGQUIT');
+      await Promise.race([
+        postgres.done,
+        new Promise(resolve => { timer = setTimeout(resolve, 200); }),
+      ]);
+      clearTimeout(timer);
+    }
     for (const [, state] of states) if (!state.exited) state.child.kill('SIGKILL');
     await Promise.all(states.map(([, state]) => state.done));
   }

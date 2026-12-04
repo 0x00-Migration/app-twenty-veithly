@@ -14,7 +14,9 @@
 
 ## Gates (not passed unless evidence is recorded)
 
-- [ ] Clean source preparation, frozen dependencies, community-only build.
+- [x] Clean source preparation, frozen dependencies, community-only build for `fa8da24`.
+  Its clean export was rebuilt and passed the original account/workspace restart checks.
+  Later changes must retain their own rebuild record; this does not certify new UI flows.
 - [x] Packaged PostgreSQL / Redis initialize and stop as an ordinary user, without network access.
   `scripts/test-native.mjs`: two passes, SQL row and Redis AOF value persist, TCP disabled,
   sockets mode 0700, child PIDs gone after shutdown. Fixed a dangling Debian configuration-sample
@@ -29,7 +31,15 @@
   The real Linux x86_64 1.2.3 runtime exposed three separate issues: reloading the
   bootstrap document restarted the backend; backend-served ES modules were not local
   runtime assets; chunked API responses intermittently reached EOF. The first two
-  now have in-place startup / local-asset fixes, and explicit UTF-8 response framing
-  is being retested. A successful API test does not waive these UI gates.
+  now have in-place startup / local-asset fixes. Explicit lengths alone did not fix
+  EOF; writing the body before a 100ms connection-close grace passed 100 state GETs
+  and 100 read-only GraphQL POSTs in the actual offline Linux runtime. The genuine
+  login dialog renders without fake background records. Full Linux UI registration
+  was blocked by tool safety and was not retried through another route.
+  Metadata cache body consumption and cache-key isolation have compiled-source
+  regression tests. Extended API round one passed linked records/custom fields/stage,
+  but shutdown timed out before round two; the shutdown fallback has unit coverage,
+  not a completed expanded business restart acceptance. See `evidence/M1-RUNTIME.md`.
 - [ ] Supervisor interaction / approved actions / distinct new features.
-- [ ] Final README, clean rebuild and local substantive commit. No push without permission.
+- [x] First substantive local commit: `fa8da2461d0daa79a007e3ec9494c9b2356fc0c8`.
+- [ ] Final acceptance README and release-level clean rebuild. No push without permission.

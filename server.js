@@ -46,6 +46,7 @@ async function supervise() {
 
   const server = createServer((req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Connection', 'close');
     const path = req.url?.split('?')[0];
     if (path === '/__dopame/status') {
       sendBody(res, 200, JSON.stringify({ phase, detail, upstream: 'v0.32.0', requiredRuntime: '1.2.3' }),
@@ -205,7 +206,7 @@ async function supervise() {
       FRONT_AUTH_CALLBACK_URL: 'http://acde.local/verify',
       AUTH_PASSWORD_ENABLED: 'true', AUTH_GOOGLE_ENABLED: 'false', AUTH_MICROSOFT_ENABLED: 'false',
       AUTH_SSO_ENABLED: 'false', SIGN_IN_PREFILLED: 'false', IS_SIGN_UP_DISABLED: 'false',
-      IS_BILLING_ENABLED: 'false', ANALYTICS_ENABLED: 'false', EMAIL_DRIVER: 'logger',
+      IS_BILLING_ENABLED: 'false', ANALYTICS_ENABLED: 'false', TELEMETRY_ENABLED: 'false', EMAIL_DRIVER: 'logger',
       EXCEPTION_HANDLER_DRIVER: 'console', LOGGER_DRIVER: 'console', LOG_LEVELS: 'error,warn,log',
       MESSAGE_QUEUE_TYPE: 'bull-mq', CACHE_STORAGE_TYPE: 'redis', STORAGE_TYPE: 'local',
       STORAGE_LOCAL_PATH: join(data, 'storage'),

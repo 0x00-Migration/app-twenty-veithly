@@ -54,4 +54,16 @@ export function patchRuntime(root) {
     ['export const ASSET_PATH = IS_BUILT_THROUGH_TESTING_MODULE', 'export const ASSET_PATH = process.env.TWENTY_ASSET_DIR ?? (IS_BUILT_THROUGH_TESTING_MODULE'],
     [': path.resolve(__dirname, `../../assets`);', ': path.resolve(__dirname, `../../assets`));'],
   ]);
+  edit('engine/api/graphql/graphql-config/hooks/use-cached-metadata.ts', [
+    ["import { Plugin } from 'graphql-yoga';", "import { createHash } from 'node:crypto';\nimport { Plugin } from 'graphql-yoga';"],
+    ['    return `graphql:operations:${operationName}:${workspaceId}:${workspaceMetadataVersion}`;',
+      "    const userId = serverContext.req.user?.id ?? 'anonymous';\n    const body = serverContext.req.body ?? {};\n    const signature = createHash('sha256')\n      .update(JSON.stringify([body.query, body.variables ?? {}]))\n      .digest('hex');\n\n    return `graphql:operations:${operationName}:${workspaceId}:${workspaceMetadataVersion}:${userId}:${signature}`;"],
+    ['const responseBody = await response.json();',
+      '// Native Response bodies are single-use; cache a clone, not the outgoing stream.\n        const responseBody = await response.clone().json();'],
+    ['config.cacheSetter(cacheKey, responseBody);', 'await config.cacheSetter(cacheKey, responseBody);'],
+  ]);
+  edit('modules/webhook/jobs/call-webhook-jobs.job.ts', [
+    ['    for (const eventData of workspaceEventBatch.events) {',
+      '// Internal signup events need no webhook payload when no webhooks exist.\n    if (webhooks.length === 0) return;\n\n    for (const eventData of workspaceEventBatch.events) {'],
+  ]);
 }

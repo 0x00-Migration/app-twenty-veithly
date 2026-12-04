@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Twenty transport diagnostics</title>
+<body><h1>Read-only transport diagnostics</h1><pre id="result" role="status">Testing…</pre>
+<script type="module">
+  const results = {};
+  window.retainedProbeResponses = [];
+  for (const [name, url] of [['nodeHttp', '/immediate'], ['flushedHeaders', '/delayed'], ['delayedEnd', '/delayed-end'], ['retainedFetch', '/immediate'], ['xhr', '/immediate']]) {
+    const counts = { ok: 0, failed: 0, errors: [] };
+    for (let i = 0; i < 30; i++) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 5000);
+      try {
+        let value;
+        if (name === 'xhr') {
+          value = await new Promise((resolve, reject) => {
+            const request = new XMLHttpRequest();
+            request.open('GET', url);
+            request.timeout = 5000;
+            request.onload = () => { try { resolve(JSON.parse(request.responseText)); } catch(error) { reject(error); } };
+            request.onerror = request.ontimeout = () => reject(new Error('XHR transport failed'));
+            request.send();
+          });
+        } else {
+          const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
+          if (name === 'retainedFetch') window.retainedProbeResponses.push(response);
+          value = await response.json();
+        }
+        if (value.detail !== 'Twenty 已就绪') throw new Error('Wrong response body');
+        counts.ok++;
+      } catch (error) { counts.failed++; if (counts.errors.length < 2) counts.errors.push(String(error)); }
+      finally { clearTimeout(timeout); }
+    }
+    results[name] = counts;
+    document.querySelector('#result').textContent = JSON.stringify(results, null, 2);
+  }
+  document.title = 'Transport diagnostics complete';
+</script></body></html>

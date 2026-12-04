@@ -29,6 +29,7 @@ bun install --frozen-lockfile
 bun run build             # 源码校验、原生服务、上游构建、检查、实际 acdev 包和载荷审计
 bun run test:package      # 断网、普通用户、只读安装目录，实际包的两轮启动/持久化
 sh scripts/verify-clean-source.sh HEAD  # 可选：从当前提交导出到全新目录，再完整构建和验证
+sh scripts/verify-clean-source.sh HEAD --build-only  # 只验证复建，不执行注册或业务流程
 ```
 
 `build/`、`vendor/`、`public/` 和 `.acde/` 都是可重建产物，不作为源码前提。
@@ -57,13 +58,15 @@ tar -czf twenty-linux-x64.tar.gz -C .acde .
 | --- | --- |
 | `scripts/prepare-upstream.mjs`、`upstream.lock.json` | 验证固定源码和哈希，拒绝覆盖不属于构建脚本的目录。 |
 | `patches/community.mjs` | 排除 Enterprise 文件及社区侧 SSO 引用；同步移除失效 GraphQL fragment。 |
-| `patches/runtime.mjs` | 启动入口可按模式调用，Redis 私有 socket、不可变前端资源路径，去掉 V8 专用 profiler。 |
+| `patches/runtime.mjs` | 启动入口可按模式调用、Redis 私有 socket、不可变资源路径；修复元数据缓存消费响应体，并按用户、工作区、版本、查询及变量隔离缓存。 |
+| `patches/frontend.mjs` | 登录页只保留真正的账号表单，移除装饰性演示 CRM；使用包内 Logo，补充具名对话框和工作区输入框。 |
 | `scripts/compile-server.mjs` | 保留 Nest 装饰器元数据，静态归集 TypeORM 实体/迁移，server / worker / migrate 共用同一个 `twenty.cjs`。 |
 | `scripts/stage-dependencies.mjs` | 按冻结依赖的真实解析位置归集生产依赖，保留不同版本、原生库相对路径、许可及包内链接。 |
 | `patches/dependencies.mjs` | 修正旧 `@whatwg-node/server` Proxy 对原生 Request 的接收者绑定；有 Bun 回归测试。 |
 | `server.js`、`src/native-services.mjs` | 普通用户启动服务，迁移后启动 API / worker；同源代理、状态反馈、持久签名配置和进程清理。 |
 | `src/start-page.mjs`、`scripts/stage-front.mjs` | 同页等待就绪，再加载真正的上游 React；ES 模块作为本地包资源，而不是后端返回的模块或远程网页壳。 |
-| `src/http-response.mjs` | 按实际 UTF-8 字节数设置有限 API 响应的长度，移除逐跳响应头，保留 Cookie；用于修复 1.2.3 私有传输中的截断响应。 |
+| `src/http-response.mjs` | 按实际字节数设置有限响应长度，保留 Cookie；先写响应体，再给关闭连接留出 100 毫秒，兼容实测的 1.2.3 EOF 竞态。不自动重试业务请求。 |
+| `scripts/qa/` | 真实运行时的开发测试及只读传输最小复现；不进入应用包，不作为安装后依赖。 |
 
 ## 随包服务
 
@@ -74,7 +77,7 @@ tar -czf twenty-linux-x64.tar.gz -C .acde .
 | Twenty API / worker | v0.32.0 | 同一打包文件换模式启动；API 3001 经 acdev 映射到 Unix socket，worker 无 HTTP 端口。 |
 | 应用入口 | 本仓库适配层 | 3000 经 acdev 映射为私有 socket；页面同源调用；本地上传在 `storage/`，随机密钥在 `settings.json`，0600。 |
 
-无需现场安装 PostgreSQL、Redis 或 Docker。外部邮件、OAuth、SSO、计费、远程数据源和 serverless 工作流不属于本里程碑验证范围；社区 SSO/外部登录入口关闭，核心注册使用本地邮箱密码。邮件 logger 不是实际邮件投递服务。
+无需现场安装 PostgreSQL、Redis 或 Docker。外部邮件、OAuth、SSO、计费、远程数据源和 serverless 工作流不属于本里程碑验证范围；SSO/外部登录入口关闭，核心注册使用本地邮箱密码。遥测与分析默认关闭；邮件 logger 不是实际邮件投递服务。
 
 ## 已有测试证据
 
@@ -83,14 +86,17 @@ tar -czf twenty-linux-x64.tar.gz -C .acde .
 | 固定社区版源码、冻结 Yarn 依赖、真实 React 前端、统一后端编译 | 已成功；前端本次构建关闭了上游 TypeScript / ESLint checker，不能记作它们通过。 |
 | `acdev check --platform linux`、`acdev build` | 1.2.3 已通过；构建提示后端体积较大，尚待优化。 |
 | 随包数据库和 Redis 两轮测试 | 已通过：普通用户、断网、无 TCP、真实 SQL / AOF 数据重启保留、相关子进程退出。 |
-| 实际包 API 冒烟 | 已通过：空库迁移、API 和 worker 就绪、注册账号并激活工作区，完整重启后同一账号登录，工作区及签名设置保留。 |
+| 基线实际包 API 冒烟 | `fa8da24` 已通过：注册及激活工作区、完整重启再登录，保留工作区与签名设置。该提交也已完成干净源码复建。 |
+| 扩展 CRM API 回归 | 首轮关联公司/联系人/商机、自定义字段和值、阶段修改及元数据冷/热缓存已通过。随后遇到关机超时；慢关机补丁单元测试通过，但完整扩展业务重启和第二轮尚未复验，不能将当前 `test:package` 整套标为已通过。 |
 | 包内原生图片依赖、Request 兼容补丁 | 已通过 PNG 编码和原生 Request 属性/方法回归测试。 |
-| 真实 Dopame 1.2.3 界面 | 验证中；已根据真实运行时发现并修正刷新导致重启和 ES 模块资源位置问题，尚未取得五项 UI 全通过证据。 |
+| 真实 Linux x86_64 / 1.2.3 界面 | 断网、普通用户、只读包运行，真正的上游登录页已显示。传输兼容修复后，页面内 100 次状态 GET 和 100 次只读 GraphQL POST 均通过，无失败网络条目。不是五项 UI 通过声明。 |
+| 适配层回归 | 7 项单元测试通过；实际编译后的元数据缓存钩子通过冷/热响应、用户/查询/变量隔离与错误不缓存测试。 |
 | 干净 Dopame OS 安装、优秀复验 | 未完成。容器与 API 测试不替代此项。 |
 
 可重跑命令在上方；过程状态见 [PROGRESS.md](docs/star-hunter/PROGRESS.md)，核心验收操作见 [ACCEPTANCE.md](docs/star-hunter/ACCEPTANCE.md)。本地详细日志在忽略提交的 `artifacts/`，最终发布前需整理去除密钥和个人数据的证据。
 
 当前后端检查点的环境、测试范围、包哈希与失败记录见 [M1-API.md](docs/star-hunter/evidence/M1-API.md)。它明确区分 API 已通过和窗口尚未通过。
+本轮原生渲染器、传输复现及仍未完成的项目见 [运行时复验记录](docs/star-hunter/evidence/M1-RUNTIME.md)。
 
 ## 五项核心怎么验
 

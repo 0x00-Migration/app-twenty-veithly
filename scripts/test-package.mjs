@@ -6,6 +6,7 @@ import { request } from 'node:http';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
+import { assertCoreRecords, createCoreRecords } from './test-core-records.mjs';
 
 const backend = resolve('.acde/backend');
 const requirePayload = createRequire(join(backend, 'vendor/twenty/twenty.cjs'));
@@ -52,8 +53,9 @@ function call(path, body, token) {
     req.end(body ? JSON.stringify(body) : undefined);
   });
 }
-async function graphql(query, variables = {}, token) {
-  const response = await call('/graphql', { query, variables }, token);
+async function graphql(query, variables = {}, token, endpoint = '/graphql') {
+  const operationName = /(?:query|mutation)\s+([A-Za-z_][A-Za-z0-9_]*)/.exec(query)?.[1];
+  const response = await call(endpoint, { query, variables, operationName }, token);
   let result;
   try { result = JSON.parse(response.text); }
   catch { throw new Error(`Non-JSON GraphQL response (${response.status}): ${response.text.slice(0, 2500)}\n${tail.slice(-5000)}`); }
@@ -134,6 +136,16 @@ try {
     assert.equal(workspace.displayName, 'Star Hunter Package QA');
     assert.equal(workspace.activationStatus, 'ACTIVE');
     console.log(`PASS real account and active workspace created through the upstream API (${workspaceId}).`);
+    const metadataQuery = 'query ObjectMetadataItems { objects(paging:{first:1000}) { edges { node { id nameSingular fields(paging:{first:1000}) { edges { node { id name type } } } } } } }';
+    const coldMetadata = await graphql(metadataQuery, {}, token, '/metadata');
+    for (const name of ['company', 'person', 'opportunity']) {
+      const object = coldMetadata.objects.edges.find(({ node }) => node.nameSingular === name)?.node;
+      assert.ok(object?.id && object.fields.edges.length, `Missing CRM metadata: ${name}`);
+    }
+    const warmMetadata = await graphql(metadataQuery, {}, token, '/metadata');
+    assert.deepEqual(warmMetadata, coldMetadata, 'Cached metadata must match the first complete response.');
+    console.log('PASS cold and cached metadata responses contain the real CRM schema.');
+    const firstRecords = await createCoreRecords(graphql, token, coldMetadata, 1);
     const settings = await readFile(join(data, 'settings.json'), 'utf8');
     await stop();
     await start();
@@ -145,6 +157,10 @@ try {
     const restored = (await graphql('{currentWorkspace{id displayName activationStatus}}', {}, second.tokens.accessToken.token)).currentWorkspace;
     assert.deepEqual(restored, workspace);
     console.log('PASS sign in after complete service restart; account, workspace and signing settings persisted.');
+    await assertCoreRecords(graphql, second.tokens.accessToken.token, firstRecords);
+    await createCoreRecords(graphql, second.tokens.accessToken.token, coldMetadata, 2);
+    await assertCoreRecords(graphql, second.tokens.accessToken.token, firstRecords);
+    console.log('PASS first-round CRM relationships, custom field/value and stage survive restart and a second API round.');
   }
   await stop();
   console.log('PASS packaged backend smoke. This is not Dopame UI acceptance.');

@@ -17,5 +17,5 @@ docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" -e HOME=/tmp \
   -v "$PWD/build/upstream:/work" -w /work/packages/twenty-front "$image" \
   node ../../node_modules/vite/bin/vite.js build
 docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" -e HOME=/tmp \
-  -v "$PWD:/adapter" -w /adapter "$image" node scripts/compile-server.mjs
+  -v "$PWD:/adapter" -w /adapter "$image" sh -c 'node scripts/compile-server.mjs && node scripts/test-upstream.mjs'
 node scripts/stage-front.mjs

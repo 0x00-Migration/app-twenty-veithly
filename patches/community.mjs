@@ -1,19 +1,13 @@
 // These are changes to AGPL community files. Commercial source is excluded,
 // never copied into a patch or turned into a license-bypassing implementation.
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-export function patchCommunity(root) {
-  const files = [];
-  function walk(dir) {
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      const path = join(dir, entry.name);
-      if (entry.isDirectory()) walk(path);
-      else if (entry.isFile()) files.push(path);
-    }
-  }
-  walk(root);
+export function patchCommunity(root, trackedPaths) {
+  // Audit the exact pinned Git tree, never a reused node_modules/dist directory.
+  assert.ok(Array.isArray(trackedPaths) && trackedPaths.length, 'Pinned source manifest is required.');
+  const files = trackedPaths.map(path => join(root, path));
   const excluded = files.filter(path => /\.(?:tsx?|jsx?)$/.test(path) &&
     readFileSync(path, 'utf8').includes('@license Enterprise'));
   assert.equal(excluded.length, 55, 'Unexpected enterprise boundary; re-audit the locked source.');

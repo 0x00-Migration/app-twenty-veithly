@@ -1,0 +1,1 @@
+{"type":"app","id":"twenty-probe","label":"Twenty transport diagnostics","icon":"application-x-executable","entry":"index.html","capabilities":{},"backend":{"entry":"server.js","port":3000}}
