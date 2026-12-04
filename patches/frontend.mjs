@@ -6,14 +6,52 @@ export function patchFrontend(root) {
   function edit(file, changes) {
     const path = join(root, 'packages/twenty-front/src', file);
     let text = readFileSync(path, 'utf8');
-    for (const [before, after] of changes) {
-      assert.equal(text.split(before).length, 2, `Unexpected frontend patch context in ${file}`);
-      text = text.replace(before, after);
+    for (const [before, after, count = 1] of changes) {
+      assert.equal(text.split(before).length, count + 1, `Unexpected frontend patch context in ${file}`);
+      text = text.replaceAll(before, after);
     }
     writeFileSync(path, text);
   }
   edit('modules/ui/navigation/navigation-drawer/constants/DefaultWorkspaceLogo.ts', [
     ['https://twentyhq.github.io/placeholder-images/workspaces/twenty-logo.png', '/icons/android/android-launchericon-192-192.png'],
+  ]);
+  edit('utils/index.ts', [
+    ['  const sanitizedDomain = sanitizeURL(domainName);\n  return sanitizedDomain\n    ? `https://favicon.twenty.com/${sanitizedDomain}`\n    : undefined;',
+      '  // Company initials are local; do not disclose CRM domains to a favicon service.\n  void domainName;\n  return undefined;'],
+  ]);
+  edit('modules/object-metadata/utils/getAvatarUrl.ts', [
+    ["    return getImageAbsoluteURI(record.avatarUrl) ?? '';",
+      "    // Upstream sample portraits must not request an external host or carry local file tokens there.\n    if (record.avatarUrl?.startsWith('https://twentyhq.github.io/placeholder-images/')) return '';\n    return getImageAbsoluteURI(record.avatarUrl) ?? '';"],
+  ]);
+  edit('modules/object-metadata/utils/getCompanyDomainName.ts', [
+    ["import { isDefined } from 'twenty-ui';", "import { isDefined } from '~/utils/isDefined';"],
+  ]);
+  edit('modules/object-record/cache/utils/updateRecordFromCache.ts', [
+    ["import gql from 'graphql-tag';", "import { parse } from 'graphql';"],
+    ['  const cacheWriteFragment = gql`', '  const cacheWriteFragment = parse(`'],
+    ['      )}\n    `;', '      )}\n    `);'],
+    ["import { RecordGqlNode } from '@/object-record/graphql/types/RecordGqlNode';",
+      "import { RecordGqlNode } from '@/object-record/graphql/types/RecordGqlNode';\nimport { generateDepthOneRecordGqlFields } from '@/object-record/graphql/utils/generateDepthOneRecordGqlFields';"],
+    ['          recordGqlFields,',
+      '          recordGqlFields: recordGqlFields ?? generateDepthOneRecordGqlFields({ objectMetadataItem, record }),'],
+  ]);
+  edit('modules/apollo/services/apollo.factory.ts', [
+    ["import { setContext } from '@apollo/client/link/context';", "import { setContext } from '@apollo/client/link/context';\nimport { getMainDefinition } from '@apollo/client/utilities';"],
+    ['onTokenPairChange?.(tokens);', 'this.updateTokenPair(tokens);\n                        onTokenPairChange?.(tokens);', 2],
+    ['          retryIf: (error) => !!error,',
+      "          retryIf: (error, operation) => {\n            const definition = getMainDefinition(operation.query);\n            return !!error && definition.kind === 'OperationDefinition' && definition.operation === 'query';\n          },"],
+  ]);
+  edit('modules/auth/services/AuthService.ts', [
+    ['  ApolloLink,\n', ''],
+    ["import { loggerLink } from '@/apollo/utils/loggerLink';\n", ''],
+    ["const logger = loggerLink(() => 'Twenty-Refresh');\n", ''],
+    ['    link: ApolloLink.from([logger, httpLink]),',
+      '    // Never log refresh credentials or newly issued tokens.\n    link: httpLink,'],
+  ]);
+  edit('modules/client-config/components/ClientConfigProviderEffect.tsx', [
+    ['  const { data, loading } = useGetClientConfigQuery({', '  const { data, loading, error, refetch } = useGetClientConfigQuery({'],
+    ['  return <></>;',
+      '  return error ? (\n    <main role="alert" style={{ padding: 32, fontFamily: "system-ui" }}>\n      <h1>Twenty could not load local configuration</h1>\n      <p>Your saved data has not been deleted. Retry the local connection.</p>\n      <button onClick={() => { void refetch().catch(() => {}); }}>Retry connection</button>\n    </main>\n  ) : <></>;'],
   ]);
   // A decorative fake CRM behind authentication contributes hundreds of bogus
   // interactive controls to the native semantic tree. Keep only the real form.
@@ -37,5 +75,43 @@ export function patchFrontend(root) {
   ]);
   edit('modules/auth/components/AuthModal.tsx', [
     ['<Modal padding={\'none\'} modalVariant="primary">', '<Modal padding={\'none\'} modalVariant="primary" ariaLabel="Twenty account setup">'],
+  ]);
+  edit('modules/object-record/record-show/record-detail-section/components/RecordDetailRelationSection.tsx', [
+    ["import { useIsMobile } from '@/ui/utilities/responsive/hooks/useIsMobile';\n", ''],
+    ['  const isMobile = useIsMobile();\n', ''],
+    ['const { closeDropdown, isDropdownOpen, dropdownPlacement } =', 'const { closeDropdown, dropdownPlacement } ='],
+    ['hideRightAdornmentOnMouseLeave={!isDropdownOpen && !isMobile}', 'hideRightAdornmentOnMouseLeave={false}'],
+    ['                    className="displayOnHover"',
+      '                    aria-label={`${isToOneObject ? "Edit" : "Add"} ${fieldDefinition.label}` }'],
+  ]);
+  edit('modules/object-record/record-board/record-board-column/components/RecordBoardColumnCardsContainer.tsx', [
+    ['      ref={droppableProvided?.innerRef}',
+      '      ref={droppableProvided?.innerRef}\n      role="region"\n      aria-label={`${columnDefinition.title} stage`}'],
+  ]);
+  edit('modules/object-record/record-inline-cell/components/RecordInlineCellContainer.tsx', [
+    ['    <StyledInlineCellBaseContainer\n', '    <StyledInlineCellBaseContainer\n      role="group"\n      aria-label={label}\n'],
+  ]);
+  edit('modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm.tsx', [
+    ['            placeholder="Employees"', '            placeholder="Field name"\n            aria-label="Field name"'],
+  ]);
+  edit('modules/spreadsheet-import/components/ModalWrapper.tsx', [
+    ['        <StyledModal size="large">', '        <StyledModal size="large" ariaLabel="Import records">'],
+  ]);
+  edit('modules/app/components/AppRouterProviders.tsx', [
+    ["import { ApolloProvider } from '@/apollo/components/ApolloProvider';", "import { ApolloProvider } from '@/apollo/components/ApolloProvider';\nimport { DopameTools } from '~/dopame/DopameTools';"],
+    ['                              <Outlet />', '                              <Outlet />\n                              <DopameTools />'],
+  ]);
+  edit('modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx', [
+    ["import * as XLSX from 'xlsx-ugnis';", "import type * as XLSX from 'xlsx-ugnis';\nimport { readWorkbook } from '~/dopame/read-workbook.mjs';"],
+    ['      const arrayBuffer = await readFileAsync(file);', '      try {\n      const arrayBuffer = await readFileAsync(file);'],
+    ['const workbook = XLSX.read(arrayBuffer, {', 'const workbook = readWorkbook(arrayBuffer, {'],
+    ['      setLoading(false);\n      onContinue(workbook, file);',
+      "      onContinue(workbook, file);\n      } catch (error) {\n        enqueueSnackBar(error instanceof Error ? error.message : 'Could not read this file', {\n          title: 'Import file could not be read', variant: SnackBarVariant.Error,\n        });\n      } finally { setLoading(false); }"],
+  ]);
+  edit('modules/object-record/utils/prefillRecord.ts', [
+    ["import { generateDefaultFieldValue } from '@/object-record/utils/generateDefaultFieldValue';", "import { generateDefaultFieldValue } from '@/object-record/utils/generateDefaultFieldValue';\nimport { generateEmptyFieldValue } from '@/object-record/utils/generateEmptyFieldValue';"],
+    ['        return [\n          fieldMetadataItem.name,',
+      "        const defaultValue = generateDefaultFieldValue(fieldMetadataItem);\n        const composite = ['ACTOR','ADDRESS','CURRENCY','FULL_NAME','LINKS','EMAILS','PHONES'].includes(fieldMetadataItem.type);\n        const completeInput = composite && defaultValue && inputValue &&\n          typeof defaultValue === 'object' && typeof inputValue === 'object' && !Array.isArray(inputValue)\n          ? { ...(generateEmptyFieldValue(fieldMetadataItem) as object), ...defaultValue, ...inputValue } : inputValue;\n\n        return [\n          fieldMetadataItem.name,"],
+    ['            ? generateDefaultFieldValue(fieldMetadataItem)\n            : inputValue,', '            ? defaultValue\n            : completeInput,'],
   ]);
 }

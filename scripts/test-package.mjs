@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { mkdtemp, mkdir, readFile, rm } from 'node:fs/promises';
 import { request } from 'node:http';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { assertCoreRecords, createCoreRecords } from './test-core-records.mjs';
+import { assertDopameTools, testDopameTools } from './test-dopame-tools.mjs';
 
 const backend = resolve('.acde/backend');
 const requirePayload = createRequire(join(backend, 'vendor/twenty/twenty.cjs'));
@@ -36,12 +37,12 @@ let exitCode;
 let tail = '';
 let failure;
 
-function call(path, body, token) {
+function call(path, body, token, extraHeaders = {}) {
   return new Promise((resolve, reject) => {
     const req = request({
       socketPath: join(sockets, '3000.sock'), path, method: body ? 'POST' : 'GET',
       headers: { Host: 'acde.local', ...(body ? { 'Content-Type': 'application/json' } : {}),
-        ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        ...(token ? { Authorization: `Bearer ${token}` } : {}), ...extraHeaders },
     }, res => {
       let text = '';
       res.on('data', chunk => { text += chunk; });
@@ -136,6 +137,28 @@ try {
     assert.equal(workspace.displayName, 'Star Hunter Package QA');
     assert.equal(workspace.activationStatus, 'ACTIVE');
     console.log(`PASS real account and active workspace created through the upstream API (${workspaceId}).`);
+    // Only this disposable test database's secret is used to produce a validly
+    // signed but expired fixture. No authentication check is disabled.
+    const testSettings = JSON.parse(await readFile(join(data, 'settings.json'), 'utf8'));
+    const expiredToken = requirePayload('jsonwebtoken').sign(
+      { sub: first.user.id, workspaceId },
+      createHash('sha256').update(`${testSettings.appSecret}${workspaceId}ACCESS`).digest('hex'),
+      { expiresIn: -1 },
+    );
+    for (const invalidToken of [expiredToken, 'malformed-test-token']) {
+      const rejected = JSON.parse((await call('/graphql', { query: 'query ExpiredTokenRegression { currentWorkspace { id } }' }, invalidToken)).text);
+      assert.equal(rejected.errors?.[0]?.extensions?.code, 'UNAUTHENTICATED', 'Invalid/expired tokens must not be classified as server failures.');
+      assert.ok(!rejected.data, 'Invalid tokens must not expose workspace data.');
+    }
+    console.log('PASS packaged expired and malformed access tokens reject with UNAUTHENTICATED, without exposing workspace data.');
+    const refusedCompanyId = randomUUID();
+    const refused = JSON.parse((await call('/graphql', {
+      query: 'mutation DopameWorkspaceBoundary($data:CompanyCreateInput){createCompany(data:$data){id}}',
+      variables: { data: { id: refusedCompanyId, name: 'Wrong-workspace mutation must not exist' } },
+    }, token, { 'x-dopame-workspace-id': randomUUID() })).text);
+    assert.equal(refused.errors?.[0]?.extensions?.code, 'FORBIDDEN');
+    assert.deepEqual((await graphql('query($filter:CompanyFilterInput){companies(first:1,filter:$filter){edges{node{id}}}}', { filter: { id: { eq: refusedCompanyId } } }, token)).companies.edges, []);
+    console.log('PASS server-enforced expected-workspace boundary: mismatched mutation rejected and no record created.');
     const metadataQuery = 'query ObjectMetadataItems { objects(paging:{first:1000}) { edges { node { id nameSingular fields(paging:{first:1000}) { edges { node { id name type } } } } } } }';
     const coldMetadata = await graphql(metadataQuery, {}, token, '/metadata');
     for (const name of ['company', 'person', 'opportunity']) {
@@ -146,6 +169,7 @@ try {
     assert.deepEqual(warmMetadata, coldMetadata, 'Cached metadata must match the first complete response.');
     console.log('PASS cold and cached metadata responses contain the real CRM schema.');
     const firstRecords = await createCoreRecords(graphql, token, coldMetadata, 1);
+    const toolRecords = await testDopameTools(graphql, token, workspace);
     const settings = await readFile(join(data, 'settings.json'), 'utf8');
     await stop();
     await start();
@@ -158,6 +182,7 @@ try {
     assert.deepEqual(restored, workspace);
     console.log('PASS sign in after complete service restart; account, workspace and signing settings persisted.');
     await assertCoreRecords(graphql, second.tokens.accessToken.token, firstRecords);
+    await assertDopameTools(graphql, second.tokens.accessToken.token, toolRecords);
     await createCoreRecords(graphql, second.tokens.accessToken.token, coldMetadata, 2);
     await assertCoreRecords(graphql, second.tokens.accessToken.token, firstRecords);
     console.log('PASS first-round CRM relationships, custom field/value and stage survive restart and a second API round.');

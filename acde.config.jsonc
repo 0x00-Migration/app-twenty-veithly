@@ -1,12 +1,8 @@
 {
   "$schema": "./acde.config.schema.json",
-  // The backend serves the startup document; the genuine upstream React assets
-  // are staged in public/ so the 1.2.3 runtime loads them as local modules.
   "type": "app",
   "id": "twenty",
   "label": "Twenty CRM",
-  // icon: a freedesktop icon name (application-x-executable, accessories-calculator …) or an .svg / .png in the project (like "icon.svg"),
-  // copied into the package at build time.
   "icon": "icon.png",
   "entry": "/",
   "backend": {
@@ -14,18 +10,57 @@
     "port": 3000,
     "files": ["vendor/native", "vendor/twenty", "LICENSE", "licenses"]
   },
-  // capabilities: the system features the app uses. "fs": true gives the app's private folder and the folders the user
-  // picks for it; name public places in fs.roots, and declaring one is what gives the app access to it:
-  // "fs": { "roots": ["documents"] }
-  // (desktop, documents, downloads, music, pictures, videos).
   "capabilities": {},
-  // optional: capabilities the app can run without; they are not imported statically but taken with
-  // await import('acde:<name>'), which rejects where the platform lacks them.
   "optional": [],
-  // services: desktop services the app uses (import 'acde:<name>'); not the name of a system module.
   "services": [],
-  // requests: the private requests the app accepts (another app calls open('my-app', { kind: '<name>' }));
-  // schemes: the URL schemes whose links it opens (lower case, without the colon).
   "requests": [],
-  "schemes": []
+  "schemes": [],
+  "actions": [
+    {
+      "name": "workspace_status",
+      "description": "Read the signed-in workspace ID, name and activation state. Requires an existing authenticated session; never returns credentials.",
+      "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
+      "annotations": { "readOnly": true, "destructive": false, "toolRisk": "readOnly" }
+    },
+    {
+      "name": "create_crm_bundle",
+      "description": "Create and link one company, person and opportunity in the explicitly selected current workspace. Supply three stable UUIDs; repeating identical IDs resumes without duplicates. Existing differing records are never overwritten. On partial failure the result names completed IDs, with no automatic deletion or retry.",
+      "inputSchema": {
+        "type": "object", "additionalProperties": false,
+        "required": ["expectedWorkspaceId", "company", "person", "opportunity"],
+        "properties": {
+          "expectedWorkspaceId": { "type": "string", "format": "uuid" },
+          "company": { "type": "object", "additionalProperties": false, "required": ["id", "name"], "properties": {
+            "id": { "type": "string", "format": "uuid" }, "name": { "type": "string", "minLength": 1, "maxLength": 120 }, "employees": { "type": "integer", "minimum": 0, "maximum": 100000000 }
+          } },
+          "person": { "type": "object", "additionalProperties": false, "required": ["id", "firstName", "lastName"], "properties": {
+            "id": { "type": "string", "format": "uuid" }, "firstName": { "type": "string", "minLength": 1, "maxLength": 80 }, "lastName": { "type": "string", "minLength": 1, "maxLength": 80 }
+          } },
+          "opportunity": { "type": "object", "additionalProperties": false, "required": ["id", "name"], "properties": {
+            "id": { "type": "string", "format": "uuid" }, "name": { "type": "string", "minLength": 1, "maxLength": 120 }
+          } }
+        }
+      },
+      "annotations": { "readOnly": false, "destructive": false, "toolRisk": "risky" }, "longRunning": true
+    },
+    {
+      "name": "set_opportunity_stage",
+      "description": "Change one opportunity stage only when its current stage matches fromStage. Requires the current workspace ID; a concurrent change is rejected rather than overwritten.",
+      "inputSchema": { "type": "object", "additionalProperties": false, "required": ["expectedWorkspaceId", "opportunityId", "fromStage", "toStage"], "properties": {
+        "expectedWorkspaceId": { "type": "string", "format": "uuid" }, "opportunityId": { "type": "string", "format": "uuid" },
+        "fromStage": { "type": "string", "enum": ["NEW", "SCREENING", "MEETING", "PROPOSAL", "CUSTOMER"] },
+        "toStage": { "type": "string", "enum": ["NEW", "SCREENING", "MEETING", "PROPOSAL", "CUSTOMER"] }
+      } },
+      "annotations": { "readOnly": false, "destructive": false, "toolRisk": "risky" }
+    },
+    {
+      "name": "set_company_text_field",
+      "description": "Create a custom TEXT company field when absent, set its value on one company and read it back. Existing standard fields or incompatible definitions are rejected. Requires the current workspace ID and an authenticated session.",
+      "inputSchema": { "type": "object", "additionalProperties": false, "required": ["expectedWorkspaceId", "companyId", "fieldName", "label", "value"], "properties": {
+        "expectedWorkspaceId": { "type": "string", "format": "uuid" }, "companyId": { "type": "string", "format": "uuid" },
+        "fieldName": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]{1,39}$" }, "label": { "type": "string", "minLength": 1, "maxLength": 64 }, "value": { "type": "string", "maxLength": 2048 }
+      } },
+      "annotations": { "readOnly": false, "destructive": false, "toolRisk": "risky" }, "longRunning": true
+    }
+  ]
 }

@@ -1,6 +1,6 @@
 # Twenty CRM for Dopame OS
 
-将 Twenty 社区版的真实 CRM、后台任务、PostgreSQL 和 Redis 打进一个本地应用。当前是迁移中的首个工程里程碑，**还没有完成干净 Dopame OS 的五项界面验收，不是最终参赛成品**。
+将 Twenty 社区版的真实 CRM、后台任务、PostgreSQL 和 Redis 打进一个本地应用。五项核心已有真实 Linux 1.2.3 窗口操作、完整服务重启和数据回查证据；新增四项本地工具与三个写入 action。**开发运行时、正式 Dopame OS 安装及系统总管审批分开验收；尚未通过的门槛不计作完成。** 当前结果见下方测试表与 [验收证据](docs/star-hunter/evidence/CORE-UI-TOOLS.md)。
 
 ## 原项目与版本
 
@@ -50,7 +50,7 @@ tar -czf twenty-linux-x64.tar.gz -C .acde .
 
 数据库、Redis AOF、上传和每实例随机签名配置写入运行时提供的 `ACDE_APP_DATA`；连接套接字在 `ACDE_APP_SOCKETS`。安装目录只读，首次启动有可访问的进度反馈。已有签名配置不会自动重置；不完整或版本不符的数据库会停止启动并保留数据，而不是删除重建。
 
-当前仅验证同一版本退出再开；跨版本升级、备份/恢复尚未验收。升级前应停止应用并保存数据副本，不要删除私有数据目录来处理启动错误。
+已有账号、工作区、关联记录、字段、CSV 记录和日期设置通过完整服务重启回查。预测概率按工作区保存在本机 Web 存储；跟进任务和关系保存在真实数据库。跨 Twenty 上游版本升级及完整数据库备份/恢复未验收。新增快照工具只导出明确列出的 CRM 核心数据，**不是数据库备份，也不能恢复账号、文件或全部对象**。升级前应停止应用并保存数据副本，不要删除私有数据目录来处理启动错误。
 
 ## 主要变更
 
@@ -59,14 +59,15 @@ tar -czf twenty-linux-x64.tar.gz -C .acde .
 | `scripts/prepare-upstream.mjs`、`upstream.lock.json` | 验证固定源码和哈希，拒绝覆盖不属于构建脚本的目录。 |
 | `patches/community.mjs` | 排除 Enterprise 文件及社区侧 SSO 引用；同步移除失效 GraphQL fragment。 |
 | `patches/runtime.mjs` | 启动入口可按模式调用、Redis 私有 socket、不可变资源路径；修复元数据缓存消费响应体，并按用户、工作区、版本、查询及变量隔离缓存。 |
-| `patches/frontend.mjs` | 登录页只保留真正的账号表单，移除装饰性演示 CRM；使用包内 Logo，补充具名对话框和工作区输入框。 |
-| `scripts/compile-server.mjs` | 保留 Nest 装饰器元数据，静态归集 TypeORM 实体/迁移，server / worker / migrate 共用同一个 `twenty.cjs`。 |
+| `patches/frontend.mjs` | 使用本地图标与真实登录表单；补充具名关系控件、字段分组、看板列及导入对话框；修复局部 Apollo 缓存写入、续期请求头和 CSV 创建者默认值，禁止网络异常时自动重试写操作。 |
+| `scripts/compile-server.mjs` | 保留 Nest 装饰器元数据及上游类字段语义，避免认证错误码被派生类覆盖；静态归集 TypeORM 实体/迁移，server / worker / migrate 共用同一个 `twenty.cjs`。 |
 | `scripts/stage-dependencies.mjs` | 按冻结依赖的真实解析位置归集生产依赖，保留不同版本、原生库相对路径、许可及包内链接。 |
 | `patches/dependencies.mjs` | 修正旧 `@whatwg-node/server` Proxy 对原生 Request 的接收者绑定；有 Bun 回归测试。 |
 | `server.js`、`src/native-services.mjs` | 普通用户启动服务，迁移后启动 API / worker；同源代理、持久签名配置、慢关机处理；标记进程组退出，避免向已关闭的 Redis 再发 `QUIT`。 |
 | `src/start-page.mjs`、`scripts/stage-front.mjs` | 同页等待就绪，再加载真正的上游 React；ES 模块作为本地包资源，而不是后端返回的模块或远程网页壳。 |
 | `src/http-response.mjs` | 按实际字节数设置有限响应长度，保留 Cookie；先写响应体，再给关闭连接留出 100 毫秒，兼容实测的 1.2.3 EOF 竞态。不自动重试业务请求。 |
 | `scripts/qa/` | 真实运行时的开发测试及只读传输最小复现；不进入应用包，不作为安装后依赖。 |
+| `src/dopame/` | 通过既有登录会话访问真实 CRM 的四项本地工具、三个写入动作及只读工作区动作；CSV 读取器加载本地编码表。 |
 
 ## 随包服务
 
@@ -87,10 +88,13 @@ tar -czf twenty-linux-x64.tar.gz -C .acde .
 | `acdev check --platform linux`、`acdev build` | 1.2.3 已通过；构建提示后端体积较大，尚待优化。 |
 | 随包数据库和 Redis 两轮测试 | 已通过：普通用户、断网、无 TCP、真实 SQL / AOF 数据重启保留、相关子进程退出。 |
 | 基线实际包 API 冒烟 | `fa8da24` 已通过：注册及激活工作区、完整重启再登录，保留工作区与签名设置。该提交也已完成干净源码复建。 |
-| 扩展 CRM API 回归 | 首轮关联公司/联系人/商机、自定义字段和值、阶段修改及元数据冷/热缓存已通过。随后遇到关机超时；慢关机补丁单元测试通过，但完整扩展业务重启和第二轮尚未复验，不能将当前 `test:package` 整套标为已通过。 |
+| 扩展 CRM API 回归 | 两轮真实关联记录、字段/值和阶段通过；完整服务重启后首轮数据保留，新增工具记录及跟进任务关系也保留。过期/畸形令牌和跨工作区写入拒绝测试通过。 |
 | 包内原生图片依赖、Request 兼容补丁 | 已通过 PNG 编码和原生 Request 属性/方法回归测试。 |
-| 真实 Linux x86_64 / 1.2.3 界面 | 断网、普通用户、只读包运行，真正的上游登录页已显示。传输兼容修复后，页面内 100 次状态 GET 和 100 次只读 GraphQL POST 均通过，无失败网络条目。不是五项 UI 通过声明。 |
-| 适配层回归 | 7 项单元测试通过；实际编译产物通过元数据缓存与 Redis 连接生命周期回归。真实运行时退出时未再出现先前的 Redis/Nest 未处理关闭异常，运行期间真实连接错误仍会报告。 |
+| 真实 Linux x86_64 / 1.2.3 界面 | 两个合成账号/工作区完成核心操作；真实指针拖放、文件选择器导入及数据回查通过。两组数据均已跨完整重启回查；首轮日期设置保留。同一工作区的完整双轮稳定性另列验收，不用两个隔离工作区替代。 |
+| 中文 CSV | 原生选择器导入中文、重音字符及带逗号名称，实际两条记录与人数正确，复测无新增控制台错误。 |
+| 原生动作调用 | `acdev action` 已实际调用四个动作，包含三项写入业务、重复调用、阶段冲突及工作区冲突；回执明确为 `approved:false`，不等于系统总管审批。 |
+| 四项本地工具 | 原生窗口、保存/打开文件、报表内容、重复跟进任务检查通过；真实 API 两轮及重启通过。窗口内设置的完整重启检查见证据中的单独记录。 |
+| 适配层回归 | 19 项单元测试通过；实际编译产物覆盖元数据缓存、认证错误码、Redis 生命周期、Apollo 续期和中文 CSV。未知运行错误仍报告，不用吞异常换取通过。 |
 | 干净 Dopame OS 安装、优秀复验 | 未完成。容器与 API 测试不替代此项。 |
 
 可重跑命令在上方；过程状态见 [PROGRESS.md](docs/star-hunter/PROGRESS.md)，核心验收操作见 [ACCEPTANCE.md](docs/star-hunter/ACCEPTANCE.md)。本地详细日志在忽略提交的 `artifacts/`，最终发布前需整理去除密钥和个人数据的证据。
@@ -100,7 +104,7 @@ tar -czf twenty-linux-x64.tar.gz -C .acde .
 
 ## 五项核心怎么验
 
-下列是验收步骤，**不是已通过声明**。测试使用合成数据。
+下列是可复做的操作，测试使用合成数据。已通过的具体环境与轮次见测试表；不能把开发会话的结果当成正式系统安装结果。
 
 1. 空白安装打开应用，用测试邮箱和密码注册，完成工作区命名；退出后同账号登录。
 2. 新建 `QA Harbor Labs`、`QA Lin`、`QA Renewal`，分别作为公司、联系人、商机；用实际关系控件关联，刷新后确认记录和链接一致。
@@ -110,9 +114,37 @@ tar -czf twenty-linux-x64.tar.gz -C .acde .
 
 随后保留数据和一项设置，完全退出并重新打开；再用不同名称完成第二轮，对照首轮数据。记录白屏、报错、无反馈和多余手工步骤。
 
-## 总管与新增功能
+## 四项新增本地功能
 
-尚未申报任何加分项。语义操作、至少三个覆盖核心业务的 action、真实系统总管审批，以及区别于固定上游的新增功能，均需在核心稳定后实测举证。没有把本地 API 冒烟当作总管调用，也没有预填分数。
+登录后点击左下角 **Dopame tools**，再点 **Load workspace data**。所有计算在本机进行，不调用第三方 AI、汇率或报表服务。数据源是当前登录工作区的真实 CRM API，不是复制的演示数据。
+
+| 功能 | 用途与验收操作 | 边界 |
+| --- | --- | --- |
+| 核心快照与变化审阅 | Snapshot → Save core snapshot；修改一条测试记录并重新加载，再 Compare saved snapshot；检查新增、变化及当前快照缺失记录，可保存差异文件。 | 仅活跃公司、联系人、商机及自定义 TEXT 字段；不含账号、令牌、附件和全部业务对象，不执行恢复或删除。每对象上限 5000 条，文件上限 20 MiB，超限拒绝部分导出。 |
+| 分币种加权收入情景 | Forecast → 编辑阶段概率 → Save scenario / Save forecast report；例如 MEETING 阶段 USD 120 在 60% 假设下输出 USD 72，EUR 独立计算。 | 是用户设定的情景，不是预测承诺；不换汇。采用整数微单位，无效金额、币种和非标准阶段明确列为排除项。 |
+| 过期及长期未更新商机跟进 | Follow-ups → 调整天数 → 对列表中的商机创建关联任务；重复点击，核对只有同一条任务与关系。 | 标准 CUSTOMER 阶段排除，日期按 UTC 比较；新任务在创建后 24 小时到期，重复调用不改原到期日。本机保存稳定 ID，不能视为跨设备的全局去重。 |
+| 跨对象关系检查 | Relationships → 查看公司/联系人不一致、关联缺失等问题 → Save relationship report。 | 只报告，不自动修复或删除；缺失关系可能是有意设置，需要人工判断。 |
+
+实现位于 `src/dopame/DopameTools.tsx` 与 `insights.mjs`。它们是固定上游 `v0.32.0` 之上的新增计算、检查和文件流程；上游已有创建任务、导出 CSV 等能力本身不作为新增项申报。
+
+## 总管与直接调用
+
+界面保留原始拖放和导入流程，补充了 `Edit Company`、`Edit Point of Contact`、具名看板列、字段分组及 `Import records` 对话框。测试脚本以角色和名称定位；拖放坐标从已定位的卡片和目标列计算，不使用硬编码屏幕位置。
+
+| action | 业务与校验 | 风险 |
+| --- | --- | --- |
+| `workspace_status` | 读取已登录工作区 ID、名称、状态，不返回凭据。 | readOnly |
+| `create_crm_bundle` | 创建并关联公司、联系人和商机，覆盖核心 2；调用者给三个稳定 UUID，相同参数可续做，已有不同数据拒绝覆盖。部分失败返回已确认 ID，不自动回滚删除。 | risky |
+| `set_opportunity_stage` | 按 ID 和原阶段的原子过滤更新，覆盖核心 3；同目标重复调用不再写入，过时原阶段拒绝。不能代替核心的实际拖放验收。 | risky |
+| `set_company_text_field` | 创建自定义 TEXT 字段、填写并回读，覆盖核心 4；拒绝标准字段、不兼容定义和不合法名称。 | risky |
+
+三个写入动作均要求 `expectedWorkspaceId`，服务端也检查该标识和已认证工作区一致。必须先正常登录，再使用 `acdev action twenty workspace_status '{}'` 获取 ID；完整可重跑调用在 [native-actions.mjs](scripts/qa/native-actions.mjs)，参数定义在 [acde.config.jsonc](acde.config.jsonc)。不需要暴露密码、SQL 或开发者令牌。
+
+**本地直调没有系统审批，回执为 `approved:false`。系统总管的真实操作、审批与拒绝结果必须独立取证；此项尚未因此自动记作通过。**
+
+## 已知限制
+
+仅交付 Linux x86_64 随包服务；Apple Silicon 的宿主开发窗口不能直接启动它们。前端上游 TypeScript / ESLint 全量 checker 未记为通过。软件图形模拟环境曾出现截图超时及一次操作超时，失败记录保留，不能据语义树测试推定硬件渲染性能。干净 Dopame OS 的安装及系统审批结果见独立证据，不以容器、API 或本地 action 代替。正式评分由主办方验收决定。
 
 ## AI 工具
 

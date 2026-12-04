@@ -1,5 +1,18 @@
 # Development-only native renderer fixtures
 
+## Rebuild the test tooling
+
+```sh
+docker build --platform linux/amd64 -f scripts/qa/runtime.Dockerfile -t twenty-runtime-qa:1.2.3 .
+```
+
+The Dockerfile declares the test image inputs instead of depending on an
+undocumented local image. Its operating-system library packages are QA tooling,
+not Twenty release inputs; the release build images/services are independently
+pinned in `upstream.lock.json` and the native build scripts. On an ARM development
+host, `os-vm.Dockerfile` can create an ARM QEMU host for an isolated x86_64 official
+OS image. Do not replace another app's VM or modify the immutable base image.
+
 ## Complete Linux x86_64 runtime (preferred)
 
 After building the package, set `TWENTY_QA_IMAGE` to an explicitly verified image
@@ -20,6 +33,54 @@ containers or test data.
 
 This is real-runtime development QA, **not** a clean Dopame OS launcher/install
 test. Record the image digest, runtime version, source commit and actual results.
+
+## Repeatable business and bonus checks
+
+Copy the desired driver scripts from this directory into `/tmp/` of the running
+test container and execute with `docker exec -w /package`. They discover the
+installed official driver's path using `acdev skills path`; no browser, seeded
+cookie, synthetic DOM click or substituted GraphQL response is used for UI work.
+
+```sh
+for name in ui-onboarding ui-core ui-unicode-csv native-actions prepare-tool-fixtures ui-tools; do
+  docker cp "scripts/qa/$name.mjs" "twenty-linux-qa:/tmp/$name.mjs"
+done
+docker exec -w /package -e QA_ROUND=1 twenty-linux-qa bun /tmp/ui-onboarding.mjs
+docker exec -w /package -e QA_ROUND=1 twenty-linux-qa bun /tmp/ui-core.mjs
+# Stop acdev, restart the same container, then log in normally when required:
+docker exec -w /package -e QA_ROUND=1 twenty-linux-qa bun /tmp/ui-onboarding.mjs --login
+docker exec -w /package -e QA_ROUND=1 twenty-linux-qa bun /tmp/ui-core.mjs --verify-only
+# Without replacing the workspace, use round 2 names for its second business pass:
+docker exec -w /package -e QA_ROUND=2 twenty-linux-qa bun /tmp/ui-core.mjs
+```
+
+`ui-onboarding --login` expects the actual sign-in form; an already authenticated
+session must be checked or logged out through Settings first. Account round and
+business-data round are deliberately independent: do not replace a workspace
+between the two business passes. A separately created second account tests the
+new-account path and isolation, but does not replace the same-workspace gate.
+
+`QA_OUTPUT` defaults to `/tmp/twenty-ui-evidence` and `QA_SCREENSHOTS=1` requires
+actual screen captures; without it the log explicitly reports semantic evidence,
+not screenshot assertions. Keep screenshot timeouts rather than hiding them.
+For independent runs set a fresh output directory and distinct business names;
+do not erase evidence or repeat a possibly committed CSV mutation after timeout.
+
+`native-actions.mjs` tests the real `acdev action` dispatcher and records
+`approved:false`. The script refuses to resume a fixture in a different workspace.
+`ui-unicode-csv.mjs` uses an intent marker to prevent accidental duplicate imports.
+`prepare-tool-fixtures.mjs` creates explicitly synthetic test fixtures through the
+authenticated API; it is not core UI creation evidence. With its documented
+second-account fixture prepared, `ui-tools.mjs` drives the four tools, saves and
+reads their actual files, and independently verifies one follow-up task after
+repeat clicks. After a complete restart, `ui-tools.mjs --verify-only` checks the
+saved scenario. It cannot by itself prove that a restart happened: retain the
+runtime stop/start logs too.
+
+Before each final run, save `node scripts/qa/fingerprint.mjs` output. Publish only
+allowlisted synthetic screenshots, text snapshots, receipts and result summaries.
+Never commit `credentials-*.json`, browser cookies, session tokens or a database
+directory. See `docs/star-hunter/evidence/CORE-UI-TOOLS.md` for current scope.
 
 ## Mac Metal frontend with Linux backend
 

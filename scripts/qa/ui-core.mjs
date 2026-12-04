@@ -1,0 +1,195 @@
+// Core acceptance in the real 1.2.3 window. No business writes through eval/API.
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+assert.equal(execFileSync('acdev', ['--version'], { encoding: 'utf8' }).split('\n')[0], '1.2.3');
+const skill = execFileSync('acdev', ['skills', 'path'], { encoding: 'utf8' }).trim();
+const { Acde } = await import(pathToFileURL(resolve(skill, '../../dist/driver/index.js')));
+const round = Number(process.env.QA_ROUND ?? 2);
+assert.ok([1, 2].includes(round));
+const verifyOnly = process.argv.includes('--verify-only');
+const screenshots = process.env.QA_SCREENSHOTS === '1';
+const output = resolve(process.env.QA_OUTPUT ?? '/tmp/twenty-ui-evidence');
+await mkdir(output, { recursive: true, mode: 0o700 });
+const company = `QA Harbor Labs ${round}`;
+const person = `QA Lin ${round}`;
+const opportunity = `QA Renewal ${round}`;
+const fieldName = `QA Source Note ${round}`;
+const csvNames = round === 1 ? ['QA CSV Harbor Studio', 'QA CSV Cliff Workshop'] : ['QA CSV Harbor Studio 2', 'QA CSV Cliff Workshop 2'];
+const session = await Acde.attach({ cwd: process.cwd(), timeout: 30000 });
+const app = session.window(process.env.QA_APP_ID ?? 'twenty');
+const role = (kind, name) => app.getByRole(kind, { name, exact: true });
+const button = name => role('button', name);
+const link = name => role('link', name);
+const text = name => role('textbox', name);
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+const phase = value => console.log(`[UI round ${round}] ${value}`);
+
+async function evidence(name) {
+  await writeFile(join(output, `${name}-${round}.txt`), await app.snapshot());
+  if (!screenshots) return;
+  try { await session.screen({ path: join(output, `${name}-${round}.png`) }); }
+  catch (error) {
+    await writeFile(join(output, `${name}-${round}-capture-retry.txt`), String(error));
+    // Capture can time out while the software renderer finishes the new view.
+    // Keep the first error and require an actual successful second capture.
+    await session.screen({ path: join(output, `${name}-${round}.png`) });
+  }
+}
+async function navigate(name) { await link(name).click(); }
+async function openRecord(name) {
+  const target = link(`Q ${name}`);
+  await target.waitFor({ timeout: 60000 });
+  await target.click();
+  try { await role('clickable', name).waitFor({ timeout: 5000 }); }
+  catch {
+    // A just-created row can be replaced after its network response. Re-resolve
+    // the navigation link only; never repeat the create mutation.
+    await target.click();
+    await role('clickable', name).waitFor({ timeout: 30000 });
+  }
+}
+async function selectRelation(label, name) {
+  await button(`Edit ${label}`).click();
+  await role('clickable', `Q ${name}`).click();
+  await link(`Q ${name}`).waitFor({ timeout: 30000 });
+}
+async function createNamed(section, name) {
+  await navigate(section);
+  await button('Add').click();
+  await text('Name').fill(name);
+  await text('Name').press('Enter');
+  await openRecord(name);
+}
+
+try {
+  if (!verifyOnly) {
+    phase('create company, person and opportunity through upstream editors');
+    await createNamed('Companies', company);
+    await navigate('People');
+    await button('Add').click();
+    const first = app.getByRole('textbox', { name: /irst name/i });
+    const last = app.getByRole('textbox', { name: /ast name/i });
+    await first.fill('QA');
+    await last.fill(`Lin ${round}`);
+    await last.press('Enter');
+    await openRecord(person);
+    await selectRelation('Company', company);
+    await createNamed('Opportunities', opportunity);
+    await selectRelation('Company', company);
+    await selectRelation('Point of Contact', person);
+    await evidence('ui-relationships');
+
+    phase('drag the actual board card from New to Meeting');
+    await navigate('Opportunities');
+    await navigate('By Stage');
+    const card = app.getByRole('button', { name: new RegExp(opportunity) });
+    await card.waitFor({ timeout: 60000 });
+    const destination = role('region', 'Meeting stage').getByRole('button', { name: 'New', exact: true });
+    const from = await card.evaluate(element => {
+      const rect = element.getBoundingClientRect();
+      return { x: rect.x + 10, y: rect.y + 10 };
+    });
+    const to = await destination.evaluate(element => {
+      const rect = element.getBoundingClientRect();
+      return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+    });
+    // Start in the card padding, not on an editable field or nested link.
+    await app.mouse.move(from.x, from.y);
+    await app.mouse.down();
+    await delay(300);
+    await app.mouse.move(from.x + 15, from.y + 15, { steps: 3 });
+    await delay(350);
+    await app.mouse.move(to.x, to.y, { steps: 20 });
+    await delay(400);
+    await app.mouse.up();
+    await role('region', 'Meeting stage').getByRole('button', { name: new RegExp(opportunity) }).waitFor({ timeout: 30000 });
+    await evidence('ui-board');
+    await openRecord(opportunity);
+    await role('heading', 'Meeting').waitFor();
+
+    phase('create and fill a custom text field');
+    await navigate('Settings');
+    await navigate('Data model');
+    await app.getByRole('link', { name: /^Companies Standard/ }).click();
+    // The real list is scrollable; locator input scrolls to its Add Field button.
+    await button('Add Field').click();
+    await link('Text').click();
+    await text('Field name').fill(fieldName);
+    await button('Save').click();
+    await app.getByRole('link', { name: `${fieldName} Custom Text`, exact: true }).waitFor({ timeout: 60000 });
+    await navigate('Exit Settings');
+    await navigate('Companies');
+    await openRecord(company);
+    await role('group', fieldName).getByRole('clickable', { name: 'Empty', exact: true }).click();
+    await text(fieldName).fill('Showroom');
+    await text(fieldName).press('Enter');
+    await role('clickable', 'Showroom').waitFor();
+
+    phase('import a CSV through the native file picker and map both columns');
+    const csv = join(output, `companies-${round}.csv`);
+    await writeFile(csv, `Company Name,Employees\n${csvNames[0]},12\n${csvNames[1]},34\n`);
+    await navigate('Companies');
+    await button('Options').click();
+    await role('clickable', 'Import').click();
+    await session.chooseFiles(csv);
+    await button('Select file').click();
+    const dialog = role('dialog', 'Import records');
+    await dialog.getByRole('clickable', { name: 'Select column...', exact: true }).click();
+    await text('Search').fill('Name');
+    await role('clickable', 'Name').click();
+    // Explicitly map both columns; automatic matching is not the acceptance.
+    await dialog.getByRole('clickable', { name: 'Employees', exact: true }).click();
+    await text('Search').fill('Employees');
+    await role('clickable', 'Employees').last().click();
+    assert.match(await dialog.textContent(), /Employees/);
+    await evidence('ui-csv-mapping');
+    await button('Next Step').click();
+    await button('Confirm').waitFor();
+    const preview = await dialog.textContent();
+    for (const value of [...csvNames, '12', '34']) assert.ok(preview.includes(value), `CSV preview missing ${value}`);
+    await evidence('ui-csv-preview');
+    await button('Confirm').click();
+    await dialog.waitFor({ state: 'hidden', timeout: 60000 });
+  }
+
+  phase('reopen records and verify fields, both relationships, stage and CSV values');
+  if (await link('Exit Settings').isVisible()) await navigate('Exit Settings');
+  await navigate('Companies');
+  for (const [index, employees] of ['12', '34'].entries()) {
+    const row = app.getByRole('row').filter({ hasText: csvNames[index] });
+    await row.waitFor({ timeout: 60000 });
+    assert.ok((await row.textContent()).includes(employees), `CSV row ${index} lost Employees`);
+  }
+  await evidence('ui-csv-result');
+  await openRecord(company);
+  await role('clickable', 'Showroom').waitFor();
+  await link(`Q ${person}`).waitFor();
+  await link(`Q ${opportunity}`).waitFor();
+  await evidence('ui-company');
+  await navigate('People');
+  await openRecord(person);
+  await link(`Q ${company}`).waitFor();
+  await navigate('Opportunities');
+  await openRecord(opportunity);
+  await role('heading', 'Meeting').waitFor();
+  await link(`Q ${company}`).waitFor();
+  await link(`Q ${person}`).waitFor();
+  await evidence(verifyOnly ? 'ui-restored-opportunity' : 'ui-opportunity');
+  if (verifyOnly && round === 1) {
+    await navigate('Settings');
+    await navigate('Experience');
+    await app.getByRole('clickable', { name: /^\d{4} [A-Za-z]+ \d{1,2}$/, exact: true }).waitFor();
+    await evidence('ui-restored-settings');
+    phase('explicit year-first date preference survived complete restart');
+    await navigate('Exit Settings');
+  }
+  console.log(`PASS real-window core round ${round}${verifyOnly ? ' persisted state' : ''}; semantic evidence saved; screenshot assertions ${screenshots ? 'enabled' : 'not run'}.`);
+} catch (error) {
+  await writeFile(join(output, `core-${round}-failure.txt`), await app.snapshot()).catch(() => {});
+  if (screenshots) await session.screen({ path: join(output, `core-${round}-failure.png`) }).catch(() => {});
+  throw error;
+} finally { await session.close(); }

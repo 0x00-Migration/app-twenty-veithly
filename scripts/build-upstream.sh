@@ -12,6 +12,8 @@ docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" -e HOME=/tmp \
   -v "$PWD:/adapter" -w /adapter "$bun_image" \
   bun install --frozen-lockfile --ignore-scripts
 docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" -e HOME=/tmp \
+  -v "$PWD:/adapter" -w /adapter "$image" node scripts/test-frontend.mjs
+docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" -e HOME=/tmp \
   -e VITE_DISABLE_TYPESCRIPT_CHECKER=true -e VITE_DISABLE_ESLINT_CHECKER=true \
   -e REACT_APP_SERVER_BASE_URL=http://acde.local -e NODE_OPTIONS=--max-old-space-size=5000 \
   -v "$PWD/build/upstream:/work" -w /work/packages/twenty-front "$image" \

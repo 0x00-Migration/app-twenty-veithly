@@ -53,6 +53,27 @@ const unregister = serverRequire('tsconfig-paths').register({
 const previousShutdown = process.env.DOPAME_SHUTTING_DOWN;
 const originalError = console.error;
 try {
+  const { AuthException, AuthExceptionCode } = require(resolve('build/upstream/packages/twenty-server/dist/src/engine/core-modules/auth/auth.exception.js'));
+  const { AuthGraphqlApiExceptionFilter } = require(resolve('build/upstream/packages/twenty-server/dist/src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter.js'));
+  const expired = new AuthException('Expired synthetic token', AuthExceptionCode.UNAUTHENTICATED);
+  assert.equal(expired.code, 'UNAUTHENTICATED', 'Compilation must not erase a parent-assigned exception code.');
+  assert.throws(() => new AuthGraphqlApiExceptionFilter().catch(expired), error => error.extensions?.code === 'UNAUTHENTICATED');
+  const { JwtWrapperService } = require(resolve('build/upstream/packages/twenty-server/dist/src/engine/core-modules/jwt/services/jwt-wrapper.service.js'));
+  const { JwtService } = serverRequire('@nestjs/jwt');
+  const jwt = new JwtWrapperService(new JwtService(), { get: () => 'synthetic-regression-secret' });
+  assert.throws(() => jwt.verifyWorkspaceToken('not-a-jwt', 'ACCESS'), error => error.code === 'UNAUTHENTICATED');
+  const expiredJwt = jwt.sign({ sub: 'qa-user', workspaceId: 'qa-workspace' }, { secret: jwt.generateAppSecret('ACCESS', 'qa-workspace'), expiresIn: -1 });
+  assert.throws(() => jwt.verifyWorkspaceToken(expiredJwt, 'ACCESS'), error => error.code === 'UNAUTHENTICATED');
+  console.log('PASS compiled authentication: inherited error codes, malformed tokens and expired signatures remain UNAUTHENTICATED.');
+  const { GraphQLError } = serverRequire('graphql');
+  const { ForbiddenException, UnauthorizedException } = serverRequire('@nestjs/common');
+  const { generateGraphQLErrorFromError } = require(resolve('build/upstream/packages/twenty-server/dist/src/engine/core-modules/graphql/utils/generate-graphql-error-from-error.util.js'));
+  for (const [originalError, code] of [[new ForbiddenException('Forbidden resource'), 'FORBIDDEN'], [new UnauthorizedException('Login required'), 'UNAUTHENTICATED']]) {
+    const mapped = generateGraphQLErrorFromError(new GraphQLError(originalError.message, { originalError }));
+    assert.equal(mapped.extensions.code, code);
+  }
+  assert.equal(generateGraphQLErrorFromError(new Error('Synthetic fault')).extensions.code, 'INTERNAL_SERVER_ERROR');
+  console.log('PASS expected authorization refusals retain their code; unknown faults remain visible internal errors.');
   const { RedisClientService } = require(resolve('build/upstream/packages/twenty-server/dist/src/engine/core-modules/redis-client/redis-client.service.js'));
   const { CacheStorageModule } = require(resolve('build/upstream/packages/twenty-server/dist/src/engine/core-modules/cache-storage/cache-storage.module.js'));
   const makeClient = () => Object.assign(new EventEmitter(), {

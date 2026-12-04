@@ -47,3 +47,40 @@
 - [ ] Supervisor interaction / approved actions / distinct new features.
 - [x] First substantive local commit: `fa8da2461d0daa79a007e3ec9494c9b2356fc0c8`.
 - [ ] Final acceptance README and release-level clean rebuild. No push without permission.
+
+## 2026-12-04 native UI and local-tool checkpoint (supersedes older open results)
+
+The notes above preserve the earlier investigation; the current results are:
+
+- [x] Two synthetic accounts/workspaces created in actual Linux x86_64 runtime
+  1.2.3 windows. Company/person/opportunity relations, real pointer Kanban drag,
+  custom TEXT field/value and native file-picker CSV import completed.
+- [x] Both existing workspaces independently retained their CRM state across
+  complete backend/runtime restarts and normal UI login; first-account date
+  preference also retained. This is not yet the same-workspace two-round gate.
+- [x] Expanded offline, ordinary-user, read-only package API suite passed two
+  rounds and restart, including new local-tool records and follow-up relations.
+- [x] Native `acdev action` dispatched all four declarations; three writes,
+  stable-ID retry, stale-stage conflict and wrong-workspace refusals passed.
+  All receipts state `approved:false`; system-agent approval is separate.
+- [x] Four local tools exercised in actual native windows and file pickers:
+  snapshot/comparison, per-currency weighted scenario, one follow-up task after
+  repeated clicks, and non-mutating relationship audit. Saved files inspected.
+- [x] Native Unicode CSV import passed with Chinese, accents and a quoted comma,
+  exact record counts/employee values and no new console errors.
+- [x] 19 adapter/action/insight unit tests passed. Compiled-source regressions
+  cover authorization error codes, malformed/expired tokens, private token
+  renewal, no ambiguous mutation retry, caches, CSV and Redis shutdown.
+- [ ] Final same-workspace two-round UI run, last-revision restart and final
+  release-source clean rebuild. Keep earlier failures, do not infer these passes.
+- [ ] Full Dopame OS install/launcher/system-agent acceptance. The official
+  fetched image now boots into its real desktop after diagnostic boot using its
+  own kernel/initrd. Its system binary reports acdes 1.1.1/contract 1, not the
+  pinned 1.2.3 development runtime; record that distinction.
+
+Evidence index: `evidence/CORE-UI-TOOLS.md`. Current local logs include
+`artifacts/final-native-dispatch.log`, `final-tools-ui.log`,
+`release-runtime-build.log`, and `final-native-evidence/`. Credentials and raw
+token-bearing traces are private, ignored, and must not be staged. The software
+renderer's screenshot timeouts and an input timeout under simultaneous emulation
+remain recorded limitations. No score or formal approval is inferred.

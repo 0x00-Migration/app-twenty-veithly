@@ -54,6 +54,21 @@ export function patchRuntime(root) {
     ['export const ASSET_PATH = IS_BUILT_THROUGH_TESTING_MODULE', 'export const ASSET_PATH = process.env.TWENTY_ASSET_DIR ?? (IS_BUILT_THROUGH_TESTING_MODULE'],
     [': path.resolve(__dirname, `../../assets`);', ': path.resolve(__dirname, `../../assets`));'],
   ]);
+  edit('engine/core-modules/jwt/services/jwt-wrapper.service.ts', [
+    ["import { Injectable, UnauthorizedException } from '@nestjs/common';", "import { Injectable } from '@nestjs/common';"],
+    ["    if (type !== 'FILE' && !payload.sub) {\n      throw new UnauthorizedException('No payload sub');\n    }",
+      "    if (!payload || typeof payload !== 'object' || Array.isArray(payload) || (type !== 'FILE' && !payload.sub)) {\n      throw new AuthException('Invalid token payload', AuthExceptionCode.UNAUTHENTICATED);\n    }"],
+  ]);
+  edit('engine/core-modules/graphql/utils/generate-graphql-error-from-error.util.ts', [
+    ['import {\n  BaseGraphQLError,', "import { HttpException } from '@nestjs/common';\nimport { GraphQLError } from 'graphql';\nimport { convertExceptionToGraphQLError } from 'src/engine/utils/global-exception-handler.util';\nimport {\n  BaseGraphQLError,"],
+    ['export const generateGraphQLErrorFromError = (error: Error) => {',
+      "export const generateGraphQLErrorFromError = (error: Error) => {\n  // A normal unauthenticated/forbidden response is not an internal crash.\n  // Preserve the original Nest exception's status; never grant access here.\n  const original = error instanceof GraphQLError ? error.originalError ?? error : error;\n  if (original instanceof HttpException || original instanceof BaseGraphQLError) {\n    return convertExceptionToGraphQLError(original);\n  }"],
+  ]);
+  edit('engine/middlewares/graphql-hydrate-request-from-token.middleware.ts', [
+    ["import { Injectable, NestMiddleware } from '@nestjs/common';", "import { ForbiddenException, Injectable, NestMiddleware } from '@nestjs/common';"],
+    ['      data = await graphqlTokenValidationProxy.validateToken(req);',
+      "      data = await graphqlTokenValidationProxy.validateToken(req);\n      const expectedWorkspace = req.headers['x-dopame-workspace-id'];\n      if (expectedWorkspace !== undefined && expectedWorkspace !== data.workspace.id) {\n        throw new ForbiddenException('The authenticated workspace differs from the requested workspace.');\n      }"],
+  ]);
   edit('engine/api/graphql/graphql-config/hooks/use-cached-metadata.ts', [
     ["import { Plugin } from 'graphql-yoga';", "import { createHash } from 'node:crypto';\nimport { Plugin } from 'graphql-yoga';"],
     ['    return `graphql:operations:${operationName}:${workspaceId}:${workspaceMetadataVersion}`;',

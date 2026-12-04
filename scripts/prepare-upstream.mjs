@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { patchCommunity } from '../patches/community.mjs';
@@ -49,4 +49,15 @@ for (const [file, expected] of [['yarn.lock', lock.yarnLockSha256], ['LICENSE', 
 patchCommunity(dest, git('ls-tree', '-r', '-z', '--name-only', lock.commit).split('\0').filter(Boolean));
 patchRuntime(dest);
 patchFrontend(dest);
+const desktopSource = resolve(dest, 'packages/twenty-front/src/dopame');
+mkdirSync(desktopSource, { recursive: true });
+for (const name of ['actions.mjs', 'insights.mjs', 'DopameTools.tsx', 'read-workbook.mjs']) {
+  cpSync(resolve(root, 'src/dopame', name), resolve(desktopSource, name));
+}
+const config = JSON.parse(readFileSync(resolve(root, 'acde.config.jsonc'), 'utf8'));
+writeFileSync(resolve(desktopSource, 'action-specs.json'), JSON.stringify(config.actions, null, 2) + '\n');
+const vite = resolve(dest, 'packages/twenty-front/vite.config.ts');
+const viteConfig = readFileSync(vite, 'utf8');
+if (!viteConfig.includes("      outDir: 'build',")) throw new Error('Unexpected Vite build context.');
+writeFileSync(vite, viteConfig.replace("      outDir: 'build',", "      outDir: 'build',\n      rollupOptions: { external: (id: string) => id.startsWith('acde:') },"));
 console.log(`Prepared ${lock.tag} (${lock.commit}), community-only source in build/upstream.`);

@@ -68,7 +68,9 @@ for (const file of sources) {
   const transformed = swc.transformFileSync(file, {
     swcrc: false, configFile: false, sourceMaps: false,
     jsc: { target: 'es2022', parser: { syntax: 'typescript', decorators: true },
-      transform: { legacyDecorator: true, decoratorMetadata: true }, keepClassNames: true },
+      // Match upstream's ES2017 TypeScript assignment semantics. Defining an
+      // uninitialized subclass field erased inherited AuthException.code.
+      transform: { legacyDecorator: true, decoratorMetadata: true, useDefineForClassFields: false }, keepClassNames: true },
     module: { type: 'commonjs' },
   });
   writeFileSync(output, transformed.code);
