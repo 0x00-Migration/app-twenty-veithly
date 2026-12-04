@@ -63,7 +63,7 @@ tar -czf twenty-linux-x64.tar.gz -C .acde .
 | `scripts/compile-server.mjs` | 保留 Nest 装饰器元数据，静态归集 TypeORM 实体/迁移，server / worker / migrate 共用同一个 `twenty.cjs`。 |
 | `scripts/stage-dependencies.mjs` | 按冻结依赖的真实解析位置归集生产依赖，保留不同版本、原生库相对路径、许可及包内链接。 |
 | `patches/dependencies.mjs` | 修正旧 `@whatwg-node/server` Proxy 对原生 Request 的接收者绑定；有 Bun 回归测试。 |
-| `server.js`、`src/native-services.mjs` | 普通用户启动服务，迁移后启动 API / worker；同源代理、状态反馈、持久签名配置和进程清理。 |
+| `server.js`、`src/native-services.mjs` | 普通用户启动服务，迁移后启动 API / worker；同源代理、持久签名配置、慢关机处理；标记进程组退出，避免向已关闭的 Redis 再发 `QUIT`。 |
 | `src/start-page.mjs`、`scripts/stage-front.mjs` | 同页等待就绪，再加载真正的上游 React；ES 模块作为本地包资源，而不是后端返回的模块或远程网页壳。 |
 | `src/http-response.mjs` | 按实际字节数设置有限响应长度，保留 Cookie；先写响应体，再给关闭连接留出 100 毫秒，兼容实测的 1.2.3 EOF 竞态。不自动重试业务请求。 |
 | `scripts/qa/` | 真实运行时的开发测试及只读传输最小复现；不进入应用包，不作为安装后依赖。 |
@@ -90,7 +90,7 @@ tar -czf twenty-linux-x64.tar.gz -C .acde .
 | 扩展 CRM API 回归 | 首轮关联公司/联系人/商机、自定义字段和值、阶段修改及元数据冷/热缓存已通过。随后遇到关机超时；慢关机补丁单元测试通过，但完整扩展业务重启和第二轮尚未复验，不能将当前 `test:package` 整套标为已通过。 |
 | 包内原生图片依赖、Request 兼容补丁 | 已通过 PNG 编码和原生 Request 属性/方法回归测试。 |
 | 真实 Linux x86_64 / 1.2.3 界面 | 断网、普通用户、只读包运行，真正的上游登录页已显示。传输兼容修复后，页面内 100 次状态 GET 和 100 次只读 GraphQL POST 均通过，无失败网络条目。不是五项 UI 通过声明。 |
-| 适配层回归 | 7 项单元测试通过；实际编译后的元数据缓存钩子通过冷/热响应、用户/查询/变量隔离与错误不缓存测试。 |
+| 适配层回归 | 7 项单元测试通过；实际编译产物通过元数据缓存与 Redis 连接生命周期回归。真实运行时退出时未再出现先前的 Redis/Nest 未处理关闭异常，运行期间真实连接错误仍会报告。 |
 | 干净 Dopame OS 安装、优秀复验 | 未完成。容器与 API 测试不替代此项。 |
 
 可重跑命令在上方；过程状态见 [PROGRESS.md](docs/star-hunter/PROGRESS.md)，核心验收操作见 [ACCEPTANCE.md](docs/star-hunter/ACCEPTANCE.md)。本地详细日志在忽略提交的 `artifacts/`，最终发布前需整理去除密钥和个人数据的证据。

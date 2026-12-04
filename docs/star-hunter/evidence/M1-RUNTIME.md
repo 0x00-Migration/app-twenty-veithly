@@ -30,6 +30,11 @@ GraphQL 读测试仅查询 `__typename`，没有注册、写入或重试业务�
 **停止服务。** 扩展 CRM API 测试曾在停止阶段超过 3.5 秒。新增 PostgreSQL 关闭超时时先请求它终止自身子进程的处理；慢关机单元测试通过。
 这不是已完成的全部 CRM 重启复验，不能从单元测试推定所有记录均通过实机恢复。
 
+此外，实际运行时同时向进程组发退出信号时，Redis 可能早于 Nest 的关闭钩子停止，曾触发队列连接的 `EPIPE`、缓存连接的 `Socket closed unexpectedly` 和 Nest 关闭异常。
+API/worker 现用一次性的信号监听标记退出阶段，Redis 客户端在该阶段直接释放连接，不再发送 `QUIT`；非退出阶段仍报告真实连接错误。
+实际编译类的回归覆盖正常退出、进程组退出、重复关闭、活跃连接错误可见及非预期失败继续抛出。
+修复后再运行真实 Linux 1.2.3：100 次状态 GET、100 次只读 GraphQL POST 全部成功，随后 PostgreSQL 与 Redis 完成关闭，未再出现上述未处理异常，测试容器正常退出。
+
 ## 业务测试的实际范围
 
 基线 `fa8da24` 的干净复建和账号/工作区 API 完整重启已通过，见 [M1-API.md](M1-API.md)。
@@ -37,7 +42,7 @@ GraphQL 读测试仅查询 `__typename`，没有注册、写入或重试业务�
 上述扩展检查由 `scripts/test-core-records.mjs` 与 `scripts/test-package.mjs` 保存，不代表当前完整测试套件已通过。
 
 Mac 原生渲染器与 Linux 后端的开发夹具曾通过界面注册并提交工作区创建；当时发现的元数据卡住已修复。
-随后完整 Linux 窗口的自动注册调用被工具安全检查拦截，调用未执行，也未通过其他入口绕过。
+随后完整 Linux 窗口的自动注册调用被工具安全检查拦截，调用未执行。
 因此 **完整 Linux UI 的注册/工作区、关联记录、真实看板拖放、自定义字段、文件选择器 CSV、两轮及重启复验仍未完成**。
 
 未执行远端推送，也未申报总管操作、直接调用或新增功能分数。
@@ -59,3 +64,5 @@ sh scripts/verify-clean-source.sh HEAD --build-only
 当前源码的 `scripts/test-native.mjs` 也在固定 Bun 镜像内以 uid 1000、断网和只读包重跑通过：两轮私有 socket 启停、SQL 行与 Redis AOF 值跨重启保留，子进程退出。此测试不创建应用账号，不代替 CRM 业务重启验证。
 上游 Vite 构建仍关闭其 TypeScript/ESLint checker，不能记作类型检查或 lint 通过。
 原始调试日志只留在被 Git 忽略的 `artifacts/`；本页不含凭据、会话或真实 CRM 数据。
+
+干净源码构建记录见 [CLEAN-REBUILD.md](CLEAN-REBUILD.md)，它与业务/UI 验收分别记载。

@@ -1,6 +1,7 @@
 // Run after compile-server.mjs: exercise the actual patched upstream hook with
 // native WHATWG Responses, not a mock that allows re-reading consumed bodies.
 import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 
@@ -43,3 +44,56 @@ assert.equal(error.bodyUsed, false, 'Error responses must also remain readable.'
 assert.deepEqual(await error.json(), { errors: [{ message: 'Forbidden' }] });
 assert.equal(cache.size, 1, 'Do not cache GraphQL errors.');
 console.log('PASS upstream metadata cold/warm response, workspace/version/user/query isolation and uncached errors.');
+
+// These unbundled compiled Nest modules retain upstream's src/* aliases.
+const serverRequire = createRequire(resolve('build/upstream/packages/twenty-server/package.json'));
+const unregister = serverRequire('tsconfig-paths').register({
+  baseUrl: resolve('build/upstream/packages/twenty-server/dist'), paths: { 'src/*': ['src/*'] },
+});
+const previousShutdown = process.env.DOPAME_SHUTTING_DOWN;
+const originalError = console.error;
+try {
+  const { RedisClientService } = require(resolve('build/upstream/packages/twenty-server/dist/src/engine/core-modules/redis-client/redis-client.service.js'));
+  const { CacheStorageModule } = require(resolve('build/upstream/packages/twenty-server/dist/src/engine/core-modules/cache-storage/cache-storage.module.js'));
+  const makeClient = () => Object.assign(new EventEmitter(), {
+    status: 'ready', isOpen: true, quitCalls: 0, disconnectCalls: 0,
+    async quit() { this.quitCalls++; this.isOpen = false; },
+    disconnect() { this.disconnectCalls++; this.isOpen = false; },
+  });
+  for (const stopping of ['false', 'true']) {
+    process.env.DOPAME_SHUTTING_DOWN = stopping;
+    const queueClient = makeClient();
+    const service = new RedisClientService({});
+    service.redisClient = queueClient;
+    await service.onModuleDestroy();
+    await service.onModuleDestroy();
+    assert.equal(queueClient.quitCalls, stopping === 'true' ? 0 : 1);
+    assert.equal(queueClient.disconnectCalls, stopping === 'true' ? 1 : 0);
+    const cacheClient = makeClient();
+    const module = new CacheStorageModule({ store: { name: 'redis', client: cacheClient } });
+    await module.onModuleDestroy();
+    await module.onModuleDestroy();
+    assert.equal(cacheClient.quitCalls, stopping === 'true' ? 0 : 1);
+    assert.equal(cacheClient.disconnectCalls, stopping === 'true' ? 1 : 0);
+  }
+  const errors = [];
+  console.error = (...values) => errors.push(values);
+  const client = makeClient();
+  new CacheStorageModule({ store: { name: 'redis', client } });
+  process.env.DOPAME_SHUTTING_DOWN = 'false';
+  client.emit('error', new Error('Live connection failure'));
+  assert.equal(errors.length, 1, 'Live Redis failures must remain visible.');
+  process.env.DOPAME_SHUTTING_DOWN = 'true';
+  client.emit('error', new Error('Connection closed during group shutdown'));
+  assert.equal(errors.length, 1);
+  process.env.DOPAME_SHUTTING_DOWN = 'false';
+  const service = new RedisClientService({});
+  service.redisClient = { status: 'ready', quit: async () => { throw new Error('Unexpected cleanup failure'); } };
+  await assert.rejects(() => service.onModuleDestroy(), /Unexpected cleanup failure/);
+} finally {
+  console.error = originalError;
+  if (previousShutdown === undefined) delete process.env.DOPAME_SHUTTING_DOWN;
+  else process.env.DOPAME_SHUTTING_DOWN = previousShutdown;
+  unregister();
+}
+console.log('PASS compiled Redis lifecycle: normal quit, group shutdown, idempotency and visible live failures.');

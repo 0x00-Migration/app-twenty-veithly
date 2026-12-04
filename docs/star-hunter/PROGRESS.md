@@ -40,6 +40,10 @@
   regression tests. Extended API round one passed linked records/custom fields/stage,
   but shutdown timed out before round two; the shutdown fallback has unit coverage,
   not a completed expanded business restart acceptance. See `evidence/M1-RUNTIME.md`.
+  Redis/Nest teardown errors caused by simultaneous process-group termination now
+  have compiled-source lifecycle regression coverage. The actual Linux runtime
+  repeated 200 read-only requests and shut down without those unhandled errors.
+  That is not a substitute for replaying the expanded business suite.
 - [ ] Supervisor interaction / approved actions / distinct new features.
 - [x] First substantive local commit: `fa8da2461d0daa79a007e3ec9494c9b2356fc0c8`.
 - [ ] Final acceptance README and release-level clean rebuild. No push without permission.

@@ -15,6 +15,13 @@ const mode = process.argv[2] ?? 'supervisor';
 
 if (mode !== 'supervisor') {
   if (!['server', 'worker', 'migrate'].includes(mode)) throw new Error('Invalid Twenty process mode.');
+  if (mode !== 'migrate') {
+    process.env.DOPAME_SHUTTING_DOWN = 'false';
+    // The runtime signals the entire process group, including Redis, at once.
+    for (const signal of ['SIGTERM', 'SIGINT']) {
+      process.once(signal, () => { process.env.DOPAME_SHUTTING_DOWN = 'true'; });
+    }
+  }
   const require = createRequire(import.meta.url);
   try {
     await require(join(root, 'vendor/twenty/twenty.cjs')).run(mode);

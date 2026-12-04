@@ -66,4 +66,16 @@ export function patchRuntime(root) {
     ['    for (const eventData of workspaceEventBatch.events) {',
       '// Internal signup events need no webhook payload when no webhooks exist.\n    if (webhooks.length === 0) return;\n\n    for (const eventData of workspaceEventBatch.events) {'],
   ]);
+  edit('engine/core-modules/redis-client/redis-client.service.ts', [
+    ["        : new IORedis(redisUrl, { maxRetriesPerRequest: null });",
+      "        : new IORedis(redisUrl, { maxRetriesPerRequest: null });\n      this.redisClient.on('error', (error) => {\n        if (process.env.DOPAME_SHUTTING_DOWN !== 'true') console.error('[redis queue]', error);\n      });"],
+    ['    if (this.redisClient) {\n      await this.redisClient.quit();\n      this.redisClient = null;\n    }',
+      "    const client = this.redisClient;\n    this.redisClient = null;\n    if (!client) return;\n    if (process.env.DOPAME_SHUTTING_DOWN === 'true' || client.status !== 'ready') {\n      client.disconnect();\n      return;\n    }\n    await client.quit();"],
+  ]);
+  edit('engine/core-modules/cache-storage/cache-storage.module.ts', [
+    ['  constructor(@Inject(CACHE_MANAGER) private cacheManager: Cache) {}',
+      "  constructor(@Inject(CACHE_MANAGER) private cacheManager: Cache) {\n    const client = (this.cacheManager.store as any)?.client;\n    client?.on?.('error', (error: Error) => {\n      if (process.env.DOPAME_SHUTTING_DOWN !== 'true') console.error('[redis cache]', error);\n    });\n  }"],
+    ['      await (this.cacheManager.store as any).client.quit();',
+      "      const client = (this.cacheManager.store as any).client;\n      if (!client.isOpen) return;\n      if (process.env.DOPAME_SHUTTING_DOWN === 'true') await client.disconnect();\n      else await client.quit();"],
+  ]);
 }
