@@ -1,0 +1,33 @@
+# Final acceptance gates
+
+This checklist records results and prerequisites, not a self-awarded score.
+Do not erase failures, count a developer action as system approval, or replace
+installed-window tests with direct SQL/API writes.
+
+| Gate | Current evidence | What closes it |
+| --- | --- | --- |
+| First real repository push | Done: `2177a16`, actor `veithly`, 2026-12-05 14:26:15 Beijing time. [Receipt](evidence/published-2177a16/README.md). | Already closed for the initial push. Final changes still need remote SHA and CI verification. |
+| Independent hosted source build | Done: GitHub run `47488917677` is successful, including full build, offline installation/API persistence and artifact upload. | Keep a successful run attached to the final `main`; backend CI does not replace native UI. |
+| Native 1.2.3 complete application | Done for `e050c72`, and independently repeated on the downloaded `2177a16` hosted artifact: both core rounds, actual dragging/pickers, two complete restarts, four tools, scoped zero console errors. [Hosted artifact evidence](evidence/published-2177a16/README.md). | Already closed for these exact source/payload revisions; revalidate changed application inputs or a different release artifact. |
+| Actual background queue consumption | Done on the hosted archive: real creation/update timeline output, original IDs retained after full restart, new events consumed by the restarted worker. Thirty-seven local unit tests pass. | Keep the augmented package suite passing; worker readiness alone is not the proof. |
+| Clean installed target system, full business workflow | Open. Older official fixture is acdes 1.1.1/Bun 1.4.4. Installation, launcher, genuine login rendering and initialized storage restart passed; account/business input did not. | A normally interactive organizer-supported target environment, with the required stable version recorded; complete all five UI workflows twice on preserved data and finish with a whole-app restart. |
+| Resource-constrained business stability | Open. Installed startup/restart had zero OOM under the original 1 GiB limit; no full 1 GiB business pass. Standalone software-graphics test was unconstrained. | Run actual business UI under the evaluation system's unchanged policy; record peak/current memory, reclaim/OOM counters, errors and observed responsiveness. |
+| Real system-agent UI operation | Open. Latest read-only Dopa state: enabled, no configured model, `runsIn:none`. | Configure an authorized model through system settings, then have the actual agent perform the five workflows and retain result/evidence. No API keys in the repository or chat. |
+| Real system-agent direct calls and approval | Open. Four developer actions work, including three business writes; receipts explicitly say `approved:false`. | Actual agent calls must cover linked-record creation, stage change and custom text field; retain the actual risk decision, completed record readback, refusal and workspace-boundary evidence. Do not force an approval flag. |
+| Four new feature claims | Implemented and native-tested: snapshot differences, per-currency scenario, deduplicated follow-up, relationship review. | Retain exact upstream-delta and repeatable saved-result evidence. Final acceptance belongs to the organizers. |
+| Formal registration | Unconfirmed. A closed repository-claim issue and successful push do not prove registration. Browser account context was unavailable during this follow-up. | Owner verifies the event registration page says already registered while signed in as the entrant. Do not create a second claim. |
+| README-only reproduction | Open for the full installed workflow; source-build and native QA instructions have actual evidence. | A clean target follows README without undocumented fixes; archive the final result against the final remote commit. |
+
+## Safe continuation
+
+First read the current installed page and saved test-intent files. A timed-out
+input may have completed; never blindly repeat signup, import or a mutation.
+Preserve existing data, failed evidence and immutable package archives.
+
+Use the SDK/CLI's supported controls. The old fixture's hardware-input diagnostic
+was previously refused by the execution platform; do not retry it through another
+channel. A healthy page, a `ready` status or a modified checklist is not a UI pass.
+
+The model connection and official-version system prerequisites must be resolved
+before real-agent evidence can be obtained. Do not borrow secrets from unrelated
+applications, use arbitrary third-party credentials, or emulate an approval.

@@ -1,0 +1,25 @@
+{
+  "id": 47488917677,
+  "head_sha": "2177a16485460b0b5911793f507b85decd0af28c",
+  "event": "push",
+  "status": "completed",
+  "conclusion": "success",
+  "created_at": "2026-12-05T06:26:15Z",
+  "updated_at": "2026-12-05T06:30:07Z",
+  "html_url": "https://github.com/0x00-Migration/app-twenty-veithly/actions/runs/47488917677",
+  "actor": "veithly",
+  "repository": "0x00-Migration/app-twenty-veithly",
+  "observed_at": "2026-12-05T07:05:24.177364+00:00",
+  "artifact": {
+    "id": 15919806644,
+    "name": "package-2177a16485460b0b5911793f507b85decd0af28c",
+    "size_in_bytes": 160771401,
+    "digest": "sha256:1276b92a4a59b4d0deab0c5a39da124810c671328c2eae7d2bb87421a0b6b2c9",
+    "expired": false
+  },
+  "application_archive": {
+    "name": "twenty-linux-x64-2177a16485460b0b5911793f507b85decd0af28c.tar.gz",
+    "sha256": "1979a1574f1f81163fdfffeee6d80ff920ee976ad62796cfc2c383d017637561"
+  },
+  "ci_zip_verified_sha256": "1276b92a4a59b4d0deab0c5a39da124810c671328c2eae7d2bb87421a0b6b2c9"
+}

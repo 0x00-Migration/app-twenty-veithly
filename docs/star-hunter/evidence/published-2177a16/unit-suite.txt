@@ -1,0 +1,46 @@
+✔ Bun children use lower-memory GC without losing private socket preload or mode (2.162ms)
+✔ Node receives no Bun flags; existing Bun flags are not duplicated and invalid modes are refused (0.45825ms)
+✔ storage plan detects volatile home, escaped mount names and exact app-private mount (2.322666ms)
+✔ private fallback persists and remains selected after runtime data mount is fixed (17.918834ms)
+✔ existing disk-backed runtime data is preserved; unknown and symlinked private layouts are rejected (8.970042ms)
+✔ declared actions match implemented handlers and accurately declare write risk (2.653625ms)
+✔ bundle creates genuine relationships and identical retries do not duplicate records (1.239042ms)
+✔ missing login, mismatched workspace, invalid IDs and unexpected keys send no mutations (0.43875ms)
+✔ existing differing records are never overwritten; cancellation reports already verified IDs (1.118333ms)
+✔ stage action uses an atomic id-and-prior-stage filter and rejects stale requests (0.630125ms)
+✔ custom field action creates once, reads values back and rejects standard fields or query injection (0.804584ms)
+✔ forecast keeps currencies separate and uses exact integer micro-unit arithmetic (18.556791ms)
+✔ follow-up worklist excludes won deals and handles stale, future and invalid dates (0.974875ms)
+✔ cross-object audit identifies mismatches and unresolved links without altering data (0.512833ms)
+✔ portable snapshot comparison is scoped, rejects duplicates/unsafe input and distinguishes missing records (0.883042ms)
+✔ essentials loader paginates, carries custom text metadata and refuses incomplete pages (1.550959ms)
+✔ follow-up task/link resume uses stable IDs, preserves original due date and creates no duplicates (0.884417ms)
+✔ frontend provenance rejects stale inputs, mismatched bootstrap and changed compiled assets (23.455417ms)
+✔ response framing counts UTF-8 bytes and removes hop-by-hop headers without losing cookies (102.768959ms)
+✔ a client disconnect cancels the close grace, and empty responses finish immediately (141.153208ms)
+✔ native library configuration never propagates to the host shell (12.456917ms)
+✔ first cluster initialization remains durable and visibly bounded; completed clusters are reused (15.068166ms)
+✔ an interrupted cluster is rejected even after PG_VERSION was written; all data is retained (5.926125ms)
+✔ native command timeout is explicit, progress never means success, and all deadline timers are cancelled (2.373375ms)
+✔ shutdown gives a slow PostgreSQL supervisor SIGQUIT before SIGKILL (1902.324875ms)
+✔ development UI bridge preserves request bytes, cookies and response framing (20.774167ms)
+✔ release archive carries installer, preserves executable payload and refuses overwrite (203.908708ms)
+Staged 6 production packages with their license files.
+✔ production closure preserves versions, cycles, hoisting and relative native sibling layout (40.742125ms)
+✔ startup waits in one document, then loads genuine local upstream assets (1.708541ms)
+✔ startup rejects an unexpected frontend entry rather than executing remote code (1.588583ms)
+✔ slow startup reports elapsed waiting but never grants readiness; timeout remains bounded (1.122792ms)
+✔ readiness, early errors and early exits can cancel every pending startup timer (0.966ms)
+✔ startup deadline rejects unbounded or invalid timing instead of silently disabling failure (0.271666ms)
+✔ worker proof binds all three unique output records and the actual numeric field diff (2.012709ms)
+✔ wrong record, duplicate creation and unrelated field changes cannot certify the worker (0.23625ms)
+✔ worker readiness polling sends only bounded read queries and keeps exact record filters (5.963375ms)
+✔ query errors propagate without retries and missing output fails rather than reporting readiness (5.878875ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2052.869208

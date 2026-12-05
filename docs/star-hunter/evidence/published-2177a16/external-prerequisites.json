@@ -1,0 +1,20 @@
+{
+  "observedAt": "2026-12-05T07:15:08.962123+00:00",
+  "installedSystemVersion": "acdes 1.1.1 (contract level 1)",
+  "applicationStatus": {
+    "detail": "Twenty 已就绪",
+    "phase": "ready",
+    "requiredRuntime": "1.2.3",
+    "upstream": "v0.32.0"
+  },
+  "assistant": {
+    "enabled": true,
+    "modelConfigured": false,
+    "runsIn": "none",
+    "sandboxed": false
+  },
+  "credentialContentsRead": false,
+  "systemApprovalTested": false,
+  "registrationVerified": false,
+  "registrationCheckBlocker": "Connected browser origin unavailable; no registration state inferred from GitHub claim or push."
+}

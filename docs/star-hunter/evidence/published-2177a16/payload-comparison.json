@@ -1,0 +1,18 @@
+{
+  "package.json": {
+    "ci": "64283475fee5a7aa90aedafc9cd48d075325918b31bc5693dd1c204ebcbb0e0a",
+    "local": "64283475fee5a7aa90aedafc9cd48d075325918b31bc5693dd1c204ebcbb0e0a"
+  },
+  "backend/server.js": {
+    "ci": "b0cb63c4b50f27b571c414fc3606bf1320d87347bfd18ff0ae5d6bf10f80c1da",
+    "local": "b0cb63c4b50f27b571c414fc3606bf1320d87347bfd18ff0ae5d6bf10f80c1da"
+  },
+  "backend/vendor/twenty/twenty.cjs": {
+    "ci": "c88a467662700b1f3138eb6b4285a5d9e354ec0518d01fa73c965fc125a0ad43",
+    "local": "c88a467662700b1f3138eb6b4285a5d9e354ec0518d01fa73c965fc125a0ad43"
+  },
+  "web/dopame-front-build.json": {
+    "ci": "6feb765c9a0b358fe1a19b6ef05c94549871a9e813a06bafa1948db7dd445e17",
+    "local": "e2323a4019cd19befc41be373d6f68e672365bc3b659f3573e74260df63e4f76"
+  }
+}

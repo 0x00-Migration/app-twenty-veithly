@@ -1,0 +1,21 @@
+{
+  "passed": {
+    "log": "worker-consumption.txt",
+    "exitCode": 0,
+    "sha256": "6c9a2e57a2b1b6464a1f39a3ed6c879fb63e6adbf230a2a2ace3376255f259d5"
+  },
+  "initialFailedAssumption": {
+    "reason": "Fixed v0.32.0 OpportunityWorkspaceEntity is explicitly WorkspaceIsNotAuditLogged; company/person events were present, but the initial test incorrectly expected opportunity audit events.",
+    "retainedLogs": [
+      {
+        "localPath": "artifacts/publish-2177a16/worker-consumption.log",
+        "sha256": "1b3052210f5945966ef6872a5bec9b4de53b59652dce4b5adecfeb350f804c53"
+      },
+      {
+        "localPath": "artifacts/publish-2177a16/worker-diagnostic-2.log",
+        "sha256": "6d3c1ba097fb909497a0df08159f0d2a12c5cffa1e372269849c1dcf6b1adc2b"
+      }
+    ]
+  },
+  "correction": "Use a separate synthetic audited company for exact employees 1 -> 2 diff; keep production audit policy unchanged; verify original event IDs after a full restart and actual new events after restarting worker."
+}

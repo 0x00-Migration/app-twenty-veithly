@@ -1,0 +1,27 @@
+PASS packaged native image dependency.
+PASS native Request proxy accessors and methods.
+Startup: starting
+Startup: migrating
+Startup: server
+Startup: worker
+Startup: ready
+PASS real account and active workspace created through the upstream API (b65bbd3b-d035-47d2-a3c9-ad22f7c3b090).
+PASS packaged expired and malformed access tokens reject with UNAUTHENTICATED, without exposing workspace data.
+PASS server-enforced expected-workspace boundary: mismatched mutation rejected and no record created.
+PASS cold and cached metadata responses contain the real CRM schema.
+PASS API round 1: linked company/person/opportunity, custom text field/value, persisted stage.
+PASS actual worker queue consumption: persisted company/person creation events and exact employees 1 -> 2 timeline diff.
+PASS actual CRM helpers: linked bundle, stable-ID retry, conditional stage change, custom Unicode text and workspace guard.
+PASS actual CRM local tools: paginated Unicode snapshot, saved-data comparison, exact forecast, overdue worklist, one linked task after retry and non-mutating relationship audit.
+Startup: starting
+Startup: migrating
+Startup: server
+Startup: worker
+Startup: ready
+PASS sign in after complete service restart; account, workspace and signing settings persisted.
+PASS worker-produced timeline event IDs and numeric diff survive complete service restart.
+PASS local-tool records, Unicode custom field and follow-up relationship survive complete service restart.
+PASS API round 2: linked company/person/opportunity, custom text field/value, persisted stage.
+PASS restarted worker consumes newly generated second-round business events.
+PASS first-round CRM relationships, custom field/value and stage survive restart and a second API round.
+PASS packaged backend smoke. This is not Dopame UI acceptance.

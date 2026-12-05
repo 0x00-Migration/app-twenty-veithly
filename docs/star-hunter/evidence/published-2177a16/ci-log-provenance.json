@@ -1,0 +1,6 @@
+{
+  "rawLogSha256": "88b62413a0e4ac222467c57036a4cb11547373094404ed0a8e3ce468fdcab9ae",
+  "publicExcerptSha256": "18bafff79812a0ebf1742b574166f12263f1525966dd906c89ada1ffc8f43675",
+  "selection": "Exact full log lines containing PASS or TAP aggregate counts; no full log published.",
+  "selectedLines": 35
+}

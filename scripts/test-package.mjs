@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { assertCoreRecords, createCoreRecords } from './test-core-records.mjs';
 import { assertDopameTools, testDopameTools } from './test-dopame-tools.mjs';
+import { createWorkerTimelineFixture, waitForWorkerTimeline } from './test-worker-timeline.mjs';
 
 const backend = resolve('.acde/backend');
 const requirePayload = createRequire(join(backend, 'vendor/twenty/twenty.cjs'));
@@ -169,6 +170,8 @@ try {
     assert.deepEqual(warmMetadata, coldMetadata, 'Cached metadata must match the first complete response.');
     console.log('PASS cold and cached metadata responses contain the real CRM schema.');
     const firstRecords = await createCoreRecords(graphql, token, coldMetadata, 1);
+    const worker = await createWorkerTimelineFixture(graphql, token, firstRecords.person, 1);
+    console.log('PASS actual worker queue consumption: persisted company/person creation events and exact employees 1 -> 2 timeline diff.');
     const toolRecords = await testDopameTools(graphql, token, workspace);
     const settings = await readFile(join(data, 'settings.json'), 'utf8');
     await stop();
@@ -182,8 +185,13 @@ try {
     assert.deepEqual(restored, workspace);
     console.log('PASS sign in after complete service restart; account, workspace and signing settings persisted.');
     await assertCoreRecords(graphql, second.tokens.accessToken.token, firstRecords);
+    assert.deepEqual(await waitForWorkerTimeline(graphql, second.tokens.accessToken.token, worker.records), worker.proof,
+      'Worker timeline records changed identity or lost their numeric diff after restart.');
+    console.log('PASS worker-produced timeline event IDs and numeric diff survive complete service restart.');
     await assertDopameTools(graphql, second.tokens.accessToken.token, toolRecords);
-    await createCoreRecords(graphql, second.tokens.accessToken.token, coldMetadata, 2);
+    const secondRecords = await createCoreRecords(graphql, second.tokens.accessToken.token, coldMetadata, 2);
+    await createWorkerTimelineFixture(graphql, second.tokens.accessToken.token, secondRecords.person, 2);
+    console.log('PASS restarted worker consumes newly generated second-round business events.');
     await assertCoreRecords(graphql, second.tokens.accessToken.token, firstRecords);
     console.log('PASS first-round CRM relationships, custom field/value and stage survive restart and a second API round.');
   }

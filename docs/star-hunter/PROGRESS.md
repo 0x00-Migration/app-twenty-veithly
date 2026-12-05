@@ -1,5 +1,24 @@
 # Migration work log
 
+## Published artifact follow-up — 2026-12-05
+
+The actual `2177a16` GitHub artifact was downloaded, checked against the hosted
+ZIP digest and inner archive SHA-256, safely extracted into a fresh clone, then
+passed a new complete native 1.2.3 workflow: fresh signup, same-workspace double
+core rounds, actions, four tools and two full restarts. Exit 0; final runtime
+exit 0; three real ready/shutdown lifecycles; scoped console checks empty.
+
+The additional queue-consumption regression passed on the same published
+archive, including exact persisted creation/update events, event-ID preservation
+after restart and new worker consumption after restart. Four new assertion tests
+bring the local total to 37. The initial diagnostic's incorrect expectation of
+unaudited opportunity events is retained, not presented as a product fix.
+Production inputs remain identical to e050c72. See
+[published-artifact evidence](evidence/published-2177a16/README.md).
+
+Formal installed-system business interaction, authorized system-agent/model
+operation and registration are still separate gates, not waived by these passes.
+
 ## Current verified application — e050c72
 
 Exact application commit: `e050c72f8b146f154c86bf0a154e6eb9ba6fd8ec`.
@@ -22,7 +41,13 @@ executed clean-source and complete native release workflows, both exit **0**.
   input routing is unavailable; hardware-input diagnostic was safety-blocked and
   not executed or circumvented. Read-only Dopa status says enabled but no configured
   model and runsIn:none; no genuine model work or risk approval is inferred.
-- [ ] Authorized remote push. None has been made.
+- [x] Owner-authorized remote push: `2177a16`, actor `veithly`, at 2026-12-05
+  14:26:15 Beijing time. GitHub run `47488917677` completed successfully,
+  including full pinned-source build, offline persistence tests and artifact upload.
+  [Published CI evidence](evidence/published-2177a16/README.md).
+
+The exact outstanding prerequisites are listed in [REMAINING-GATES](REMAINING-GATES.md).
+They are not erased by a successful remote build or by developer action receipts.
 
 Do not treat the separate old OS (acdes 1.1.1 / Bun 1.4.4) as runtime 1.2.3.
 No memory limit or sandbox policy was weakened. Its resource-pressure counters

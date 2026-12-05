@@ -131,8 +131,9 @@ reports enabled but no configured model and `runsIn:none`. It does not establish
 credential validity or risk approval. Its UI operation and risk approval have
 not passed. Local developer
 receipts, public semantic controls and a successful installed startup do not
-constitute that approval or an official score. Remote submission still requires
-the owner's explicit push authorization.
+constitute that approval or an official score. The owner subsequently authorized
+the initial remote push; `2177a16` and its independent hosted CI succeeded.
+See the separate [publication evidence](../published-2177a16/README.md).
 
 The native evidence is an explicit **33-file allowlist** containing synthetic
 records, not passwords, cookies, refresh tokens, databases or raw network traces.
