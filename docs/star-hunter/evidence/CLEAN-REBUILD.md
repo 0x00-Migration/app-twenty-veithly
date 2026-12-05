@@ -1,5 +1,23 @@
 # 干净源码复建记录
 
+## `e050c72f8b146f154c86bf0a154e6eb9ba6fd8ec`
+
+从该提交的 `git archive` 导出全新目录；只复用核对固定 commit/tree 的原始 Git
+对象和冻结依赖的下载归档，不复制 `node_modules`、前端、后端、原生载荷或 `.acde`。
+冻结 Bun/Yarn 安装、33 项单元测试、真实 React 前端、统一 server/worker/migrate
+后端、真实 TypeScript 编译和按需 SDK 回归、acdev 1.2.3 检查与打包均通过。
+载荷审计 54,736 个文件、3,095 个包内链接；两种非 root 用户安装、两轮原生服务、
+完整 CRM/action/tool API 与重启持久化全部通过。最终命令退出 **0**，不是 build-only。
+
+对应实际包又完成一整套新账号原生窗口验收，包含同工作区双轮和两次完整重启，
+独立脚本退出 **0**。两套结果及包哈希见
+[e050c72 证据目录](release-e050c72/README.md)。原始本地构建日志
+`artifacts/clean-e050c72.log`，退出码 `artifacts/clean-e050c72.exit`。
+
+其后的文档与 QA 编排提交没有改变该应用的前端、后端、依赖或原生服务输入。
+上游 peer dependency、Rollup 注释、大 chunk/后端体积警告保留，未声明上游全量
+TypeScript/ESLint checker 通过。正式 OS 的完整业务与真实总管验收仍单独记录。
+
 ## `fa8b416ec057c9d0ba1986a606cba6f8a952e3e5` — 初始化保护后的完整复建
 
 该提交从新的 `git archive` 目录完整构建，命令最终退出 **0**。仅复用按固定 commit/tree 核验的原始 Git 对象和冻结校验的下载归档；没有复制 `node_modules` 或已有前后端、原生服务与应用包。冻结安装及 TLS 校验未放宽。

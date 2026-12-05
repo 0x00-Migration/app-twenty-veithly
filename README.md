@@ -1,6 +1,6 @@
 # Twenty CRM for Dopame OS
 
-将 Twenty 社区版的真实 CRM、后台任务、PostgreSQL 和 Redis 打进一个本地应用。固定 1.2.3 运行时完成同一工作区两轮核心 UI、完整服务重启及精确回查，并提供四项本地工具与三个写入 action。**开发运行时、正式 Dopame OS 安装及系统总管审批分开验收。** 最近完整窗口检查点 [fa8b416 的提交级证据与原始回执](docs/star-hunter/evidence/release-fa8b416/README.md) 已包含首次初始化保护、独立复建和新账号全套原生复验；其后的[内存占用改进](docs/star-hunter/evidence/APP-MEMORY.md)另行记录，不自动继承旧包结论。
+将 Twenty 社区版的真实 CRM、后台任务、PostgreSQL 和 Redis 打进一个本地应用。固定 1.2.3 运行时完成同一工作区两轮核心 UI、完整服务重启及精确回查，并提供四项本地工具与三个写入 action。**开发运行时、正式 Dopame OS 安装及系统总管审批分开验收。** 当前已完整复建并通过全部原生双轮 UI、动作、工具和重启测试的应用提交是 **`e050c72`**，详见[提交级证据与原始回执](docs/star-hunter/evidence/release-e050c72/README.md)。旧 OS 镜像还完成了真实安装、启动器启动和全部服务就绪，但其完整业务 UI 与真实总管验收未完成；不申报未经验证的满分。
 
 ## 原项目与版本
 
@@ -105,21 +105,22 @@ sh install-package.sh .
 | 固定社区版源码、冻结 Yarn 依赖、真实 React 前端、统一后端编译 | 已成功；前端本次构建关闭了上游 TypeScript / ESLint checker，不能记作它们通过。 |
 | `acdev check --platform linux`、`acdev build` | 1.2.3 已通过；构建提示后端体积较大，尚待优化。 |
 | 随包数据库和 Redis 两轮测试 | 已通过：普通用户、断网、无 TCP、真实 SQL / AOF 数据重启保留、相关子进程退出。 |
-| 提交级干净复建 | `fa8b416` 从独立 `git archive` 完整重建，包含 28 项单元测试、真实前后端、原生服务、两种普通用户安装与离线业务重启测试，退出码 0；不是 build-only。见 [CLEAN-REBUILD.md](docs/star-hunter/evidence/CLEAN-REBUILD.md)。 |
+| 提交级干净复建 | `e050c72` 从独立 `git archive` 完整重建，包含 33 项单元测试、真实前后端、原生服务、两种普通用户安装与离线业务重启测试，退出码 0；不是 build-only。见 [CLEAN-REBUILD.md](docs/star-hunter/evidence/CLEAN-REBUILD.md)。 |
 | 扩展 CRM API 回归 | 两轮真实关联记录、字段/值和阶段通过；完整服务重启后首轮数据保留，新增工具记录及跟进任务关系也保留。过期/畸形令牌和跨工作区写入拒绝测试通过。 |
 | 包内原生图片依赖、Request 兼容补丁 | 已通过 PNG 编码和原生 Request 属性/方法回归测试。 |
-| 真实 Linux x86_64 / 1.2.3 界面 | `fa8b416` 的新合成账号完成真实注册，在同一工作区以不同名称执行两轮业务：真实指针拖放、原生文件选择和手动两列映射、字段写入及精确关系核对。两次完整重启后两轮数据与日期设置保留，各流程无新增控制台错误；整套脚本退出码 0。 |
+| 真实 Linux x86_64 / 1.2.3 界面 | `e050c72` 的新合成账号完成真实注册，在同一工作区以不同名称执行两轮业务：真实指针拖放、原生文件选择和手动两列映射、字段写入及精确关系核对。两次完整重启后两轮数据与日期设置保留，各流程无新增控制台错误；整套脚本退出码 0。 |
 | 中文 CSV | 原生选择器导入中文、重音字符及带逗号名称，实际两条记录与人数正确，复测无新增控制台错误。 |
 | 原生动作调用 | `acdev action` 已实际调用四个动作，包含三项写入业务、重复调用、阶段冲突及工作区冲突；回执明确为 `approved:false`，不等于系统总管审批。 |
 | 四项本地工具 | 最终包已重跑原生窗口、保存/打开文件、精确报表及任务去重检查；最后一次完整重启后，概率设置、计算结果和唯一跟进任务仍保留。 |
-| 适配层回归 | 28 项单元测试通过，包括前端来源绑定、半成品数据库保护、有上限的慢启动等待、安装归档、拒绝覆盖及原生库隔离；实际编译产物覆盖 Google SDK 按需加载、元数据缓存、认证错误码、Redis 生命周期、Apollo 续期和中文 CSV。未知错误仍报告。 |
-| 干净 Dopame OS 安装、优秀复验 | 未完成。容器与 API 测试不替代此项。 |
+| 适配层回归 | 33 项单元测试通过，包括前端来源绑定、半成品数据库保护、有上限的慢启动等待、私有持久挂载选择、拒绝冲突数据及原生库隔离。编译产物还实际执行 TypeScript 编译，并验证 Google/S3/Lambda 真正按需加载，不以空实现替代；认证、缓存、CSV、Redis 回归通过。 |
+| 旧正式 OS 安装与重启 | 经校验归档以普通用户安装，真实启动器打开；默认 1 GiB 沙箱内 PostgreSQL、Redis、API、worker 均就绪并渲染登录页。整应用关闭重开后再次就绪，签名/布局/数据库版本哈希及版本文件 inode/mtime 不变，无 OOM；没有修改系统资源或授权策略。这是初始化存储检查，不是注册工作区业务复验。该镜像为 acdes 1.1.1 / Bun 1.4.4，不能冒称 1.2.3。 |
+| 旧 OS 完整业务与总管 | 未完成。旧调试接口无法向独立应用窗口路由输入；硬件输入诊断被执行平台安全检查拒绝且未绕过。总管最新只读状态为 enabled:true、未配置模型、runsIn:none；本地动作回执不能替代真实操作和审批。 |
 
-可重跑命令在上方；过程状态见 [PROGRESS.md](docs/star-hunter/PROGRESS.md)，核心验收操作见 [ACCEPTANCE.md](docs/star-hunter/ACCEPTANCE.md)。[fa8b416 发布证据目录](docs/star-hunter/evidence/release-fa8b416/README.md) 保留了新账号、同工作区双轮及最终重启、精确关系路径、零新增错误检查、动作回执和实际生成报表。整套原生窗口流程可通过 [verify-native-release.sh](scripts/qa/verify-native-release.sh) 重跑；需单独准备已核验的 1.2.3 测试镜像与图形驱动，不是终端用户安装步骤。本地原始 `artifacts/` 含私有测试凭据，不能整目录公开；仓库仅保留逐文件白名单。
+可重跑命令在上方；过程状态见 [PROGRESS.md](docs/star-hunter/PROGRESS.md)，核心验收操作见 [ACCEPTANCE.md](docs/star-hunter/ACCEPTANCE.md)。[e050c72 发布证据目录](docs/star-hunter/evidence/release-e050c72/README.md) 保留了新账号、同工作区双轮及最终重启、精确关系路径、零新增错误检查、动作回执和实际生成报表，并分开存放旧 OS 安装/启动证据。整套原生窗口流程可通过 [verify-native-release.sh](scripts/qa/verify-native-release.sh) 重跑；需单独准备已核验的 1.2.3 测试镜像与图形驱动，不是终端用户安装步骤。本地原始 `artifacts/` 含私有测试凭据，不能整目录公开；仓库仅保留逐文件白名单。
 
 正式 OS 首启另发现系统 shell 与旧全局库路径冲突，现已改为包内 ELF RUNPATH 并通过完整离线包回归；这是 `85dc978` 之后的应用变更，不能直接沿用旧提交的所有 UI 结论。见[原生服务可移植性记录](docs/star-hunter/evidence/NATIVE-PORTABILITY.md)。
 
-`fa8b416` 的全套验证已重跑首次初始化修复：保留同步写盘、显示有上限的等待进度，且不会把已写出 `PG_VERSION` 的半成品数据库误判为完成。三次实际服务就绪均对应正常 PostgreSQL／Redis 关闭，最终容器退出 0 且未 OOM。此前的 TLS 下载失败、旧生成物及旧 OS 超时仍保留为失败，见[启动与复建记录](docs/star-hunter/evidence/STARTUP-AND-REBUILD.md)及[可移植性记录](docs/star-hunter/evidence/NATIVE-PORTABILITY.md)。额外的旧正式 OS 测试不自动继承 1.2.3 原生测试结论。
+`e050c72` 的三次实际服务就绪均对应正常 PostgreSQL／Redis 关闭，最终原生测试容器退出 0 且未 OOM。这次成功的完整窗口测试没有设置 cgroup 硬内存上限；先前 c721c45 的 1 GiB SwiftShader 开发测试发生过 OOM，不能把没有限额的通过写成“1 GiB 全业务通过”。旧 OS 的实际首启另记录了原有高/硬限制和内存压力，没有提额。历史 TLS 下载失败、旧生成物、超时和低内存失败都保留，见[存储及资源记录](docs/star-hunter/evidence/OS-STORAGE.md)、[启动与复建记录](docs/star-hunter/evidence/STARTUP-AND-REBUILD.md)和[可移植性记录](docs/star-hunter/evidence/NATIVE-PORTABILITY.md)。
 
 当前后端检查点的环境、测试范围、包哈希与失败记录见 [M1-API.md](docs/star-hunter/evidence/M1-API.md)。它明确区分 API 已通过和窗口尚未通过。
 本轮原生渲染器、传输复现及仍未完成的项目见 [运行时复验记录](docs/star-hunter/evidence/M1-RUNTIME.md)。

@@ -1,0 +1,7 @@
+700 tester /home/tester/.local/share/acde/files/twenty/backend
+700 tester /home/tester/.local/share/acde/files/twenty/backend/postgres
+600 tester /home/tester/.local/share/acde/files/twenty/backend/settings.json
+c5a6eccfd326e6eea97cd1bcf26e3d4acddc23c60fab483a44688a03be98f6d5  /home/tester/.local/share/acde/files/twenty/backend/settings.json
+e6c21e8d260fe71882debdb339d2402a2ca7648529bc2303f48649bce0380017  /home/tester/.local/share/acde/files/twenty/backend/postgres/PG_VERSION
+9efc8cae5d5373a45d1f4b3f3718f3a586be2fbfeff9f45be2e4e248ac9e8ef4  /home/tester/.local/share/acde/files/twenty/backend/.twenty-storage-layout.json
+944762 1796446867 /home/tester/.local/share/acde/files/twenty/backend/postgres/PG_VERSION

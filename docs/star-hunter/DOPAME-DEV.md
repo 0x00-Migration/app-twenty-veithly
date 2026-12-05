@@ -1,5 +1,9 @@
 # Dopame OS / acdev 开发手册
 
+本页保留开工时的环境核查与官方入口；其中“当前模板”、旧 PATH 和最初 CI 版本描述是历史背景。
+现在的实际构建、1.2.3 验收与待办以[根 README](../../README.md)、[PROGRESS.md](PROGRESS.md)
+和[当前提交级证据](evidence/release-e050c72/README.md)为准，不需要重复准备已固定的上游。
+
 ## 先读这些官方文档
 
 | 何时读 | 官方资料 |

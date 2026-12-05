@@ -1,5 +1,34 @@
 # Migration work log
 
+## Current verified application — e050c72
+
+Exact application commit: `e050c72f8b146f154c86bf0a154e6eb9ba6fd8ec`.
+[Current evidence](evidence/release-e050c72/README.md) records independently
+executed clean-source and complete native release workflows, both exit **0**.
+
+- [x] 33 unit tests, source-bound frontend, genuine backend and optional-client
+  regressions, payload audit, two non-root installer identities and full API persistence.
+- [x] New real-window account/workspace, two complete core rounds in one
+  workspace, pointer Kanban drag, mapped native CSV, fields and exact relations.
+- [x] Two complete service restarts; both rounds, date/forecast settings,
+  Unicode CSV and the single follow-up task/link preserved, scoped console checks empty.
+- [x] Four native actions and four genuinely added tools with saved results;
+  all developer write receipts still explicitly `approved:false`.
+- [x] Checksummed installed OS archive, real launcher, private disk-backed data,
+  all four service readiness signals and genuine rendered login page; normal whole-app
+  stop/reopen again ready, identical signing/layout/version hashes and database-version
+  inode/mtime. Original 1 GiB hard limit unchanged, zero OOM counters in both OS samples.
+- [ ] Old-OS account/business UI and real Dopa model operation/approval. Legacy
+  input routing is unavailable; hardware-input diagnostic was safety-blocked and
+  not executed or circumvented. Read-only Dopa status says enabled but no configured
+  model and runsIn:none; no genuine model work or risk approval is inferred.
+- [ ] Authorized remote push. None has been made.
+
+Do not treat the separate old OS (acdes 1.1.1 / Bun 1.4.4) as runtime 1.2.3.
+No memory limit or sandbox policy was weakened. Its resource-pressure counters
+and earlier failed constrained tests remain visible. The historical sections
+below retain their own revisions and do not supersede this result index.
+
 ## Installed storage follow-up (not yet a release acceptance)
 
 The c721c45 full independent build and a new complete native 1.2.3 UI/action/tool

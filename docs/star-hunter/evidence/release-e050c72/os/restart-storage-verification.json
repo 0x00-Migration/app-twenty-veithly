@@ -1,0 +1,9 @@
+{
+  "result": "passed",
+  "scope": "installed OS service restart and initialized storage, not business UI",
+  "beforeAfterHashesAndVersionInodeIdentical": true,
+  "restartProbeExit": 0,
+  "unchangedMemoryMaxBytes": 1073741824,
+  "oomKills": 0,
+  "credentialsOrSigningSecretExported": false
+}

@@ -1,0 +1,178 @@
+[
+  {
+    "name": "workspace_status",
+    "args": {},
+    "result": {
+      "ok": true,
+      "output": {
+        "__typename": "Workspace",
+        "id": "d1a76948-bdf0-4388-8b90-9b932493db4c",
+        "displayName": "Star Hunter UI Round 1",
+        "activationStatus": "ACTIVE",
+        "metadataVersion": 4
+      },
+      "approved": false
+    }
+  },
+  {
+    "name": "create_crm_bundle",
+    "args": {
+      "expectedWorkspaceId": "d1a76948-bdf0-4388-8b90-9b932493db4c",
+      "company": {
+        "id": "212905da-7849-4c8e-a72f-ad244ec8f1b5",
+        "name": "QA Native Action Harbor",
+        "employees": 21
+      },
+      "person": {
+        "id": "0553a535-87f8-42e5-9724-2e3bc7194c8c",
+        "firstName": "QA",
+        "lastName": "Native Action"
+      },
+      "opportunity": {
+        "id": "ae8e6c23-7e17-4518-8582-ca62f34c56cc",
+        "name": "QA Native Action Renewal"
+      }
+    },
+    "result": {
+      "ok": true,
+      "output": {
+        "workspaceId": "d1a76948-bdf0-4388-8b90-9b932493db4c",
+        "companyId": "212905da-7849-4c8e-a72f-ad244ec8f1b5",
+        "personId": "0553a535-87f8-42e5-9724-2e3bc7194c8c",
+        "opportunityId": "ae8e6c23-7e17-4518-8582-ca62f34c56cc",
+        "created": [
+          "212905da-7849-4c8e-a72f-ad244ec8f1b5",
+          "0553a535-87f8-42e5-9724-2e3bc7194c8c",
+          "ae8e6c23-7e17-4518-8582-ca62f34c56cc"
+        ]
+      },
+      "approved": false
+    }
+  },
+  {
+    "name": "create_crm_bundle",
+    "args": {
+      "expectedWorkspaceId": "d1a76948-bdf0-4388-8b90-9b932493db4c",
+      "company": {
+        "id": "212905da-7849-4c8e-a72f-ad244ec8f1b5",
+        "name": "QA Native Action Harbor",
+        "employees": 21
+      },
+      "person": {
+        "id": "0553a535-87f8-42e5-9724-2e3bc7194c8c",
+        "firstName": "QA",
+        "lastName": "Native Action"
+      },
+      "opportunity": {
+        "id": "ae8e6c23-7e17-4518-8582-ca62f34c56cc",
+        "name": "QA Native Action Renewal"
+      }
+    },
+    "result": {
+      "ok": true,
+      "output": {
+        "workspaceId": "d1a76948-bdf0-4388-8b90-9b932493db4c",
+        "companyId": "212905da-7849-4c8e-a72f-ad244ec8f1b5",
+        "personId": "0553a535-87f8-42e5-9724-2e3bc7194c8c",
+        "opportunityId": "ae8e6c23-7e17-4518-8582-ca62f34c56cc",
+        "created": []
+      },
+      "approved": false
+    }
+  },
+  {
+    "name": "set_opportunity_stage",
+    "args": {
+      "expectedWorkspaceId": "d1a76948-bdf0-4388-8b90-9b932493db4c",
+      "opportunityId": "ae8e6c23-7e17-4518-8582-ca62f34c56cc",
+      "fromStage": "NEW",
+      "toStage": "MEETING"
+    },
+    "result": {
+      "ok": true,
+      "output": {
+        "workspaceId": "d1a76948-bdf0-4388-8b90-9b932493db4c",
+        "__typename": "Opportunity",
+        "id": "ae8e6c23-7e17-4518-8582-ca62f34c56cc",
+        "name": "QA Native Action Renewal",
+        "stage": "MEETING",
+        "changed": true
+      },
+      "approved": false
+    }
+  },
+  {
+    "name": "set_opportunity_stage",
+    "args": {
+      "expectedWorkspaceId": "d1a76948-bdf0-4388-8b90-9b932493db4c",
+      "opportunityId": "ae8e6c23-7e17-4518-8582-ca62f34c56cc",
+      "fromStage": "NEW",
+      "toStage": "MEETING"
+    },
+    "result": {
+      "ok": true,
+      "output": {
+        "workspaceId": "d1a76948-bdf0-4388-8b90-9b932493db4c",
+        "__typename": "Opportunity",
+        "id": "ae8e6c23-7e17-4518-8582-ca62f34c56cc",
+        "name": "QA Native Action Renewal",
+        "stage": "MEETING",
+        "changed": false
+      },
+      "approved": false
+    }
+  },
+  {
+    "name": "set_opportunity_stage",
+    "args": {
+      "expectedWorkspaceId": "d1a76948-bdf0-4388-8b90-9b932493db4c",
+      "opportunityId": "ae8e6c23-7e17-4518-8582-ca62f34c56cc",
+      "fromStage": "NEW",
+      "toStage": "PROPOSAL"
+    },
+    "result": {
+      "error": {
+        "code": "CONFLICT",
+        "message": "Stage is now MEETING; review the record before changing it."
+      },
+      "approved": false
+    }
+  },
+  {
+    "name": "set_opportunity_stage",
+    "args": {
+      "expectedWorkspaceId": "5e59f8b7-6347-4688-8424-7f50a7bd0c63",
+      "opportunityId": "ae8e6c23-7e17-4518-8582-ca62f34c56cc",
+      "fromStage": "NEW",
+      "toStage": "MEETING"
+    },
+    "result": {
+      "error": {
+        "code": "WORKSPACE_CHANGED",
+        "message": "The active workspace does not match the requested workspace."
+      },
+      "approved": false
+    }
+  },
+  {
+    "name": "set_company_text_field",
+    "args": {
+      "expectedWorkspaceId": "d1a76948-bdf0-4388-8b90-9b932493db4c",
+      "companyId": "212905da-7849-4c8e-a72f-ad244ec8f1b5",
+      "fieldName": "nativeActionNote",
+      "label": "Native Action Note",
+      "value": "本地总管验证 Café"
+    },
+    "result": {
+      "ok": true,
+      "output": {
+        "workspaceId": "d1a76948-bdf0-4388-8b90-9b932493db4c",
+        "companyId": "212905da-7849-4c8e-a72f-ad244ec8f1b5",
+        "fieldId": "64b098d7-c2bd-47c3-9a93-a8eb286bb960",
+        "fieldName": "nativeActionNote",
+        "value": "本地总管验证 Café"
+      },
+      "approved": false
+    }
+  }
+]

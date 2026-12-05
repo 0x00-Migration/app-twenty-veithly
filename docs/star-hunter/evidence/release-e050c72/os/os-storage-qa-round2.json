@@ -1,0 +1,6 @@
+{
+  "app": "twenty-storage-qa",
+  "count": 2,
+  "path": "/home/tester/.local/share/acde/files/twenty-storage-qa/backend",
+  "storage": "private-fs"
+}

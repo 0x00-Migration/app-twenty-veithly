@@ -51,10 +51,21 @@ The older manager's `open` RPC replies `null` even when it opens the window;
 that error is retained and a separate page/readback assertion establishes the
 actual outcome. No business write is automatically repeated on an RPC error.
 
-Three new filesystem/mount tests pass; the complete adapter unit suite now has
-**33 passing tests**. The corrected whole CRM still requires a new package,
-clean rebuild, native UI run and installed-OS acceptance. This small counter
-test is **not** a claim that those full workflows or the system agent passed.
+Three new filesystem/mount tests pass; the complete adapter unit suite has
+**33 passing tests**. The resulting e050c72 application subsequently completed
+an independent full source rebuild and a new complete native 1.2.3 UI/action/tool
+suite, both exit 0. Its immutable archive also installed into the actual old
+OS, opened from the launcher, reached real four-service readiness and rendered
+the genuine sign-in page. A normal whole-app close/reopen again reached ready
+and preserved signing/layout/version hashes and the PG_VERSION inode/mtime.
+See [exact release evidence](release-e050c72/README.md).
+
+This does not claim that old-OS account/workspace creation or full business UI
+passed. The old manager's input RPC cannot route to the independent page, and
+the hardware-input diagnostic was blocked by the execution platform safety
+check and not executed or circumvented. Latest read-only Dopa status has no
+configured model and reports runsIn:none. These are separate remaining
+acceptance prerequisites, not passes.
 
 ## Separate memory findings
 

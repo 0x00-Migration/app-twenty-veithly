@@ -1,0 +1,16 @@
+[
+  {
+    "source": "artifacts/os-e050-ready-memory.txt",
+    "sourceSha256": "19ca52ac2a838c64cf9700bd14282b0b3ad7a0fc675689108f6bda606b3544ac",
+    "published": "os-e050-ready-memory.txt",
+    "publishedSha256": "ee8ccc2d621aabf89d05b27b132c46fdad5c4f57f47f86304595c31e6e84bb11",
+    "normalization": "Only trailing spaces/tabs removed; observations and values unchanged."
+  },
+  {
+    "source": "artifacts/os-e050-restart-memory.txt",
+    "sourceSha256": "b07c32b7e72b9e93514cc7fcfcc23edb589aa7e64af1e5a5ecccdb561cf3501a",
+    "published": "os-e050-restart-memory.txt",
+    "publishedSha256": "7c0f8055c622597ec5b65e961df8827ba20580425774f2eb22108b9fb446398c",
+    "normalization": "Only trailing spaces/tabs removed; observations and values unchanged."
+  }
+]

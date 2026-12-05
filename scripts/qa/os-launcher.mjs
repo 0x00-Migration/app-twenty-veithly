@@ -16,11 +16,17 @@ try {
   const desktop = session.desktop;
   await writeFile(join(output, 'desktop-before-launch.txt'), await desktop.snapshot());
   const launcher = desktop.getByRole('button', { name: '应用', exact: true });
-  await launcher.waitFor({ timeout: 120000 });
-  await launcher.click();
-  await writeFile(join(output, 'launcher-open.txt'), await desktop.snapshot());
   const appEntry = desktop.getByRole('button', { name: 'Twenty CRM', exact: true });
+  // A timed-out input RPC can still have opened the application grid. Inspect
+  // its real state before toggling it; do not undo an already completed step.
+  if (!(await appEntry.isVisible())) {
+    await launcher.waitFor({ timeout: 120000 });
+    console.log('Opening the actual application grid.');
+    await launcher.click();
+  }
+  await writeFile(join(output, 'launcher-open.txt'), await desktop.snapshot());
   await appEntry.waitFor({ timeout: 120000 });
+  console.log('Selecting the installed Twenty CRM entry from the actual grid.');
   await appEntry.click();
   const app = session.window('twenty');
   await app.waitFor({ timeout: 120000 });

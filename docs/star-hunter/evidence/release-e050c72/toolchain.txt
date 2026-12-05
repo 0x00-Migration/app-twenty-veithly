@@ -1,0 +1,4 @@
+1.2.3
+sdk 1.2.3 (contract level 1)
+acdev 1.2.3 (contract level 1): /opt/acdev/versions/1.2.3/libexec/acdev
+1.4.5
