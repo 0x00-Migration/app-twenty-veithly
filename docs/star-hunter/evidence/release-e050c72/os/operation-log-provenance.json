@@ -1,0 +1,38 @@
+[
+  {
+    "rawSource": "artifacts/os-e050c72-install.log",
+    "published": "os-e050c72-install.txt",
+    "sha256": "ca6942d430e84bc4ce6f17f212ba93e463083aa72ff6c8e2bc5c27b5d5f283f8",
+    "normalization": "None; filename extension changed so public evidence is tracked rather than matched by *.log ignore."
+  },
+  {
+    "rawSource": "artifacts/os-e050-launcher-resume.log",
+    "published": "os-e050-launcher-resume.txt",
+    "sha256": "11c3c65455f9855be36c0277028158004a6a72b2e8ac894b05a255cc9a13ab16",
+    "normalization": "None; filename extension changed so public evidence is tracked rather than matched by *.log ignore."
+  },
+  {
+    "rawSource": "artifacts/os-e050-ready-probe.log",
+    "published": "os-e050-ready-probe.txt",
+    "sha256": "3294057c73f03e331249826307a40a0d7d8915fb267b163e7f2e708d72c14d90",
+    "normalization": "None; filename extension changed so public evidence is tracked rather than matched by *.log ignore."
+  },
+  {
+    "rawSource": "artifacts/os-e050-whole-app-stop.log",
+    "published": "os-e050-whole-app-stop.txt",
+    "sha256": "c902749069ef3b81e889d1958367a9765b56ccf30639d6f0618309ae754ebc5f",
+    "normalization": "None; filename extension changed so public evidence is tracked rather than matched by *.log ignore."
+  },
+  {
+    "rawSource": "artifacts/os-e050-launcher-restart.log",
+    "published": "os-e050-launcher-restart.txt",
+    "sha256": "dc2a76efd1583bad516b56496b3c5e4b2e01e62d463c39f9c18ca4cfcc49fb6f",
+    "normalization": "None; filename extension changed so public evidence is tracked rather than matched by *.log ignore."
+  },
+  {
+    "rawSource": "artifacts/os-e050-restart-ready.log",
+    "published": "os-e050-restart-ready.txt",
+    "sha256": "a81dccde064452890deb0177be5f6f01fb68e968faefa09e5fcc8499001af2fa",
+    "normalization": "None; filename extension changed so public evidence is tracked rather than matched by *.log ignore."
+  }
+]

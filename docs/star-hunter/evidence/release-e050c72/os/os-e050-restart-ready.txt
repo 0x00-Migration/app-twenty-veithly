@@ -1,0 +1,23 @@
+Installed startup migrating: 正在初始化或升级 CRM 数据结构（已等待 45 秒，仍在等待服务就绪）
+Installed startup migrating: 正在初始化或升级 CRM 数据结构（已等待 60 秒，仍在等待服务就绪）
+Installed startup migrating: 正在初始化或升级 CRM 数据结构（已等待 75 秒，仍在等待服务就绪）
+Installed startup migrating: 正在初始化或升级 CRM 数据结构（已等待 90 秒，仍在等待服务就绪）
+Installed startup migrating: 正在初始化或升级 CRM 数据结构（已等待 105 秒，仍在等待服务就绪）
+Installed startup migrating: 正在初始化或升级 CRM 数据结构（已等待 120 秒，仍在等待服务就绪）
+Installed startup migrating: 正在初始化或升级 CRM 数据结构（已等待 135 秒，仍在等待服务就绪）
+Installed startup server: 正在启动 Twenty API
+Installed startup server: 正在启动 Twenty API（已等待 15 秒，仍在等待服务就绪）
+Installed startup server: 正在启动 Twenty API（已等待 30 秒，仍在等待服务就绪）
+Installed startup server: 正在启动 Twenty API（已等待 45 秒，仍在等待服务就绪）
+Installed startup server: 正在启动 Twenty API（已等待 60 秒，仍在等待服务就绪）
+Installed startup server: 正在启动 Twenty API（已等待 75 秒，仍在等待服务就绪）
+Installed startup server: 正在启动 Twenty API（已等待 90 秒，仍在等待服务就绪）
+Installed startup server: 正在启动 Twenty API（已等待 105 秒，仍在等待服务就绪）
+Installed startup server: 正在启动 Twenty API（已等待 120 秒，仍在等待服务就绪）
+Installed startup server: 正在启动 Twenty API（已等待 135 秒，仍在等待服务就绪）
+Installed startup worker: 正在启动后台任务处理器
+Installed startup worker: 正在启动后台任务处理器（已等待 15 秒，仍在等待服务就绪）
+Installed startup worker: 正在启动后台任务处理器（已等待 30 秒，仍在等待服务就绪）
+Installed startup worker: 正在启动后台任务处理器（已等待 45 秒，仍在等待服务就绪）
+Installed startup ready: Twenty 已就绪
+PASS installed OS package: real services ready and genuine sign-in control rendered.

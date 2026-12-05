@@ -1,0 +1,2 @@
+Selecting the installed Twenty CRM entry from the actual grid.
+PASS actual Dopame OS launcher selected Twenty CRM and opened its installed application window.

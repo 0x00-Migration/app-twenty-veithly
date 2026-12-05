@@ -1,0 +1,15 @@
+closed w4278190093
+
+(windows unchanged)
+- window "Sign in or Create an account" [app=twenty] [focused] [window] [fullscreen] [w4278190093]
+  (no changes)
+  (the page of w4278190093 runs in another process: look at w4278190093 or act on its refs by themselves)
+acdev: waited 3230 ms for window twenty gone: gone
+null
+c5a6eccfd326e6eea97cd1bcf26e3d4acddc23c60fab483a44688a03be98f6d5  /home/tester/.local/share/acde/files/twenty/backend/settings.json
+e6c21e8d260fe71882debdb339d2402a2ca7648529bc2303f48649bce0380017  /home/tester/.local/share/acde/files/twenty/backend/postgres/PG_VERSION
+9efc8cae5d5373a45d1f4b3f3718f3a586be2fbfeff9f45be2e4e248ac9e8ef4  /home/tester/.local/share/acde/files/twenty/backend/.twenty-storage-layout.json
+970211.598 I acde-child-out acde::host::child: [twenty#backend] [startup] stopping: 正在保存数据并停止服务
+970274.818 I acde-child-out acde::host::child: [twenty#backend] 66:M 05 Dec 2026 13:17:07.613 # Redis is now ready to exit, bye bye...
+970549.037 I acde-child-out acde::host::child: [twenty#backend] [postgres] 2026-12-05 13:17:07.943 CST [48] LOG:  database system is shut down
+971391.898 I main acde_host: [twenty#backend] stopped

@@ -1,0 +1,5 @@
+/home/tester/.local/share/acde/packages/twenty/backend/server.js: 成功
+/home/tester/twenty-e050c72.tar.gz: 成功
+Installed Twenty CRM for this desktop user: /home/tester/.local/share/acde/packages/twenty
+Open Applications → Twenty CRM. Private services and data initialize automatically.
+PASS installed e050c72 as the desktop user; prior package retained and no existing data changed.

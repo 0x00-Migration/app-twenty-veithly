@@ -78,20 +78,20 @@ guest uses software emulation, its own official kernel/initrd and an ordinary
 desktop test user. No system package, sandbox-policy or cgroup-limit change
 was made to pass these checks.
 
-- The checksummed complete archive [installed successfully](os/os-e050c72-install.log),
+- The checksummed complete archive [installed successfully](os/os-e050c72-install.txt),
   retaining the old package and any existing data.
-- The real application grid [opened the installed Twenty entry](os/os-e050-launcher-resume.log).
+- The real application grid [opened the installed Twenty entry](os/os-e050-launcher-resume.txt).
   A prior grid-opening RPC timed out although it opened the grid; the continuation
   inspected that state instead of blindly toggling it again.
 - PostgreSQL, Redis, API and worker all reached genuine readiness and the real
-  sign-in control rendered: [ready probe](os/os-e050-ready-probe.log).
+  sign-in control rendered: [ready probe](os/os-e050-ready-probe.txt).
 - Production storage selected the explicitly mounted app-private directory,
   not the old manager's temporary HOME. Permissions are 0700/0600:
   [storage receipt](os/os-e050-storage-before-restart.txt).
-- The whole app [closed normally](os/os-e050-whole-app-stop.log), with backend
+- The whole app [closed normally](os/os-e050-whole-app-stop.txt), with backend
   gone, PostgreSQL shutdown, Redis flush/exit, and unchanged signing/layout hashes.
-- A second real [launcher open](os/os-e050-launcher-restart.log) reached all
-  services ready and the login page again: [restart probe](os/os-e050-restart-ready.log).
+- A second real [launcher open](os/os-e050-launcher-restart.txt) reached all
+  services ready and the login page again: [restart probe](os/os-e050-restart-ready.txt).
   Independent [before/after verification](os/restart-storage-verification.json)
   confirmed unchanged signing/layout/version hashes and the same PG_VERSION
   inode/mtime. No initialization reset or signing-secret regeneration occurred.
