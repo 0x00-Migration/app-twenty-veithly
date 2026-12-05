@@ -1,0 +1,8 @@
+{
+  "type": "app",
+  "id": "twenty-storage-qa",
+  "label": "Twenty storage QA",
+  "entry": "/",
+  "backend": { "entry": "server.js", "port": 3000 },
+  "capabilities": { "fs": true }
+}

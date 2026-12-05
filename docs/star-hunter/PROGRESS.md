@@ -1,5 +1,22 @@
 # Migration work log
 
+## Installed storage follow-up (not yet a release acceptance)
+
+The c721c45 full independent build and a new complete native 1.2.3 UI/action/tool
+suite both exited 0. That native run rechecked both core rounds and preferences
+after two full service restarts, with no new scoped console errors.
+
+The old installed OS omits the backend data bind mount. A minimal negative
+control reset its counter to 1 on reopen. The new production-selector fixture
+uses only an explicitly declared/mounted private fs root and persisted 1 → 2
+across a real installed-app close/open, independently confirmed on host disk.
+Three new unit tests pass (33 total). See [OS-STORAGE](evidence/OS-STORAGE.md).
+Whole-application tests for this storage correction must complete separately.
+
+The 1 GiB native test and two constrained Node diagnostics failed; no system
+limits were raised and Node was not adopted for production. Optional compiler
+and AWS credential loading are being deferred without replacing real SDKs.
+
 ## Installed-OS memory follow-up
 
 The exact `fa8b416` archive now completed genuine first initialization and all

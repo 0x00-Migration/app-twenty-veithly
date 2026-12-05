@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
+import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 
 const require = createRequire(import.meta.url);
 const { useCachedMetadata } = require(resolve('build/upstream/packages/twenty-server/dist/src/engine/api/graphql/graphql-config/hooks/use-cached-metadata.js'));
@@ -53,6 +55,24 @@ const unregister = serverRequire('tsconfig-paths').register({
 const previousShutdown = process.env.DOPAME_SHUTTING_DOWN;
 const originalError = console.error;
 try {
+  const compilerCached = () => Object.keys(require.cache).some(path => /\/typescript\/lib\/typescript\.js$/.test(path));
+  assert.equal(compilerCached(), false, 'The compiler regression must begin without a preloaded compiler.');
+  const compilerRoot = resolve('build/upstream/packages/twenty-server/dist/src/engine/core-modules/serverless/drivers');
+  const { compileTypescript } = require(resolve(compilerRoot, 'utils/compile-typescript.js'));
+  assert.equal(compilerCached(), false, 'Importing the helper must not load the unused compiler.');
+  const compilerFixture = await mkdtemp(resolve(tmpdir(), 'twenty-compiler-'));
+  try {
+    const { INDEX_FILE_NAME } = require(resolve(compilerRoot, 'constants/index-file-name.js'));
+    const { OUTDIR_FOLDER } = require(resolve(compilerRoot, 'constants/outdir-folder.js'));
+    await mkdir(resolve(compilerFixture, 'src'));
+    await writeFile(resolve(compilerFixture, 'src', INDEX_FILE_NAME), 'export const answer: number = 42;\n');
+    compileTypescript(compilerFixture);
+    assert.equal(compilerCached(), true, 'Actual compilation must load the real pinned compiler.');
+    const emitted = resolve(compilerFixture, OUTDIR_FOLDER, 'src', INDEX_FILE_NAME.replace(/\.ts$/, '.js'));
+    assert.match(await readFile(emitted, 'utf8'), /42/);
+    assert.equal(require(emitted).answer, 42);
+  } finally { await rm(compilerFixture, { recursive: true, force: true }); }
+  console.log('PASS optional compiler: no eager loading, genuine synchronous TypeScript emit and executable result.');
   const googleModules = () => Object.keys(require.cache).filter(path => path.includes('/googleapis/'));
   assert.equal(googleModules().length, 0, 'The regression must start without a preloaded Google SDK.');
   const compiledRoot = 'build/upstream/packages/twenty-server/dist/src/';

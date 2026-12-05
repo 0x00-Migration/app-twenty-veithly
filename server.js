@@ -7,6 +7,7 @@ import { connect } from 'node:net';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NativeServices } from './src/native-services.mjs';
+import { resolveDataDirectory } from './src/data-directory.mjs';
 import { createStartPage } from './src/start-page.mjs';
 import { responseHeaders, sendBody } from './src/http-response.mjs';
 import { startupDeadline } from './src/startup-deadline.mjs';
@@ -170,7 +171,7 @@ async function supervise() {
       const args = childRuntimeArguments({ execArgv: process.execArgv, entry: process.argv[1],
         mode: childMode, bun: Boolean(process.versions.bun) });
       const child = spawn(process.execPath, args, {
-        cwd: process.env.ACDE_APP_DATA, env, stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
+        cwd: env.ACDE_APP_DATA, env, stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
       });
       let ready = false;
       const state = { child, exited: false, done: null };
@@ -207,8 +208,11 @@ async function supervise() {
   }
 
   async function start() {
-    const data = process.env.ACDE_APP_DATA;
-    if (!data || !socketDir) throw new Error('ACDE_APP_DATA and ACDE_APP_SOCKETS must be supplied by Dopame.');
+    const requested = process.env.ACDE_APP_DATA;
+    if (!requested || !socketDir) throw new Error('ACDE_APP_DATA and ACDE_APP_SOCKETS must be supplied by Dopame.');
+    const selected = await resolveDataDirectory({ requested, appId: process.env.ACDE_APP_ID ?? 'twenty' });
+    const data = selected.path;
+    log(`[storage] ${selected.storage}: ${data}`);
     await mkdir(data, { recursive: true, mode: 0o700 });
     await chmod(data, 0o700);
     const settingsFile = join(data, 'settings.json');
@@ -225,7 +229,7 @@ async function supervise() {
     const serviceEnv = await services.start();
     if (shuttingDown || failing) return;
     const env = {
-      ...process.env, ...serviceEnv, APP_SECRET: secret, NODE_ENV: 'production', PORT: '3001',
+      ...process.env, ...serviceEnv, ACDE_APP_DATA: data, APP_SECRET: secret, NODE_ENV: 'production', PORT: '3001',
       SERVER_URL: 'http://acde.local', FRONT_BASE_URL: 'http://acde.local',
       FRONT_AUTH_CALLBACK_URL: 'http://acde.local/verify',
       AUTH_PASSWORD_ENABLED: 'true', AUTH_GOOGLE_ENABLED: 'false', AUTH_MICROSOFT_ENABLED: 'false',

@@ -31,5 +31,5 @@ docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" -e HOME=/tmp \
   -v "$PWD/build/upstream:/work" -w /work/packages/twenty-front "$image" \
   node /adapter/scripts/build-front.mjs /work
 docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" -e HOME=/tmp \
-  -v "$PWD:/adapter" -w /adapter "$image" sh -c 'node scripts/compile-server.mjs && node scripts/test-upstream.mjs'
+  -v "$PWD:/adapter" -w /adapter "$image" sh -c 'node scripts/compile-server.mjs && node scripts/test-upstream.mjs && node scripts/test-lazy-backend.mjs'
 node scripts/stage-front.mjs

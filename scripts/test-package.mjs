@@ -69,7 +69,7 @@ async function graphql(query, variables = {}, token, endpoint = '/graphql') {
 async function start() {
   exitCode = undefined;
   tail = '';
-  child = spawn(process.execPath, ['--preload', join(backend, 'acde-listen.js'), join(backend, 'server.js')], {
+  child = spawn(process.execPath, [process.versions.bun ? '--preload' : '--import', join(backend, 'acde-listen.js'), join(backend, 'server.js')], {
     cwd: data,
     // Match the isolated process group the real runtime owns, so a failed test
     // can also reap PostgreSQL and every worker rather than orphaning them.

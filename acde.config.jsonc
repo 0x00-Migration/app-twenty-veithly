@@ -10,7 +10,7 @@
     "port": 3000,
     "files": ["vendor/native", "vendor/twenty", "LICENSE", "licenses"]
   },
-  "capabilities": {},
+  "capabilities": { "fs": true },
   "optional": [],
   "services": [],
   "requests": [],

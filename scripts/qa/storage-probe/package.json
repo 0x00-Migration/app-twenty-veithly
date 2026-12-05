@@ -1,0 +1,6 @@
+{
+  "name": "twenty-storage-compatibility-qa",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.5"
+}

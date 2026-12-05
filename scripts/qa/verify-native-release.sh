@@ -64,6 +64,16 @@ retain_phase() {
 
 stop_cleanly() {
   phase=$1
+  # Sample the actual test cgroup before it disappears. This is an observed
+  # QA resource envelope, not a change to installed OS permissions or limits.
+  docker inspect --format 'memory={{.HostConfig.Memory}} memorySwap={{.HostConfig.MemorySwap}}' "$name" > "$output/$phase-memory-budget.txt"
+  docker exec "$name" sh -c '
+    for file in memory.current memory.peak memory.high memory.max memory.events; do
+      if [ -r "/sys/fs/cgroup/$file" ]; then
+        echo "=== $file ==="; cat "/sys/fs/cgroup/$file"
+      else echo "not available: $file"; fi
+    done
+  ' >> "$output/$phase-memory-budget.txt"
   docker exec -w /package "$name" "$cli" stop > "$output/$phase-stop.log" 2>&1 || true
   attempt=0
   while [ "$(docker inspect -f '{{.State.Running}}' "$name")" = true ] && [ "$attempt" -lt 60 ]; do

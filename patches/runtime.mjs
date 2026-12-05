@@ -57,6 +57,41 @@ export function patchRuntime(root) {
   edit('app.module.ts', [
     ["const frontPath = join(__dirname, '..', 'front');", "const frontPath = process.env.TWENTY_FRONT_DIR ?? join(__dirname, '..', 'front');"],
   ]);
+  // Compiling optional serverless code is not part of CRM startup. Preserve
+  // the synchronous compiler API and the genuine compiler, loading it only
+  // when a caller actually asks to compile code.
+  edit('engine/core-modules/serverless/drivers/utils/compile-typescript.ts', [
+    ["import ts, { createProgram } from 'typescript';", "import type ts from 'typescript';"],
+    ['export const compileTypescript = (folderPath: string) => {',
+      "export const compileTypescript = (folderPath: string) => {\n  const ts = require('typescript') as typeof import('typescript');\n  const { createProgram } = ts;"],
+  ]);
+  for (const [file, branch] of [
+    ['engine/core-modules/file-storage/file-storage.module-factory.ts', '    case StorageDriverType.S3: {'],
+    ['engine/core-modules/serverless/serverless-module.factory.ts', '    case ServerlessDriverType.Lambda: {'],
+  ]) {
+    edit(file, [
+      ["import { fromNodeProviderChain } from '@aws-sdk/credential-providers';\n", ''],
+      [branch, branch + "\n      const { fromNodeProviderChain } = await import('@aws-sdk/credential-providers');"],
+    ]);
+  }
+  // Preserve the original provider API, including synchronous factory calls,
+  // while avoiding imports for remote drivers that were not selected. These
+  // literal requires remain in the bundle and the complete dependency closure.
+  for (const [file, className, modulePath, anchors] of [
+    ['engine/core-modules/file-storage/file-storage.module.ts', 'S3Driver',
+      'src/engine/core-modules/file-storage/drivers/s3.driver', ['new S3Driver(options.options)', 'new S3Driver(config.options)']],
+    ['engine/core-modules/serverless/serverless.module.ts', 'LambdaDriver',
+      'src/engine/core-modules/serverless/drivers/lambda.driver', ['new LambdaDriver(config.options)']],
+    ['engine/core-modules/llm-chat-model/llm-chat-model.module.ts', 'OpenAIDriver',
+      'src/engine/core-modules/llm-chat-model/drivers/openai.driver', ['new OpenAIDriver()']],
+    ['engine/core-modules/llm-tracing/llm-tracing.module.ts', 'LangfuseDriver',
+      'src/engine/core-modules/llm-tracing/drivers/langfuse.driver', ['new LangfuseDriver(config.options)']],
+  ]) {
+    edit(file, [
+      [`import { ${className} } from '${modulePath}';\n`, ''],
+      ...anchors.map(anchor => [anchor, anchor.replace(`new ${className}(`, `new (require('${modulePath}').${className})(`)]),
+    ]);
+  }
   edit('instrument.ts', [
     ["import { nodeProfilingIntegration } from '@sentry/profiling-node';\n", ''],
     ['      nodeProfilingIntegration(),\n', ''],
