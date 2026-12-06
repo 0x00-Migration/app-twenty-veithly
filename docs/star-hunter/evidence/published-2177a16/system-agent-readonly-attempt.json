@@ -1,0 +1,19 @@
+{
+  "observedAt": "2026-12-05T07:27:12.586764+00:00",
+  "surface": "Actual Dopa desktop conversation via official acdev semantic controls",
+  "request": "只读检查：你能否看到 Twenty CRM 应用及其声明动作？不要创建账号、修改 CRM 数据、配置模型、读取凭据或执行任何写操作。若缺少模型连接，请明确说明。",
+  "observedResult": "没能完成这次请求：总管这一轮出错了，请再试一次。",
+  "requestSubmitted": true,
+  "successfulAgentOperation": false,
+  "systemActionApprovalVerified": false,
+  "modelConfigurationChanged": false,
+  "credentialContentsRead": false,
+  "latestReadOnlyStatus": {
+    "enabled": true,
+    "modelConfigured": false,
+    "runsIn": "none",
+    "sandboxed": false
+  },
+  "rawSyntheticSnapshotSha256": "d9e736d05019aeb38a04583bb9160896bafbff139c95ac577b7d595701155a7c",
+  "note": "The general error does not identify a unique root cause. The separately observed absence of a configured model remains an unresolved prerequisite. No alternate hardware-input route was used."
+}

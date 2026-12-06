@@ -175,4 +175,4 @@ sh install-package.sh .
 
 使用 ChatGPT 通过 MacMCPX 原生命令和补丁工具完成源码核查、适配和测试；使用公开官方文档、SDK 内附 skill、浏览器读取赛事 FAQ。未委托外部编码模型，未把真实 CRM 数据用于测试。
 
-已获授权并于 **2026 年 12 月 5 日 14:26:15（北京时间）**由 `veithly` 将 `2177a16` 推送到比赛仓库 `main`；对应 GitHub 全量构建、离线安装/持久化测试及产物上传已成功。见[远端发布与产物证据](docs/star-hunter/evidence/published-2177a16/README.md)。正式系统业务、真实总管和报名等未闭合项见[最终验收门槛](docs/star-hunter/REMAINING-GATES.md)。首次推送和 CI 成功不代表主办方最终验收通过。
+已获授权并于 **2026 年 12 月 5 日 14:26:15（北京时间）**由 `veithly` 将 `2177a16` 首次推送到比赛仓库 `main`；对应 GitHub 全量构建、离线安装/持久化测试及产物上传已成功。补充 worker 消费验证的 `6ea7438` 已推送并通过独立 CI。见[远端发布与产物证据](docs/star-hunter/evidence/published-2177a16/README.md)。官方报名页也已独立确认 `veithly`“你已经报名”及 Twenty 认领，未修改任何个人信息。正式系统业务、真实总管等未闭合项见[最终验收门槛](docs/star-hunter/REMAINING-GATES.md)。首次推送、报名和 CI 成功不代表主办方最终验收通过。

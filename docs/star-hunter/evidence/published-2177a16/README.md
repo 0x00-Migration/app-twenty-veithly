@@ -92,13 +92,32 @@ and hashed in [worker provenance](worker-provenance.json).
 
 ## Remaining acceptance boundary
 
+The follow-up test/evidence commit `6ea7438948ce6747ba45c49d2f6a816b281985ec`
+was also pushed normally and passed its own complete hosted build, augmented
+offline worker/persistence tests and archive upload. GitHub run `47493232948`
+completed successfully at **2026-12-05 15:20:10 Asia/Shanghai**:
+[exact follow-up CI receipt](follow-up-main-ci.json). Production application
+inputs were not changed by this test-only follow-up.
+
+The official registration page was independently observed in the entrant's
+existing `veithly` session. It explicitly displayed **“你已经报名”** and the Twenty
+claim. The [minimal receipt](registration-status.json) excludes email/contact
+fields and unrelated claims; no registration form or account data was changed.
+The earlier prerequisite snapshot is historical and is superseded only for
+this registration gate.
+
 Remote publication and successful CI do not establish clean installed-OS
-business UI, real system-agent operation/approval, registration, or an official
+business UI, real system-agent operation/approval, or an official
 score. The installed older OS still reports acdes 1.1.1; its page is healthy but
 its cross-process semantic inspection is unavailable. The system assistant is
 enabled but has no configured model and reports `runsIn:none`.
 The [fresh read-only prerequisite receipt](external-prerequisites.json) records
 the actual installed version, healthy app and absent model without reading secrets.
+An actual read-only request was then submitted through the Dopa desktop UI;
+it returned “没能完成这次请求：总管这一轮出错了，请再试一次。”
+The [request/result receipt](system-agent-readonly-attempt.json) records the
+failed attempt and fresh no-model status. The generic error does not prove a
+unique root cause. No successful agent operation or approval is inferred.
 
 No model credentials were read or changed, no sandbox/resource policy was
 weakened, and the previously refused hardware-input path was not used.

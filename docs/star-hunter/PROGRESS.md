@@ -16,8 +16,18 @@ unaudited opportunity events is retained, not presented as a product fix.
 Production inputs remain identical to e050c72. See
 [published-artifact evidence](evidence/published-2177a16/README.md).
 
-Formal installed-system business interaction, authorized system-agent/model
-operation and registration are still separate gates, not waived by these passes.
+Formal registration was subsequently confirmed on the actual official page in
+the existing `veithly` browser session: “你已经报名”, with the Twenty claim present.
+No registration information was created or changed; personal fields are excluded
+from the [minimal receipt](evidence/published-2177a16/registration-status.json).
+Formal installed-system business interaction and authorized system-agent/model
+operation remain separate gates, not waived by the other passes.
+The actual Dopa read-only UI request returned an error, while the subsequent
+status still reported no configured model. Its failed attempt is retained in
+[the request/result receipt](evidence/published-2177a16/system-agent-readonly-attempt.json).
+The pushed test/evidence revision `6ea7438` passed its own GitHub run
+`47493232948`, with all build, augmented offline tests and artifact-upload steps
+successful at 2026-12-05 15:20:10 Beijing time.
 
 ## Current verified application — e050c72
 

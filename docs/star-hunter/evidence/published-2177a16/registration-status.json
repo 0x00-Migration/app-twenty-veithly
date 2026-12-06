@@ -1,0 +1,15 @@
+{
+  "observedDate": "2026-12-05",
+  "source": "https://0x00.community/zh-CN/events/star-hunter/register/",
+  "method": "Visible official registration page in the entrant's existing authenticated Ego Browser session",
+  "githubAccount": "veithly",
+  "pageTitle": "我的报名 · Star Hunter · 0x00 Community",
+  "visibleConfirmation": "你已经报名",
+  "registrationConfirmed": true,
+  "twentyClaimVisible": true,
+  "claimRepository": "https://github.com/0x00-Migration/app-twenty-veithly",
+  "registrationCreatedOrModified": false,
+  "credentialsEnteredOrRead": false,
+  "personalFieldsPublished": false,
+  "note": "Only account/registration/this-project claim status is retained. Email, contact details, unrelated claims and the full private page snapshot are intentionally excluded. The initial loading snapshot briefly showed a login link; the subsequent snapshot resolved the existing signed-in state without a successful login action."
+}
