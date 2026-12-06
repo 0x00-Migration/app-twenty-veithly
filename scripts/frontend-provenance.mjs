@@ -11,7 +11,7 @@ export const frontendInputs = [
   'scripts/build-upstream.sh', 'scripts/build-front.mjs',
   'scripts/frontend-provenance.mjs', 'scripts/stage-front.mjs',
   'src/dopame/actions.mjs', 'src/dopame/insights.mjs',
-  'src/dopame/DopameTools.tsx', 'src/dopame/read-workbook.mjs',
+  'src/dopame/DopameTools.tsx', 'src/dopame/read-workbook.mjs', 'src/dopame/workspace-activation.mjs', 'src/dopame/useLocalWorkspaceActivation.ts',
 ];
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 export function frontendInputHash(root) {

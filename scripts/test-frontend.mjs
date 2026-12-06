@@ -19,6 +19,7 @@ await esbuild.build({
     import { ApolloFactory } from '@/apollo/services/apollo.factory';
     import { prefillRecord } from '@/object-record/utils/prefillRecord';
     import { readWorkbook, workbookRows } from '~/dopame/read-workbook.mjs';
+    import { completeWorkspaceActivation } from '~/dopame/workspace-activation.mjs';
     const object = objects.find(item => item.nameSingular === 'workspaceMember');
     assert.ok(object);
     const cache = new InMemoryCache();
@@ -101,6 +102,33 @@ await esbuild.build({
         client = new ApolloFactory({ uri: 'http://acde.local/graphql', cache: new InMemoryCache(), initialTokenPair: null }).getClient();
         await assert.rejects(() => client.mutate({ mutation: gql('mutation CreateCompanyOnce { createCompany(data:{name:"QA"}) {id} }') }));
         assert.equal(mutationRequests, 1, 'A lost mutation response must never create a duplicate through automatic retry.');
+        client.stop();
+        const activationWorkspace = { id: '00000000-0000-4000-8000-000000000004', displayName: 'Synthetic activation', activationStatus: 'ACTIVE', __typename: 'Workspace' };
+        let activationWrites = 0, activationReads = 0;
+        globalThis.fetch = async (_url, init) => {
+          const body = JSON.parse(init.body);
+          const headers = new Headers(init.headers);
+          assert.equal(headers.get('x-dopame-workspace-id'), activationWorkspace.id);
+          if (body.operationName === 'ActivateWorkspace') {
+            activationWrites++;
+            assert.equal(headers.get('x-dopame-long-operation'), 'workspace-activation');
+            throw new TypeError('Synthetic lost activation response');
+          }
+          assert.equal(body.operationName, 'DopameConfirmWorkspaceActivation');
+          activationReads++;
+          return Response.json({ data: { currentWorkspace: activationWorkspace } });
+        };
+        client = new ApolloFactory({ uri: 'http://acde.local/graphql', cache: new InMemoryCache(), initialTokenPair: null }).getClient();
+        const activation = await completeWorkspaceActivation({ workspaceId: activationWorkspace.id, displayName: activationWorkspace.displayName,
+          activate: signal => client.mutate({ mutation: gql('mutation ActivateWorkspace { activateWorkspace(input:{displayName:"Synthetic activation"}) { id } }'),
+            context: { headers: { 'x-dopame-workspace-id': activationWorkspace.id, 'x-dopame-long-operation': 'workspace-activation' }, fetchOptions: { signal } } }),
+          readWorkspace: async signal => (await client.query({ query: gql('query DopameConfirmWorkspaceActivation { currentWorkspace {id displayName activationStatus} }'), fetchPolicy: 'network-only',
+            context: { headers: { 'x-dopame-workspace-id': activationWorkspace.id }, fetchOptions: { signal } } })).data.currentWorkspace,
+        });
+        assert.equal(activationWrites, 1); assert.equal(activationReads, 1);
+        assert.equal(activation.workspace.activationStatus, 'ACTIVE');
+        assert.equal(activation.recoveredLostResponse, true);
+        originalLog('PASS actual Apollo activation transport: bounded-operation headers retained, one write after connection loss, authenticated network-only confirmation.');
         originalLog('PASS actual Apollo factory: private session renewal, fresh headers and no ambiguous mutation retry.');
       } finally { client?.stop(); globalThis.fetch = originalFetch; console.log = originalLog; }
     }

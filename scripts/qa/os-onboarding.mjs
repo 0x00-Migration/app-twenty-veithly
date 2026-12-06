@@ -9,6 +9,7 @@ import { randomBytes } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { installedInput } from './os-native-input.mjs';
 
 const skill = execFileSync('acdev', ['skills', 'path'], { encoding: 'utf8' }).trim();
 assert.equal(execFileSync('acdev', ['--version'], { encoding: 'utf8' }).split('\n')[0], '1.2.3');
@@ -17,6 +18,9 @@ const session = await Acde.attach({ session: 'vm', timeout: 120000 });
 const output = resolve(process.env.QA_OUTPUT ?? '/home/tester/twenty-os-onboarding');
 await mkdir(output, { recursive: true, mode: 0o700 });
 const web = process.env.QA_WEB ?? 'twenty#1';
+const sendInput = process.env.QA_INPUT_SURFACE === 'desktop'
+  ? installedInput({ session, web })
+  : events => session.input(web, events);
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 // Retry only read-only inspection when the old guest's debug RPC times out
 // while loading a large page. Native input and business writes are never
@@ -64,30 +68,46 @@ async function targets(kind, name) {
       if (${JSON.stringify(kind)} === 'text' && Array.from(element.children).some(child => normalize(child.innerText) === wanted)) return [];
       return [{ x: Math.max(0, rect.left) + Math.min(rect.width, innerWidth - Math.max(0, rect.left))/2,
         y: Math.max(0, rect.top) + Math.min(rect.height, innerHeight - Math.max(0, rect.top))/2,
-        tag: element.tagName }];
+        tag: element.tagName, disabled: Boolean(element.disabled || element.getAttribute('aria-disabled') === 'true') }];
     });
   })()`);
 }
 
 async function click(kind, name) {
+  let previous;
   const points = await waitFor(async () => {
     const found = await targets(kind, name);
-    return found.length ? found : null;
+    assert.ok(found.length <= 1, `Refusing ambiguous native click: ${kind} ${name}`);
+    const stable = found.length === 1 && !found[0].disabled && previous?.length === 1 &&
+      Math.abs(found[0].x - previous[0].x) < 1 && Math.abs(found[0].y - previous[0].y) < 1;
+    previous = found;
+    return stable ? found : null;
   }, `${kind} ${name}`);
   assert.equal(points.length, 1, `Refusing ambiguous native click: ${kind} ${name}`);
   const { x, y } = points[0];
-  const result = await session.input(web, [{ type: 'move', x, y }, { type: 'down', x, y, button: 'left' }, { type: 'up', x, y, button: 'left' }]);
+  const result = await sendInput([{ type: 'move', x, y }, { type: 'down', x, y, button: 'left' }, { type: 'up', x, y, button: 'left' }]);
   assert.notEqual(result?.ok, false, `Native input was refused for ${name}`);
 }
 
 async function fill(name, value) {
-  await click('textbox', name);
-  const result = await session.input(web, [
+  console.log(`Focusing the actual ${name} input.`);
+  const isFocused = () => observe(`(() => { const e=document.activeElement; const n=x=>String(x??'').replace(/\\s+/g,' ').trim().toLowerCase(); return ['INPUT','TEXTAREA'].includes(e?.tagName) && [e.placeholder,e.getAttribute('aria-label'),...Array.from(e.labels??[]).map(x=>x.textContent)].some(x=>n(x)===n(${JSON.stringify(name)})); })()`);
+  for (let attempt = 0; attempt < 2 && !(await isFocused()); attempt++) {
+    // Only focus is retried, and only after observing that it did not change.
+    // Neither text entry, submit, workspace creation nor any mutation is replayed.
+    await click('textbox', name);
+    try { await waitFor(isFocused, `focused ${name} input`, 5000); }
+    catch (error) { if (attempt === 1) throw error; console.log(`Observed missing ${name} focus; refreshing its geometry before one focus-only retry.`); }
+  }
+  assert.equal(await isFocused(), true, `Refusing text input without the exact ${name} control focused.`);
+  const result = await sendInput([
     { type: 'keydown', key: 'Control' }, { type: 'keydown', key: 'a' },
     { type: 'keyup', key: 'a' }, { type: 'keyup', key: 'Control' },
     { type: 'text', text: value },
   ]);
   assert.notEqual(result?.ok, false, `Native text input was refused for ${name}`);
+  await waitFor(() => observe(`document.activeElement?.value === ${JSON.stringify(value)}`), `native ${name} value reflected`);
+  console.log(`Verified native text entry in ${name}; value not logged.`);
 }
 
 try {
@@ -99,22 +119,36 @@ try {
     if (state.phase === 'failed') throw new Error('Installed application reports failed startup.');
     return state.phase === 'ready';
   }, 'installed services ready', 650000);
-  await waitFor(async () => (await targets('button', 'Continue With Email')).length === 1, 'genuine sign-in form');
+  await waitFor(async () => (await targets('button', 'Continue With Email')).length === 1 ||
+    (await targets('textbox', 'Email')).length === 1, 'genuine sign-in form');
   console.log('PASS installed OS package: real services ready and genuine sign-in control rendered.');
   if (process.argv.includes('--probe')) {
     await writeFile(join(output, 'ready-page.txt'), await observe('document.body.innerText'));
   } else {
     const path = join(output, 'credentials.json');
     const login = process.argv.includes('--login');
-    const credentials = login ? JSON.parse(await readFile(path, 'utf8')) : {
+    const reuse = process.argv.includes('--reuse-credentials');
+    const credentials = login || reuse ? JSON.parse(await readFile(path, 'utf8')) : {
       email: `dopame-os-${randomBytes(4).toString('hex')}@example.test`,
       password: `Qa!${randomBytes(20).toString('hex')}`,
       workspace: 'Star Hunter Installed OS',
     };
-    if (!login) await writeFile(path, JSON.stringify(credentials), { mode: 0o600, flag: 'wx' });
-    await click('button', 'Continue With Email');
-    await fill('Email', credentials.email);
-    await click('button', 'Continue');
+    assert.match(credentials.email, /^dopame-os-[a-f0-9]+@example\.test$/, 'Only the isolated synthetic OS account is permitted.');
+    assert.ok(typeof credentials.password === 'string' && credentials.password.length >= 24);
+    if (!login && !reuse) await writeFile(path, JSON.stringify(credentials), { mode: 0o600, flag: 'wx' });
+    if (!login) {
+      try { await readFile(join(output, 'signup-intent.json')); throw new Error('A signup was previously attempted; inspect its outcome before continuing.'); }
+      catch (error) { if (error.code !== 'ENOENT') throw error; }
+    }
+    if ((await targets('button', 'Continue With Email')).length === 1) await click('button', 'Continue With Email');
+    if ((await targets('textbox', 'Password')).length === 1) {
+      assert.equal(await observe(`document.querySelector('input[placeholder="Email"]')?.value === ${JSON.stringify(credentials.email)}`), true,
+        'Existing password screen belongs to a different email; nothing submitted.');
+      console.log('Resuming the observed password screen; no prior signup intent exists.');
+    } else {
+      await fill('Email', credentials.email);
+      await click('button', 'Continue');
+    }
     await fill('Password', credentials.password);
     await writeFile(join(output, login ? 'login-intent.json' : 'signup-intent.json'), JSON.stringify({ attempted: true }), { mode: 0o600, flag: 'wx' });
     await click('button', login ? 'Sign in' : 'Sign up');
@@ -122,8 +156,18 @@ try {
     if (!login) {
       await fill('Workspace name', credentials.workspace);
       await click('button', 'Continue');
-      await fill('First Name', 'QA');
-      await fill('Last Name', 'Installed OS');
+      let lastProgressAt = 0;
+      await waitFor(async () => {
+        const state = await observe('({path:location.pathname,status:document.querySelector("[role=status]")?.textContent,alert:document.querySelector("[role=alert]")?.textContent})');
+        if (state.path === '/create/profile') return true;
+        if (state.alert?.includes('Workspace creation has not been confirmed')) throw new Error('The application reached its bounded activation failure state; no mutation repeated.');
+        if (state.status && Date.now() - lastProgressAt > 15000) { console.log(`Installed activation feedback: ${state.status}`); lastProgressAt = Date.now(); }
+        return false;
+      }, 'confirmed workspace and real profile screen', 650000);
+      // These are the actual pinned upstream input placeholders. The old
+      // renderer's DOM does not always associate its visual First/Last labels.
+      await fill('Tim', 'QA');
+      await fill('Cook', 'Installed OS');
       await click('button', 'Continue');
       const deadline = Date.now() + 240000;
       while (Date.now() < deadline) {
@@ -141,6 +185,6 @@ try {
     console.log('PASS actual installed-OS UI: authenticated workspace created and Companies is actionable.');
   }
 } catch (error) {
-  await writeFile(join(output, 'failure-page.txt'), await observe('document.body.innerText')).catch(() => {});
+  await writeFile(join(output, `failure-page-${Date.now()}.txt`), await observe('document.body.innerText'), { flag: 'wx' }).catch(() => {});
   throw error;
 } finally { await session.close(); }

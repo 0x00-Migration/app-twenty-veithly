@@ -67,6 +67,32 @@ export function patchFrontend(root) {
   ]);
   edit('pages/onboarding/CreateWorkspace.tsx', [
     ['                placeholder="Apple"', '                placeholder="Apple"\n                aria-label="Workspace name"'],
+    ["import { useCallback } from 'react';", "import { useCallback } from 'react';\nimport { useLocalWorkspaceActivation } from '~/dopame/useLocalWorkspaceActivation';"],
+    ['  useActivateWorkspaceMutation,\n', ''],
+    ['  const [activateWorkspace] = useActivateWorkspaceMutation();',
+      '  const { activateWorkspace, checkExistingWorkspace, progress: activationProgress, activationError, checking: activationChecking, activationStarted } = useLocalWorkspaceActivation();'],
+    ['                autoFocus\n', '                autoFocus\n                disabled={activationStarted}\n'],
+    ['          disabled={!isValid || isSubmitting}', '          disabled={!isValid || isSubmitting || activationStarted}'],
+    ['      </StyledButtonContainer>',
+      `      </StyledButtonContainer>
+      {activationProgress && (
+        <p role="status" aria-live="polite" style={{ maxWidth: 400, textAlign: 'center' }}>
+          {activationProgress.phase === 'confirmed' ? 'Workspace verified. Opening your profile…' :
+            \`Preparing and verifying your local workspace (\${activationProgress.seconds} seconds). Keep this window open. No creation request is automatically repeated.\`}
+        </p>
+      )}
+      {activationError && (
+        <div role="alert" style={{ maxWidth: 400, textAlign: 'center' }}>
+          <p>{activationError}</p>
+          <p>Your existing data is preserved. This button only checks the existing workspace.</p>
+          <button type="button" disabled={activationChecking} onClick={() => {
+            void checkExistingWorkspace().then(async () => {
+              setIsCurrentUserLoaded(false);
+              await apolloMetadataClient?.refetchQueries({ include: [FIND_MANY_OBJECT_METADATA_ITEMS] });
+            }).catch((error) => enqueueSnackBar(error?.message ?? 'Workspace check failed.', { variant: SnackBarVariant.Error }));
+          }}>Check existing workspace</button>
+        </div>
+      )}`],
   ]);
   edit('modules/ui/layout/modal/components/Modal.tsx', [
     ['export type ModalProps = React.PropsWithChildren & {\n', 'export type ModalProps = React.PropsWithChildren & {\n  ariaLabel?: string;\n'],

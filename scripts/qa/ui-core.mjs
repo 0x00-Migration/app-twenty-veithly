@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { installedDomWindow } from './os-dom-window.mjs';
 
 assert.equal(execFileSync('acdev', ['--version'], { encoding: 'utf8' }).split('\n')[0], '1.2.3');
 const skill = execFileSync('acdev', ['skills', 'path'], { encoding: 'utf8' }).trim();
@@ -12,6 +13,7 @@ const round = Number(process.env.QA_ROUND ?? 2);
 assert.ok([1, 2].includes(round));
 const verifyOnly = process.argv.includes('--verify-only');
 const resumeAfterDrag = process.argv.includes('--resume-after-drag');
+const resumeAfterCompany = process.argv.includes('--resume-after-company');
 const screenshots = process.env.QA_SCREENSHOTS === '1';
 const output = resolve(process.env.QA_OUTPUT ?? '/tmp/twenty-ui-evidence');
 await mkdir(output, { recursive: true, mode: 0o700 });
@@ -25,8 +27,10 @@ const fieldName = `QA ${tag}Source Note ${round}`;
 const suffix = round === 1 ? '' : ' 2';
 const csvNames = [`QA CSV ${tag}Harbor Studio${suffix}`, `QA CSV ${tag}Cliff Workshop${suffix}`];
 const guest = process.env.QA_SESSION === 'vm';
-const session = await Acde.attach({ session: guest ? 'vm' : undefined, cwd: process.cwd(), timeout: 30000 });
-const app = session.window(process.env.QA_APP_ID ?? 'twenty');
+const domInput = guest && process.env.QA_INPUT_SURFACE === 'desktop';
+const session = await Acde.attach({ session: guest ? 'vm' : undefined, cwd: process.cwd(), timeout: domInput ? 120000 : 30000 });
+const app = domInput ? installedDomWindow({ session, appId: process.env.QA_APP_ID ?? 'twenty' }) : session.window(process.env.QA_APP_ID ?? 'twenty');
+const uiTimeout = domInput ? 180000 : 30000;
 const role = (kind, name) => app.getByRole(kind, { name, exact: true });
 const button = name => role('button', name);
 const link = name => role('link', name);
@@ -35,7 +39,7 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const phase = value => console.log(`[UI round ${round}] ${value}`);
 const consoleBefore = await session.console({ level: 'errors' });
 const web = await app.web();
-const settle = () => session.waitFor({ kind: 'network-idle', web, quiet: 700 }, 30000);
+const settle = () => session.waitFor({ kind: 'network-idle', web, quiet: 700 }, uiTimeout);
 
 async function evidence(name) {
   await writeFile(join(output, `${name}-${round}.txt`), await app.snapshot());
@@ -63,7 +67,7 @@ async function openRecord(name) {
   else await target.click();
   // Detail sections may preserve their scroll position; the window title is a
   // visible route-level signal even when the editable name is above the fold.
-  const deadline = Date.now() + 30000;
+  const deadline = Date.now() + uiTimeout;
   while (Date.now() < deadline) {
     if ((await app.info()).title?.includes(name)) { await settle(); return; }
     await delay(250);
@@ -78,14 +82,14 @@ async function selectRelation(label, name) {
   await settle();
   await role('clickable', `Q ${name}`).click();
   await settle();
-  await link(`Q ${name}`).waitFor({ timeout: 30000 });
+  await link(`Q ${name}`).waitFor({ timeout: uiTimeout });
 }
 async function createNamed(section, name) {
   await navigate(section);
   if (section === 'Opportunities') {
     // The workspace remembers its last view. A Kanban Add opens a stage menu,
     // not the table's Name editor; choose the real All view explicitly.
-    await link('All').waitFor({ timeout: 30000 });
+    await link('All').waitFor({ timeout: uiTimeout });
     await link('All').click();
   }
   await button('Add').click();
@@ -98,7 +102,11 @@ try {
   if (!verifyOnly) {
     if (!resumeAfterDrag) {
     phase('create company, person and opportunity through upstream editors');
-    await createNamed('Companies', company);
+    if (resumeAfterCompany) {
+      phase('resume after the retained company creation; do not create another company');
+      await navigate('Companies');
+      await openRecord(company);
+    } else await createNamed('Companies', company);
     await navigate('People');
     await button('Add').click();
     const first = app.getByRole('textbox', { name: /irst name/i });
@@ -118,7 +126,7 @@ try {
     await navigate('By Stage');
     const card = app.getByRole('button', { name: new RegExp(opportunity) });
     await card.waitFor({ timeout: 60000 });
-    await session.waitFor({ kind: 'network-idle', web: await app.web(), quiet: 700 }, 30000);
+    await session.waitFor({ kind: 'network-idle', web: await app.web(), quiet: 700 }, uiTimeout);
     const destination = role('region', 'Meeting stage');
     const from = await card.evaluate(element => {
       const rect = element.getBoundingClientRect();
@@ -144,13 +152,13 @@ try {
     await app.mouse.move(to.x, to.y, { steps: 25 });
     await delay(1000);
     await app.mouse.up();
-    await role('region', 'Meeting stage').getByRole('button', { name: new RegExp(opportunity) }).waitFor({ timeout: 30000 });
+    await role('region', 'Meeting stage').getByRole('button', { name: new RegExp(opportunity) }).waitFor({ timeout: uiTimeout });
     await evidence('ui-board');
     } else {
       phase('resume after the recorded pointer drag; do not recreate existing records');
       await navigate('Opportunities');
       await navigate('By Stage');
-      await role('region', 'Meeting stage').getByRole('button', { name: new RegExp(opportunity) }).waitFor({ timeout: 30000 });
+      await role('region', 'Meeting stage').getByRole('button', { name: new RegExp(opportunity) }).waitFor({ timeout: uiTimeout });
     }
     await openRecord(opportunity);
     await role('heading', 'Meeting').waitFor();
@@ -257,7 +265,7 @@ try {
   const consoleAfter = await session.console({ level: 'errors', since: consoleBefore.next });
   await writeFile(join(output, `core-${round}-console.json`), JSON.stringify(consoleAfter, null, 2));
   assert.equal(consoleAfter.entries.length, 0, 'The core workflow produced new console errors; inspect retained evidence.');
-  console.log(`PASS real-window core ${caseTag ? `${caseTag} ` : ''}round ${round}${verifyOnly ? ' persisted state' : ''}${resumeAfterDrag ? ' (resumed after recorded drag)' : ''}; no new console errors; semantic evidence saved; screenshot assertions ${screenshots ? 'enabled' : 'not run'}.`);
+  console.log(`PASS real-window core ${caseTag ? `${caseTag} ` : ''}round ${round}${verifyOnly ? ' persisted state' : ''}${resumeAfterDrag ? ' (resumed after recorded drag)' : ''}${resumeAfterCompany ? ' (resumed after recorded company creation)' : ''}; no new console errors; ${domInput ? 'read-only DOM and official desktop-input evidence, not a system semantic-tree test' : 'semantic evidence saved'}; screenshot assertions ${screenshots ? 'enabled' : 'not run'}.`);
 } catch (error) {
   await app.mouse.up().catch(() => {});
   await writeFile(join(output, `core-${round}-failure.txt`), await app.snapshot()).catch(() => {});

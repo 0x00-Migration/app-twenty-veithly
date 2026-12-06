@@ -1,5 +1,24 @@
 # Migration work log
 
+## Installed activation follow-up — 2026-12-06
+
+The documented SDK desktop input path now works with observed window geometry;
+the earlier QMP/hardware route was not retried. The existing synthetic account
+really registered and its workspace became ACTIVE, but the old 120-second proxy
+deadline lost the activation response. A whole-app reload and native profile /
+skip controls reached Companies. This remains a failed seamless first run.
+
+The correction submits once, shows bounded elapsed feedback, confirms the same
+workspace through reads only, and labels only activation for the longer private
+request budget. All 47 units, actual compiled Apollo transport checks, real
+frontend/backend compilation, Linux 1.2.3 package audit and the complete package
+API/worker/persistence suite passed. New-revision hosted clean build, native UI
+and fresh installed-user checks remain separate. See
+[WORKSPACE-ACTIVATION](evidence/WORKSPACE-ACTIVATION.md).
+
+Remote documentation checkpoint 20c2727 and its exact hosted run 47609590279
+completed successfully before these application changes.
+
 ## Published artifact follow-up — 2026-12-05
 
 The actual `2177a16` GitHub artifact was downloaded, checked against the hosted

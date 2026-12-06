@@ -12,6 +12,7 @@ import { createStartPage } from './src/start-page.mjs';
 import { responseHeaders, sendBody } from './src/http-response.mjs';
 import { startupDeadline } from './src/startup-deadline.mjs';
 import { childRuntimeArguments } from './src/child-runtime.mjs';
+import { localRequestBudget } from './src/request-budget.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const mode = process.argv[2] ?? 'supervisor';
@@ -103,7 +104,7 @@ async function supervise() {
         upstream.pipe(res);
       }
     });
-    proxy.setTimeout(120000, () => proxy.destroy(new Error('Upstream request timed out.')));
+    proxy.setTimeout(localRequestBudget(req), () => proxy.destroy(new Error('Upstream request timed out.')));
     proxy.on('error', error => {
       log(`[proxy] ${error.message}`);
       if (!res.headersSent) sendBody(res, 502, JSON.stringify({ error: 'LOCAL_SERVICE_UNAVAILABLE' }), { 'Content-Type': 'application/json' });
