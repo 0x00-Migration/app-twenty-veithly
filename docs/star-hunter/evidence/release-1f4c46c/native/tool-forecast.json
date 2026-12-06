@@ -1,0 +1,37 @@
+{
+  "workspaceId": "13e2ec0e-0005-482d-b033-fea090bdee49",
+  "capturedAt": "2026-12-06T05:51:29.229Z",
+  "assumptions": {
+    "NEW": 10,
+    "SCREENING": 25,
+    "MEETING": 60,
+    "PROPOSAL": 75,
+    "CUSTOMER": 100
+  },
+  "currencies": [
+    {
+      "code": "EUR",
+      "count": 1,
+      "totalMicros": "80000000",
+      "weightedMicros": "60000000"
+    },
+    {
+      "code": "USD",
+      "count": 1,
+      "totalMicros": "120000000",
+      "weightedMicros": "72000000"
+    }
+  ],
+  "excluded": [
+    {
+      "id": "018ec95c-110f-4ae4-97f1-67ecfa47f39a",
+      "name": "QA Release Renewal 1",
+      "reason": "Missing/invalid amount, currency or non-standard stage"
+    },
+    {
+      "id": "e04fd884-cad8-4314-b58c-d8ac73da6154",
+      "name": "QA Release Renewal 2",
+      "reason": "Missing/invalid amount, currency or non-standard stage"
+    }
+  ]
+}

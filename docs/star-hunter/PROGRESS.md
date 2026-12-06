@@ -1,5 +1,22 @@
 # Migration work log
 
+## Native readiness and resource hardening — 2026-12-06
+
+The previously uncollected native readiness unit run and telemetry package suite
+both exited 0. Further inspection identified eager DOM/image and SQL-highlighting
+graphs. Their original implementations now load when used, with actual security,
+image, email and logger regressions. The combined local build/package command
+exited 0; **52 unit tests** passed. Import-only RSS samples improved by roughly
+52 MiB per process, not a whole-app compliance claim. See
+[NATIVE-RECOVERY](evidence/NATIVE-RECOVERY.md).
+
+The exact `1f4c46c` hosted CI and complete paired native workflow had already
+passed; [its evidence is now indexed](evidence/release-1f4c46c/README.md).
+The new production input changes require their own native/installed verification.
+The existing older-OS application and private services were closed normally;
+the fixture was paused only during local compilation, without altering data or
+the installed system's resource/sandbox policy.
+
 ## Installed activation follow-up — 2026-12-06
 
 The documented SDK desktop input path now works with observed window geometry;

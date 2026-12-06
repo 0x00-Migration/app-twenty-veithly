@@ -95,7 +95,77 @@ export function patchRuntime(root) {
   edit('instrument.ts', [
     ["import { nodeProfilingIntegration } from '@sentry/profiling-node';\n", ''],
     ['      nodeProfilingIntegration(),\n', ''],
+    ["import * as Sentry from '@sentry/nestjs';\n", ''],
+    ['if (process.env.EXCEPTION_HANDLER_DRIVER === ExceptionHandlerDriver.Sentry) {',
+      "if (process.env.EXCEPTION_HANDLER_DRIVER === ExceptionHandlerDriver.Sentry) {\n  const Sentry = require('@sentry/nestjs') as typeof import('@sentry/nestjs');"],
   ]);
+  // The shipped local application uses the genuine console exception driver.
+  // Do not load all remote telemetry instrumentations in both API and worker
+  // when Sentry was not selected. Explicit Sentry selection still loads the
+  // same real SDK, decorator wrapper and GraphQL plugin; no errors are hidden.
+  edit('app.module.ts', [
+    ["import { SentryModule } from '@sentry/nestjs/setup';\n", ''],
+    ['    SentryModule.forRoot(),',
+      "    ...(process.env.EXCEPTION_HANDLER_DRIVER === 'sentry' ? [require('@sentry/nestjs/setup').SentryModule.forRoot()] : []),"],
+  ]);
+  edit('engine/core-modules/cron/sentry-cron-monitor.decorator.ts', [
+    ["import * as Sentry from '@sentry/node';\n", ''],
+    ['    descriptor.value = async function (...args: any[]) {',
+      "    descriptor.value = async function (...args: any[]) {\n      if (process.env.EXCEPTION_HANDLER_DRIVER !== 'sentry') return await originalMethod.apply(this, args);\n      const Sentry = require('@sentry/node') as typeof import('@sentry/node');"],
+  ]);
+  edit('engine/api/graphql/graphql-config/graphql-config.service.ts', [
+    ["import * as Sentry from '@sentry/node';\n", ''],
+    ["import { useSentryTracing } from 'src/engine/core-modules/exception-handler/hooks/use-sentry-tracing';\n", ''],
+    ['    if (Sentry.isInitialized()) {\n      plugins.push(useSentryTracing());\n    }',
+      "    if (process.env.EXCEPTION_HANDLER_DRIVER === 'sentry' && require('@sentry/node').isInitialized()) {\n      plugins.push(require('src/engine/core-modules/exception-handler/hooks/use-sentry-tracing').useSentryTracing());\n    }"],
+  ]);
+  edit('engine/core-modules/exception-handler/exception-handler.module.ts', [
+    ["import { ExceptionHandlerSentryDriver } from 'src/engine/core-modules/exception-handler/drivers/sentry.driver';\n", ''],
+    ['new ExceptionHandlerSentryDriver()', "new (require('src/engine/core-modules/exception-handler/drivers/sentry.driver').ExceptionHandlerSentryDriver)()"],
+    ['new ExceptionHandlerSentryDriver()', "new (require('src/engine/core-modules/exception-handler/drivers/sentry.driver').ExceptionHandlerSentryDriver)()"],
+  ]);
+  // Keep the original sanitizers, but load their full DOM only when processing
+  // SVG uploads or outgoing mail. Ordinary CRM startup needs neither graph.
+  for (const file of [
+    'engine/core-modules/file/file-upload/services/file-upload.service.ts',
+    'modules/mail-sender/workflow-actions/send-email.workflow-action.ts',
+  ]) {
+    edit(file, [
+      ["import DOMPurify from 'dompurify';\n", ''],
+      ["import { JSDOM } from 'jsdom';\n", ''],
+      ["      const window = new JSDOM('').window;",
+        "      const { JSDOM } = require('jsdom') as typeof import('jsdom');\n      const DOMPurify = require('dompurify') as typeof import('dompurify').default;\n      const window = new JSDOM('').window;"],
+    ]);
+  }
+  edit('engine/core-modules/file/file-upload/services/file-upload.service.ts', [
+    ["import sharp from 'sharp';\n", ''],
+    ['    const images = await Promise.all(',
+      "    const sharp = require('sharp') as typeof import('sharp');\n    const images = await Promise.all("],
+  ]);
+  // @react-email/components eagerly re-exports optional code/markdown tooling.
+  // Import the exact same locked component implementations via their packages.
+  edit('engine/core-modules/auth/services/auth.service.ts', [
+    ["import { render } from '@react-email/components';", "import { render } from '@react-email/render';"],
+  ]);
+  for (const [file, names] of [
+    ['components/BaseEmail.tsx', ['Container', 'Html']],
+    ['components/BaseHead.tsx', ['Font', 'Head']],
+    ['components/Logo.tsx', ['Img']],
+    ['components/Title.tsx', ['Heading']],
+    ['components/SubTitle.tsx', ['Heading']],
+    ['components/HighlightedContainer.tsx', ['Container']],
+    ['components/Link.tsx', ['Link as EmailLink']],
+    ['components/WhatIsTwenty.tsx', ['Column', 'Row']],
+    ['emails/delete-inactive-workspaces.email.tsx', ['Column', 'Row', 'Section']],
+    ['emails/send-invite-link.email.tsx', ['Img']],
+  ]) {
+    const path = join(root, 'packages/twenty-emails/src', file);
+    const source = readFileSync(path, 'utf8');
+    const before = `import { ${names.join(', ')} } from '@react-email/components';`;
+    assert.equal(source.split(before).length, 2, `Unexpected email import context: ${file}`);
+    const after = names.map(name => `import { ${name} } from '@react-email/${name.split(' ')[0].toLowerCase()}';`).join('\n');
+    writeFileSync(path, source.replace(before, after));
+  }
   edit('engine/core-modules/redis-client/redis-client.service.ts', [
     ['this.redisClient = new IORedis(redisUrl);', "this.redisClient = redisUrl.startsWith('/')\n        ? new IORedis({ path: redisUrl, maxRetriesPerRequest: null })\n        : new IORedis(redisUrl, { maxRetriesPerRequest: null });"],
   ]);

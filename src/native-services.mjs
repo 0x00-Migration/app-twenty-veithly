@@ -87,16 +87,37 @@ export class NativeServices {
     } finally { cancel(); }
   }
 
-  async ready(name, probe, timeout = 30000) {
-    const deadline = Date.now() + timeout;
+  async ready(name, probe, timeout = STARTUP_TIMEOUT_MS) {
+    if (!Number.isSafeInteger(timeout) || timeout <= 0 || timeout > STARTUP_TIMEOUT_MS) throw new RangeError('Native readiness wait must be positive and bounded.');
     let lastError;
-    while (!this.stopping && Date.now() < deadline) {
+    let expired = false, rejectTimeout;
+    const timedOut = new Promise((_, reject) => { rejectTimeout = reject; });
+    const failure = () => new Error(`${name} did not become ready: ${lastError?.message ?? 'startup cancelled or deadline reached'}; existing data was preserved.`);
+    const label = name === 'postgres' ? 'PostgreSQL' : name === 'redis' ? 'Redis' : name;
+    const cancel = this.deadline({ timeoutMs: timeout,
+      onTimeout: () => { expired = true; rejectTimeout(failure()); },
+      onWaiting: seconds => {
+        if (!this.stopping && !expired) this.onProgress(`正在等待本地 ${label} 就绪（已等待 ${seconds} 秒，仍在检查实际服务）`);
+      },
+    });
+    const checkChild = () => {
       const state = this.children.get(name);
       if (!state || state.exited || state.error) throw state?.error ?? new Error(`${name} exited before readiness.`);
-      try { await probe(); return; } catch (error) { lastError = error; }
-      await sleep(150);
-    }
-    throw new Error(`${name} did not become ready: ${lastError?.message ?? 'startup cancelled'}`);
+    };
+    const inspect = async () => {
+      while (!this.stopping && !expired) {
+        checkChild();
+        let success = false;
+        try { await probe(); success = true; } catch (error) { lastError = error; }
+        if (this.stopping || expired) throw failure();
+        checkChild();
+        if (success) return;
+        await sleep(150);
+      }
+      throw failure();
+    };
+    try { await Promise.race([inspect(), timedOut]); }
+    finally { cancel(); }
   }
 
   async sql(sql, database = 'default') {
@@ -160,7 +181,7 @@ export class NativeServices {
       '-c', 'shared_buffers=32MB', '-c', 'max_connections=60',
     ], this.env('pg'), true);
     await this.ready('postgres', () => this.command('pg-isready', join(p.pgBin, 'pg_isready'),
-      ['-h', p.socketDir, '-U', 'twenty', '-d', 'postgres'], this.env('pg'), 3000));
+      ['-h', p.socketDir, '-U', 'twenty', '-d', 'postgres', '-t', '10'], this.env('pg'), 15000));
     if (await this.sql("SELECT 1 FROM pg_database WHERE datname = 'default'", 'postgres') !== '1') {
       await this.sql('CREATE DATABASE "default" OWNER twenty', 'postgres');
     }

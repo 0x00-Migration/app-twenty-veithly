@@ -3,6 +3,20 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export function patchDependency(path, pkg) {
+  if (pkg.name === 'typeorm') {
+    assert.equal(pkg.version, '0.3.20', 'Re-audit deferred SQL highlighting after a TypeORM version change.');
+    const file = join(path, 'platform', 'PlatformTools.js');
+    const source = readFileSync(file, 'utf8');
+    const eager = 'const cli_highlight_1 = require("cli-highlight");\n';
+    assert.equal(source.split(eager).length, 2, 'Unexpected TypeORM highlighter import.');
+    let changed = source.replace(eager, '');
+    for (const method of ['    static highlightSql(sql) {', '    static highlightJson(json) {']) {
+      assert.equal(changed.split(method).length, 2, 'Unexpected TypeORM formatting method.');
+      changed = changed.replace(method, method + '\n        const cli_highlight_1 = require("cli-highlight");');
+    }
+    writeFileSync(file, changed);
+    return ['patches/dependencies.mjs: load original SQL/JSON highlighter only when formatting logs'];
+  }
   if (pkg.name !== '@whatwg-node/server') return [];
   assert.equal(pkg.version, '0.9.46', 'Re-audit the Request proxy patch after an upstream version change.');
   for (const format of ['cjs', 'esm']) {

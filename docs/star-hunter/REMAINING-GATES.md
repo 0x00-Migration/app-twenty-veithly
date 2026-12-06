@@ -2,6 +2,13 @@
 
 ## 2026-12-06 update
 
+The `1f4c46c` hosted rebuild and complete paired native suite have now passed;
+[archived evidence](evidence/release-1f4c46c/README.md). Its separate old-OS
+restart exposed a too-short native database probe. The subsequent bounded
+recovery/optional-module correction has passed **52 units and a complete actual
+package suite**, but needs its own native and installed verification. See
+[specific correction and diagnostic boundaries](evidence/NATIVE-RECOVERY.md).
+
 Official SDK desktop pointer/text input now reaches the installed application;
 no blocked hardware-input method was retried. Real signup/profile and one saved
 company have been observed. The next blocking defect was an actual 120-second

@@ -1,0 +1,16 @@
+{
+  "sourceCommit": "1f4c46c2ee1c142d1f2c7ce2f1506850b67876b9",
+  "nativeSuiteExit": 0,
+  "containerState": "exit=0 running=false OOMKilled=false",
+  "counts": {
+    "ready": 3,
+    "postgresShutdown": 3,
+    "redisExit": 3
+  },
+  "rawRuntimeLogSha256": "3aad5892d5314d1a9a54c7c4a136b8ce2154e071b3fa6cc08ea0440e45652ac6",
+  "localBuildExit": 0,
+  "localBuildLogSha256": "c6f1df0927d121851e7f1e4fe0f7b2ddcb4a8e6dacf8077a7473b78a91fde29d",
+  "sourceBuildMode": "local immutable-dependency reuse; independently rebuilt by hosted CI",
+  "screenshotAssertionsRun": false,
+  "systemAgentApprovalVerified": false
+}

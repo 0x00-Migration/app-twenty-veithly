@@ -12,6 +12,22 @@ import { createWorkerTimelineFixture, waitForWorkerTimeline } from './test-worke
 
 const backend = resolve('.acde/backend');
 const requirePayload = createRequire(join(backend, 'vendor/twenty/twenty.cjs'));
+const loadedHighlighter = () => Object.keys(requirePayload.cache).some(path => path.includes('/node_modules/cli-highlight/'));
+assert.equal(loadedHighlighter(), false);
+const { PlatformTools } = requirePayload(join(dirname(requirePayload.resolve('typeorm')), 'platform/PlatformTools.js'));
+assert.equal(loadedHighlighter(), false, 'Core database utilities must not eagerly load the optional logging formatter.');
+const stripColor = value => value.replace(/\x1b\[[0-9;]*m/g, '');
+const sqlExample = "SELECT 'café 海港' AS note;";
+assert.equal(stripColor(PlatformTools.highlightSql(sqlExample)), sqlExample);
+assert.equal(stripColor(PlatformTools.highlightJson('{"safe":"海港"}')), '{"safe":"海港"}');
+assert.equal(loadedHighlighter(), true, 'Explicit formatting must still call the real highlighter.');
+const oldLog = console.log, logged = [];
+try {
+  console.log = (...args) => logged.push(args);
+  PlatformTools.logError('Synthetic SQL error', 'original diagnostic');
+} finally { console.log = oldLog; }
+assert.ok(logged.some(args => args.includes('original diagnostic')), 'Actual SQL diagnostics must not be suppressed.');
+console.log('PASS actual packaged TypeORM: no eager highlighter, original Unicode SQL/JSON formatting and visible errors retained.');
 const sharp = requirePayload('sharp');
 const image = await sharp({ create: { width: 2, height: 2, channels: 4, background: '#ffffff' } }).png().toBuffer();
 assert.equal(image.readUInt32BE(0), 0x89504e47, 'Packaged sharp/libvips must work without host libraries.');

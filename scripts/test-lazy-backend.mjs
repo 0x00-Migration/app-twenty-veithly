@@ -12,6 +12,39 @@ const base = resolve('build/upstream/packages/twenty-server/dist/src/engine/core
 process.env.TWENTY_ASSET_DIR = resolve('vendor/twenty/assets');
 const loaded = name => Object.keys(require.cache).some(path => path.includes(`/node_modules/${name}/`));
 try {
+  process.env.EXCEPTION_HANDLER_DRIVER = 'console';
+  assert.equal(loaded('@sentry/node'), false);
+  assert.equal(loaded('@sentry/nestjs'), false);
+  const { ExceptionHandlerModule } = require(resolve(base, 'exception-handler/exception-handler.module.js'));
+  const { EXCEPTION_HANDLER_DRIVER } = require(resolve(base, 'exception-handler/exception-handler.constants.js'));
+  const localErrors = ExceptionHandlerModule.forRoot({ type: 'console' }).providers.find(provider => provider.provide === EXCEPTION_HANDLER_DRIVER)?.useValue;
+  assert.equal(localErrors.constructor.name, 'ExceptionHandlerConsoleDriver');
+  const diagnostic = new Error('Synthetic visible console failure');
+  const output = [];
+  const original = { group: console.group, groupEnd: console.groupEnd, info: console.info, error: console.error };
+  try {
+    for (const name of Object.keys(original)) console[name] = (...args) => output.push({ method: name, args });
+    assert.deepEqual(localErrors.captureExceptions([diagnostic]), []);
+  } finally { Object.assign(console, original); }
+  assert.ok(output.some(entry => entry.method === 'error' && entry.args[0][0] === diagnostic), 'Live console failures must not be suppressed by lazy telemetry.');
+  const { SentryCronMonitor } = require(resolve(base, 'cron/sentry-cron-monitor.decorator.js'));
+  const calls = [];
+  const context = { name: 'synthetic-context' };
+  const descriptor = { value: async function (value) { calls.push([this.name, value]); return value + 1; } };
+  SentryCronMonitor('synthetic-unselected-monitor', '* * * * *')({}, 'method', descriptor);
+  assert.equal(await descriptor.value.call(context, 4), 5);
+  assert.deepEqual(calls, [['synthetic-context', 4]]);
+  const originalFailure = new Error('Synthetic real job failure');
+  const failed = { value: async () => { throw originalFailure; } };
+  SentryCronMonitor('synthetic-failing-monitor', '* * * * *')({}, 'method', failed);
+  await assert.rejects(() => failed.value(), error => error === originalFailure);
+  assert.equal(loaded('@sentry/node'), false, 'Unselected telemetry must not load its instrumentation SDK.');
+  assert.equal(loaded('@sentry/nestjs'), false);
+  const selectedSentry = ExceptionHandlerModule.forRoot({ type: 'sentry' }).providers.find(provider => provider.provide === EXCEPTION_HANDLER_DRIVER)?.useValue;
+  assert.equal(selectedSentry.constructor.name, 'ExceptionHandlerSentryDriver');
+  assert.equal(loaded('@sentry/node'), true, 'Explicitly selected telemetry must still use the real SDK.');
+  assert.equal(typeof selectedSentry.captureExceptions, 'function');
+  console.log('PASS actual exception/cron providers: console leaves remote telemetry unloaded, original job results and errors preserved, explicit Sentry selection loads the genuine SDK; no network requests.');
   for (const name of ['@aws-sdk/client-s3', '@aws-sdk/client-lambda', '@aws-sdk/credential-providers', '@langchain/openai', 'langfuse-langchain']) assert.equal(loaded(name), false);
   const { FileStorageModule } = require(resolve(base, 'file-storage/file-storage.module.js'));
   const { ServerlessModule } = require(resolve(base, 'serverless/serverless.module.js'));
