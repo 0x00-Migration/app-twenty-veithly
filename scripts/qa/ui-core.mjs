@@ -208,6 +208,10 @@ try {
     await link('Text').click();
     await text('Field name').fill(fieldName);
     await button('Save').click();
+    // The installed renderer retains the field-list scroll position and the
+    // new field sorts below the viewport. Search through the real UI after
+    // returning to the list; waiting on an offscreen link is not a save test.
+    if (domInput) await text('Search a field...').fill(fieldName);
     await app.getByRole('link', { name: `${fieldName} Custom Text`, exact: true }).waitFor({ timeout: 60000 });
     } else {
       phase('resume after the observed custom TEXT field creation; earlier records, drag and field creation are not repeated');

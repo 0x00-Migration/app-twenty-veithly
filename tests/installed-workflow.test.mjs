@@ -40,6 +40,7 @@ test('fresh installed harness keeps both UI rounds, real lifecycle proofs and sc
   const network = core.slice(core.indexOf('if (network) await writeFile'), core.indexOf('await writeFile(join(output, `core-${round}-failure-${Date.now()}'));
   assert.match(network, /new URL\(e\.url, 'http:\/\/acde\.local'\)\.pathname/);
   assert.doesNotMatch(network, /headers|requestBody|responseBody|cookies|authorization/);
+  assert.match(core, /await button\('Save'\)\.click\(\);[\s\S]*?if \(domInput\) await text\('Search a field\.\.\.'\)\.fill\(fieldName\);/);
 });
 test('installed resource sampler refuses altered limits or nonzero/missing OOM evidence', () => {
   const script = read('scripts/qa/os-resources.sh');

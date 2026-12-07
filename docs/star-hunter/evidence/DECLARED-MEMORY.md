@@ -37,3 +37,18 @@ Source: the fixed SDK's `references/reference/config.md` (`heapMb`, default 256,
 minimum 32), also reflected in the [official configuration reference](https://docs.dopame.ai/zh/reference/config/).
 The app's CLI/SDK/paired runtime remains exactly 1.2.3; the separately versioned
 official system fixture retains its original identity and hashes.
+
+## First declared-budget installed result
+
+Application `8a115c8` passed hosted build `47855331706`. Installed run
+`47856569124` then verified the real 2 GiB hard limit and 1,932,734,464-byte
+high watermark, with zero high/max/OOM events in the retained sample. The
+sampled peak was 1,366,786,048 bytes. Signup, linked records, pointer dragging
+and actual custom-field creation completed. The final page was the correct
+field list and contained the exact `QA Installed Source Note 1 / Custom / Text`.
+
+That whole run still **failed**: its observer waited for a below-viewport field
+link rather than using the visible list search. The next QA revision uses the
+page's real `Search a field...` input after Save returns, without issuing another
+Save or metadata mutation. The first installed run and its failure remain
+evidence, not an uninterrupted full-round pass.
