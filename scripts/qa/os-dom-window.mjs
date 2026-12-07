@@ -3,6 +3,7 @@
 // approval test. No DOM click(), value assignment, storage seeding or CRM writes.
 import assert from 'node:assert/strict';
 import { installedInput } from './os-native-input.mjs';
+import { waitForInputSettlement } from './input-settlement.mjs';
 
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const encodeName = value => value instanceof RegExp ? { pattern: value.source, flags: value.flags.replace(/[gy]/g, '') } : value;
@@ -172,6 +173,8 @@ export function installedDomWindow({ session, appId = 'twenty', web = 'twenty#1'
       await send([{ type: 'keydown', key: 'Control' }, { type: 'keydown', key: 'a' },
         { type: 'keyup', key: 'a' }, { type: 'keyup', key: 'Control' }, { type: 'text', text: value }]);
       await wait(() => this.evaluate((e, expected) => e.value === expected, value), 'native textbox value');
+      await waitForInputSettlement(() => this.evaluate((e, expected) =>
+        e.value === expected && e === document.activeElement, value));
     }
     async press(chord) {
       if (!(await this.evaluate(e => e === document.activeElement || e.contains(document.activeElement)))) await this.click();

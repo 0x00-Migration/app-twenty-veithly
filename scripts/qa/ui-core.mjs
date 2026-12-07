@@ -99,6 +99,12 @@ async function createNamed(section, name) {
   }
   await button('Add').click();
   await text('Name').fill(name);
+  if (domInput) await writeFile(join(output, `create-${section.toLowerCase()}-${round}-input.json`),
+    JSON.stringify(await text('Name').evaluate((e, expected) => ({
+      valueMatchesExpected: e.value === expected, focused: e === document.activeElement,
+      placeholder: e.getAttribute('placeholder'), valueAttributeMatches: e.getAttribute('value') === expected,
+      tag: e.tagName, connected: e.isConnected,
+    }), name), null, 2), { flag: 'wx' });
   await text('Name').press('Enter');
   await openRecord(name);
 }
@@ -309,6 +315,20 @@ try {
   console.log(`PASS real-window core ${caseTag ? `${caseTag} ` : ''}round ${round}${verifyOnly ? ' persisted state' : ''}${resumeAfterDrag ? ' (resumed after recorded drag)' : ''}${resumeAfterCompany ? ' (resumed after recorded company creation)' : ''}${resumeAfterField ? ' (resumed after confirmed field creation; not an uninterrupted round)' : ''}; no new console errors; ${domInput ? 'read-only DOM and official desktop-input evidence, not a system semantic-tree test' : 'semantic evidence saved'}; screenshot assertions ${screenshots ? 'enabled' : 'not run'}.`);
 } catch (error) {
   await app.mouse.up().catch(() => {});
+  const errors = await session.console({ level: 'errors', since: consoleBefore.next }).catch(() => null);
+  if (errors) await writeFile(join(output, `core-${round}-failure-console.json`), JSON.stringify({
+    dropped: errors.dropped, entries: errors.entries.map(e => ({ level: e.level,
+      text: String(e.text ?? e.message ?? '').replace(/Bearer\s+\S+/gi, 'Bearer [redacted]')
+        .replace(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, '[redacted JWT]'),
+    })),
+  }, null, 2)).catch(() => {});
+  const network = await session.network({ web, limit: 100 }).catch(() => null);
+  if (network) await writeFile(join(output, `core-${round}-failure-network-summary.json`), JSON.stringify({
+    dropped: network.dropped, entries: network.entries.map(e => ({
+      method: e.method, path: typeof e.url === 'string' ? new URL(e.url, 'http://acde.local').pathname : null,
+      status: e.status, duration: e.duration, failed: e.failed,
+    })),
+  }, null, 2)).catch(() => {});
   await writeFile(join(output, `core-${round}-failure-${Date.now()}.txt`), await app.snapshot(), { flag: 'wx' }).catch(() => {});
   if (screenshots) await session.screen({ path: join(output, `core-${round}-failure.png`) }).catch(() => {});
   throw error;

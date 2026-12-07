@@ -39,7 +39,7 @@ finish() {
   for name in workspace-created.txt record-routes-1.json record-routes-2.json core-1-console.json core-2-console.json ui-company-1.txt ui-company-2.txt ui-board-1.txt ui-board-2.txt ui-relationships-1.txt ui-relationships-2.txt ui-csv-mapping-1.txt ui-csv-mapping-2.txt ui-csv-result-1.txt ui-csv-result-2.txt ui-restored-opportunity-1.txt ui-restored-opportunity-2.txt ui-restored-settings-1.txt ui-drag-before-1.json ui-drag-hover-1.json ui-drag-released-1.json ui-drag-before-2.json ui-drag-hover-2.json ui-drag-released-2.json; do
     test ! -f "$QA_OUTPUT/$name" || cp "$QA_OUTPUT/$name" "$QA_PUBLIC_OUTPUT/$name"
   done
-  for file in "$QA_OUTPUT"/core-[12]-failure-*.txt; do
+  for file in "$QA_OUTPUT"/core-[12]-failure-*.txt "$QA_OUTPUT"/core-[12]-failure-console.json "$QA_OUTPUT"/core-[12]-failure-network-summary.json "$QA_OUTPUT"/create-companies-[12]-input.json "$QA_OUTPUT"/create-opportunities-[12]-input.json; do
     test ! -f "$file" || cp "$file" "$QA_PUBLIC_OUTPUT/"
   done
   # Read only service-state lines, never requests, tokens or the whole journal.

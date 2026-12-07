@@ -33,7 +33,13 @@ test('fresh installed harness keeps both UI rounds, real lifecycle proofs and sc
   assert.doesNotMatch(script, /--fresh|--acdes-bin|--pkgs|chmod 777|memory\.max.*>/);
   const workflow = read('.github/workflows/installed-qa.yml');
   assert.doesNotMatch(workflow.split('path: |').at(-1), /QA_PRIVATE_OUTPUT|RUNNER_TEMP|credentials|\.qcow2/);
-  assert.doesNotMatch(script.slice(script.indexOf('for name in workspace-created.txt'), script.indexOf('# Read only service-state')), /credentials|password|token|network/);
+  const copied = script.slice(script.indexOf('for name in workspace-created.txt'), script.indexOf('# Read only service-state'));
+  assert.doesNotMatch(copied, /credentials|password|token|raw-network|network-trace/);
+  assert.match(copied, /core-\[12\]-failure-network-summary\.json/);
+  const core = read('scripts/qa/ui-core.mjs');
+  const network = core.slice(core.indexOf('if (network) await writeFile'), core.indexOf('await writeFile(join(output, `core-${round}-failure-${Date.now()}'));
+  assert.match(network, /new URL\(e\.url, 'http:\/\/acde\.local'\)\.pathname/);
+  assert.doesNotMatch(network, /headers|requestBody|responseBody|cookies|authorization/);
 });
 test('installed resource sampler refuses altered limits or nonzero/missing OOM evidence', () => {
   const script = read('scripts/qa/os-resources.sh');
