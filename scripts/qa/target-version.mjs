@@ -33,10 +33,14 @@ export function parseToolchain(report, bun) {
 export const GUEST_VERSION_PROBE = `set -eu
 printf 'PLATFORM\t%s\t%s\n' "$(uname -s)" "$(uname -m)"
 acdev --version | while IFS= read -r line; do printf 'TOOLCHAIN\t%s\n' "$line"; done
-printf 'INSTALLED\t%s\n' "$(acdes --version)"
+system_identity=$(stat -Lc '%d:%i' '${SYSTEM_TARGET.systemBinary}')
+system_version=$(acdes --version)
+system_digest=$(sha256sum '${SYSTEM_TARGET.systemBinary}' | cut -d ' ' -f 1)
+[ "$system_identity" = "$(stat -Lc '%d:%i' '${SYSTEM_TARGET.systemBinary}')" ] || exit 1
+printf 'INSTALLED\t%s\n' "$system_version"
 printf 'BUN\t%s\n' "$(bun --version)"
 printf 'PAIRED_SHA256\t%s\n' "$(sha256sum '${SYSTEM_TARGET.pairedBinary}' | cut -d ' ' -f 1)"
-printf 'SYSTEM_SHA256\t%s\n' "$(sha256sum '${SYSTEM_TARGET.systemBinary}' | cut -d ' ' -f 1)"
+printf 'SYSTEM_SHA256\t%s\n' "$system_digest"
 for package in acdev acdes dopame; do printf 'PACKAGE\t%s\n' "$(pacman -Q "$package" 2>/dev/null)"; done
 for file in /proc/[0-9]*/comm; do
   IFS= read -r name < "$file" 2>/dev/null || continue
@@ -44,8 +48,18 @@ for file in /proc/[0-9]*/comm; do
   pid=\${file#/proc/}; pid=\${pid%/comm}
   executable=$(readlink "/proc/$pid/exe") || continue
   case "$executable" in */acdes|*/acdes\\ \\(deleted\\)) ;; *) continue ;; esac
-  version=$("/proc/$pid/exe" --version)
-  digest=$(sha256sum "/proc/$pid/exe" | cut -d ' ' -f 1)
+  live_identity=$(stat -Lc '%d:%i' "/proc/$pid/exe")
+  # Same device/inode means the actual mapped executable is the very file just
+  # hashed. Do not rehash/relaunch it for each process under CPU emulation.
+  # Replaced/deleted binaries have a different identity and are checked afresh.
+  if [ "$live_identity" = "$system_identity" ]; then
+    version=$system_version
+    digest=$system_digest
+  else
+    version=$("/proc/$pid/exe" --version)
+    digest=$(sha256sum "/proc/$pid/exe" | cut -d ' ' -f 1)
+  fi
+  [ "$live_identity" = "$(stat -Lc '%d:%i' "/proc/$pid/exe")" ] || exit 1
   printf 'RUNNING\t%s\t%s\t%s\n' "$pid" "$version" "$digest"
 done`;
 

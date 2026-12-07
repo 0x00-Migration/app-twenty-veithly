@@ -100,6 +100,10 @@ test('preflight is bounded and read-only, and cannot fall back to a legacy targe
   assert.match(GUEST_VERSION_PROBE, /pacman -Q/);
   assert.match(GUEST_VERSION_PROBE, /\/proc\/\$pid\/exe/);
   assert.match(GUEST_VERSION_PROBE, /IFS= read -r name/);
+  assert.match(GUEST_VERSION_PROBE, /if \[ "\$live_identity" = "\$system_identity" \]/,
+    'Only verified identical mapped executables can reuse the same-probe hash/version.');
+  assert.match(GUEST_VERSION_PROBE, /\[ "\$live_identity" = "\$\(stat -Lc '%d:%i' "\/proc\/\$pid\/exe"\)" \] \|\| exit 1/,
+    'A process that changes its executable during observation must fail, not reuse an old identity.');
   assert.doesNotMatch(GUEST_VERSION_PROBE, /name=\$\(cat/,
     'Read process names with the shell builtin rather than spawning a process for every PID under software emulation.');
 });
@@ -115,7 +119,7 @@ test('preflight records the real guest SDK and system without misreporting insta
 });
 
 test('version guard runs before session attachment or native-action dispatch', () => {
-  for (const name of ['os-launcher', 'os-onboarding', 'os-continue-profile', 'ui-onboarding', 'ui-core',
+  for (const name of ['os-launcher', 'os-onboarding', 'os-continue-profile', 'os-lifecycle', 'ui-onboarding', 'ui-core',
     'ui-ensure-login', 'ui-logout', 'ui-tools', 'ui-unicode-csv', 'native-actions', 'prepare-tool-fixtures']) {
     const text = readFileSync(new URL(`../scripts/qa/${name}.mjs`, import.meta.url), 'utf8');
     const guard = text.indexOf('assertAcceptanceTarget({');

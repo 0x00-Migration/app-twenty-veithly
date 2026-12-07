@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+test('installed integration is explicit, exact-version, read-only-permission and KVM-gated', () => {
+  const workflow = read('.github/workflows/installed-qa.yml');
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.doesNotMatch(workflow, /^  (push|pull_request):/m);
+  assert.match(workflow, /contents: read\n  actions: read/);
+  assert.match(workflow, /--version 1\.2\.3 --no-modify-path/);
+  assert.match(workflow, /test -c \/dev\/kvm/);
+  assert.match(workflow, /timeout-minutes: 40/);
+  for (const [, revision] of workflow.matchAll(/uses: [^@\n]+@([^\s\n]+)/g)) assert.match(revision, /^[0-9a-f]{40}$/);
+  assert.match(workflow, /x\.headSha!==process\.env\.QA_PACKAGE_SOURCE/);
+  assert.match(workflow, /x\.conclusion!=="success"/);
+});
+test('fresh installed harness keeps both UI rounds, real lifecycle proofs and scoped evidence', () => {
+  const script = read('scripts/qa/verify-installed-release.sh');
+  assert.match(script, /accelerator: KVM/);
+  assert.match(script, /target-version\.mjs --installed/);
+  assert.match(script, /runuser -u tester/);
+  assert.match(script, /test ! -e.*packages\/twenty/);
+  assert.match(script, /QA_ROUND=1 bun scripts\/qa\/ui-core\.mjs\n/);
+  assert.match(script, /QA_ROUND=2 bun scripts\/qa\/ui-core\.mjs\n/);
+  assert.equal(script.match(/^restart (round2|final)$/gm)?.length, 2);
+  assert.match(script, /assert count == 3/);
+  assert.doesNotMatch(script, /--fresh|--acdes-bin|--pkgs|chmod 777|memory\.max.*>/);
+  const workflow = read('.github/workflows/installed-qa.yml');
+  assert.doesNotMatch(workflow.split('path: |').at(-1), /QA_PRIVATE_OUTPUT|RUNNER_TEMP|credentials|\.qcow2/);
+  assert.doesNotMatch(script.slice(script.indexOf('for name in workspace-created.txt'), script.indexOf('# Read only service-state')), /credentials|password|token|network/);
+});
+test('installed resource sampler refuses altered limits or nonzero/missing OOM evidence', () => {
+  const script = read('scripts/qa/os-resources.sh');
+  assert.match(script, /memory\.max"\)" = 1073741824/);
+  assert.match(script, /memory\.high"\)" = 966365184/);
+  assert.match(script, /count != 3/);
+  assert.doesNotMatch(script, /sudo|tee|chmod|echo .*\/sys\//);
+});
+test('installed workflow shell and lifecycle source parse before any remote action', () => {
+  for (const name of ['verify-installed-release.sh', 'os-resources.sh'])
+    execFileSync('sh', ['-n', fileURLToPath(new URL(`../scripts/qa/${name}`, import.meta.url))]);
+  execFileSync(process.execPath, ['--check', fileURLToPath(new URL('../scripts/qa/os-lifecycle.mjs', import.meta.url))]);
+});
