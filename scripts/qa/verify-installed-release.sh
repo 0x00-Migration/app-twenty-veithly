@@ -22,6 +22,10 @@ mkdir -m 700 "$QA_OUTPUT"
 finish() {
   code=$?; trap - EXIT HUP INT TERM
   printf '%s\n' "$code" > "$QA_PUBLIC_OUTPUT/exit-code"
+  if [ "$code" != 0 ]; then
+    acdev vm screenshot "$QA_PUBLIC_OUTPUT/failure-screen.png" || true
+    acdev vm run 'sh /tmp/twenty-qa-resources.sh' > "$QA_PUBLIC_OUTPUT/failure-resources.txt" 2>&1 || true
+  fi
   # Only explicit synthetic results. Never upload credentials, raw network
   # traces, VM disks, backend storage or the complete private-output directory.
   for name in target-identity.json image.sha256 package.sha256 source-identity.txt desktop-smoke.txt; do
@@ -32,8 +36,11 @@ finish() {
       test ! -f "$QA_PRIVATE_OUTPUT/$name" || cp "$QA_PRIVATE_OUTPUT/$name" "$QA_PUBLIC_OUTPUT/$name"
     done
   done
-  for name in workspace-created.txt record-routes-1.json record-routes-2.json core-1-console.json core-2-console.json ui-company-1.txt ui-company-2.txt ui-board-1.txt ui-board-2.txt ui-csv-mapping-1.txt ui-csv-mapping-2.txt ui-csv-result-1.txt ui-csv-result-2.txt ui-restored-opportunity-1.txt ui-restored-opportunity-2.txt ui-restored-settings-1.txt; do
+  for name in workspace-created.txt record-routes-1.json record-routes-2.json core-1-console.json core-2-console.json ui-company-1.txt ui-company-2.txt ui-board-1.txt ui-board-2.txt ui-relationships-1.txt ui-relationships-2.txt ui-csv-mapping-1.txt ui-csv-mapping-2.txt ui-csv-result-1.txt ui-csv-result-2.txt ui-restored-opportunity-1.txt ui-restored-opportunity-2.txt ui-restored-settings-1.txt ui-drag-before-1.json ui-drag-hover-1.json ui-drag-released-1.json ui-drag-before-2.json ui-drag-hover-2.json ui-drag-released-2.json; do
     test ! -f "$QA_OUTPUT/$name" || cp "$QA_OUTPUT/$name" "$QA_PUBLIC_OUTPUT/$name"
+  done
+  for file in "$QA_OUTPUT"/core-[12]-failure-*.txt; do
+    test ! -f "$file" || cp "$file" "$QA_PUBLIC_OUTPUT/"
   done
   # Read only service-state lines, never requests, tokens or the whole journal.
   acdev vm run "journalctl -b -t acdes --no-pager -o cat | grep -F '[twenty#backend]' | grep -E '\\[startup\\]|database system is shut down|Redis is now ready to exit' | tail -200" > "$QA_PUBLIC_OUTPUT/final-service-lines.txt" 2>&1 || true
@@ -91,17 +98,20 @@ bun scripts/qa/os-onboarding.mjs
 bun scripts/qa/os-lifecycle.mjs fullscreen
 resources initial
 QA_ROUND=1 bun scripts/qa/ui-core.mjs
+acdev vm screenshot "$QA_PUBLIC_OUTPUT/round1-screen.png"
 resources round1
 lifecycle round1
 restart round2
 QA_ROUND=1 bun scripts/qa/ui-core.mjs --verify-only
 QA_ROUND=2 bun scripts/qa/ui-core.mjs
+acdev vm screenshot "$QA_PUBLIC_OUTPUT/round2-screen.png"
 QA_ROUND=1 bun scripts/qa/ui-core.mjs --verify-only
 resources round2
 lifecycle round2
 restart final
 QA_ROUND=1 bun scripts/qa/ui-core.mjs --verify-only
 QA_ROUND=2 bun scripts/qa/ui-core.mjs --verify-only
+acdev vm screenshot "$QA_PUBLIC_OUTPUT/final-restored-screen.png"
 resources final
 lifecycle final
 python3 - "$QA_PRIVATE_OUTPUT/final-lifecycle.txt" <<'PY'

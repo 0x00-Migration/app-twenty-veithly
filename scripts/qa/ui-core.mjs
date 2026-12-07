@@ -5,6 +5,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { installedDomWindow } from './os-dom-window.mjs';
+import { dragCoordinates } from './drag-geometry.mjs';
 import { assertAcceptanceTarget } from './target-version.mjs';
 
 assertAcceptanceTarget({ installed: process.env.QA_SESSION === 'vm' });
@@ -133,16 +134,36 @@ try {
     await card.waitFor({ timeout: 60000 });
     await session.waitFor({ kind: 'network-idle', web: await app.web(), quiet: 700 }, uiTimeout);
     const destination = role('region', 'Meeting stage');
-    const from = await card.evaluate(element => {
+    const cardBox = await card.evaluate(element => {
       const rect = element.getBoundingClientRect();
-      return { x: rect.x + 4, y: rect.y + 4 };
+      return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
     });
-    const to = await destination.evaluate(element => {
+    const destinationBox = await destination.evaluate(element => {
       const rect = element.getBoundingClientRect();
-      // Keep the grabbed top-left offset, so the card is centered in the
-      // destination column, not balanced at its far-right boundary.
-      return { x: rect.x + 4, y: rect.y + 4 };
+      return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
     });
+    const geometry = dragCoordinates(cardBox, destinationBox,
+      await app.evaluate('({width:innerWidth,height:innerHeight})'));
+    const { from, to } = geometry;
+    const observedBoard = async () => app.evaluate(name => {
+      const box = element => {
+        const r = element.getBoundingClientRect();
+        return { x: r.x, y: r.y, width: r.width, height: r.height };
+      };
+      return { path: location.pathname,
+      cards: Array.from(document.querySelectorAll('[data-rfd-draggable-id]')).filter(e => e.textContent?.includes(name)).map(e => ({
+        id: e.getAttribute('data-rfd-draggable-id'), stage: e.closest('[role="region"]')?.getAttribute('aria-label'),
+        rect: box(e), position: e.style.position, transform: e.style.transform,
+      })),
+      regions: Array.from(document.querySelectorAll('[role="region"]')).map(e => ({
+        name: e.getAttribute('aria-label'), id: e.getAttribute('data-rfd-droppable-id'), rect: box(e),
+      })),
+      announcements: Array.from(document.querySelectorAll('[aria-live]')).map(e => e.textContent).filter(Boolean),
+      };
+    }, opportunity);
+    const saveDrag = async stage => writeFile(join(output, `ui-drag-${stage}-${round}.json`),
+      JSON.stringify({ geometry, observed: await observedBoard() }, null, 2), { flag: 'wx' });
+    await saveDrag('before');
     // Start in the card padding, not on an editable field or nested link.
     await app.mouse.move(from.x, from.y);
     await app.mouse.down();
@@ -156,7 +177,9 @@ try {
     assert.equal(lifted, true, 'The real pointer must lift the draggable before moving it.');
     await app.mouse.move(to.x, to.y, { steps: 25 });
     await delay(1000);
+    await saveDrag('hover');
     await app.mouse.up();
+    await saveDrag('released');
     await role('region', 'Meeting stage').getByRole('button', { name: new RegExp(opportunity) }).waitFor({ timeout: uiTimeout });
     await evidence('ui-board');
     } else {
