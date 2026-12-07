@@ -14,7 +14,7 @@ export function parseToolchain(report, bun) {
   assert.equal(lines[0], REQUIRED_RUNTIME, 'The acceptance CLI must be exactly 1.2.3.');
   assert.equal(lines[1], 'sdk 1.2.3 (contract level 1)', 'The acceptance SDK must be exactly 1.2.3 / contract 1.');
   const runtime = /^acdev ([^ ]+) \(contract level (\d+)\): (.+)$/.exec(lines[2]);
-  assert.ok(runtime, 'The paired native runtime must be present and report its executable path.');
+  assert.ok(runtime, `The paired native runtime must run and report its executable path. Actual report: ${lines[2].slice(0, 1500)}`);
   assert.equal(runtime[1], REQUIRED_RUNTIME, 'A 1.2.3 CLI does not authorize a different paired runtime.');
   assert.equal(runtime[2], '1', 'The runtime contract must match the fixed SDK.');
   assert.equal(String(bun).trim(), REQUIRED_BUN, 'The pinned application/QA Bun runtime must be 1.4.5.');

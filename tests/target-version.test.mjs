@@ -16,6 +16,12 @@ test('acceptance requires exact CLI, SDK, paired executable version, contract an
   assert.throws(() => parseToolchain(report, '1.4.4'));
 });
 
+test('an installed but unloadable native runtime remains refused with its loader diagnostic', () => {
+  const broken = '1.2.3\nsdk 1.2.3 (contract level 1)\n' +
+    'acdev runtime does not run (it exited with code 127: error while loading shared libraries: libgstvideo-1.0.so.0: cannot open shared object file): /opt/acdev/libexec/acdev\n';
+  assert.throws(() => parseToolchain(broken, '1.4.5'), /must run.*libgstvideo-1\.0\.so\.0/);
+});
+
 test('source lock, shipped SDK types and CI keep the explicit stable version', () => {
   const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
   assert.equal(JSON.parse(read('upstream.lock.json')).acdev, '1.2.3');
@@ -23,6 +29,9 @@ test('source lock, shipped SDK types and CI keep the explicit stable version', (
   assert.equal(JSON.parse(read('package.json')).packageManager, 'bun@1.4.5');
   assert.match(read('.github/workflows/check.yml'), /ACDEV_VERSION: 1\.2\.3\n/);
   assert.match(read('.github/workflows/check.yml'), /run: node scripts\/qa\/target-version\.mjs/);
+  const workflow = read('.github/workflows/check.yml');
+  assert.ok(workflow.indexOf('libgstreamer-plugins-base1.0-0') < workflow.indexOf('run: acdev --version'),
+    'The build runner must have the real runtime loader prerequisites before version qualification.');
   assert.match(read('scripts/qa/start-linux.sh'), /bun \/qa\/target-version\.mjs/);
 });
 

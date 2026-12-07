@@ -26,6 +26,16 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.4.5
+      - name: Install native SDK runtime libraries on the build runner
+        # Build/QA host prerequisites, not dependencies installed by Twenty.
+        # The exact-version gate executes the real runtime; a downloaded but
+        # unloadable executable is not a verified 1.2.3 toolchain.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgstreamer-plugins-base1.0-0 libpipewire-0.3-0t64 \
+            libasound2t64 libxkbcommon0 libwayland-client0 \
+            libfontconfig1 libfreetype6 libvulkan1
       - name: Install acdev
         run: |
           curl -fsSL https://pkgs.dopame.ai/acdev/install.sh | sh -s -- --version "$ACDEV_VERSION" --no-modify-path
