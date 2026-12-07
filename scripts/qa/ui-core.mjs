@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { installedDomWindow } from './os-dom-window.mjs';
 import { dragCoordinates } from './drag-geometry.mjs';
 import { chooseInstalledCsv } from './os-file-picker.mjs';
+import { currentDateFormat, explicitYearFirst } from './date-preference.mjs';
 import { assertAcceptanceTarget } from './target-version.mjs';
 
 assertAcceptanceTarget({ installed: process.env.QA_SESSION === 'vm' });
@@ -326,9 +327,9 @@ try {
   if (round === 1) {
     await navigate('Settings');
     await navigate('Experience');
-    const yearFirst = app.getByRole('clickable', { name: /^\d{4} [A-Za-z]+ \d{1,2}$/, exact: true });
+    const yearFirst = app.getByRole('clickable', { name: explicitYearFirst, exact: true });
     if (!verifyOnly && !await yearFirst.isVisible()) {
-      await app.getByRole('clickable', { name: /^(System settings - )?[A-Za-z]+ \d{1,2}, \d{4}$/, exact: true }).click();
+      await app.getByRole('clickable', { name: currentDateFormat, exact: true }).click();
       await yearFirst.click();
     }
     await yearFirst.waitFor();
