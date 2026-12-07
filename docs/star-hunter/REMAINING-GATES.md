@@ -1,21 +1,26 @@
 # Final acceptance gates
 
-## Required target: 1.2.3 only
+## Required toolchain: 1.2.3 only; system identity is separately pinned
 
 The entrant reconfirmed the exact stable version. [Target qualification](TARGET-1.2.3.md)
-is now mandatory before any acceptance interaction: verify the CLI, SDK and
-paired runtime, plus the installed binary and live acdes processes for a VM.
-The old 1.1.1 system was refused by the guard and powered off normally, with its
-disk/data retained. No old-system result can close a 1.2.3 installed gate. An
-official image is not qualified solely by its date or by the controller version.
+is mandatory before interaction: verify exact CLI/SDK/paired runtime 1.2.3 on
+both controller and guest. The system is independently versioned, so the earlier
+`acdes == 1.2.3` condition was incorrect. Its replacement pins the official image's
+exact package versions and installed/live binary hashes; it does not accept an
+arbitrary same-contract system. See [correction](evidence/PAIRING-CORRECTION.md).
+The old 1.1.1 system remains retired, with its disk/data retained. No old-system
+result closes a current integration gate. The pinned official image's own
+toolchain and system fingerprints have now been verified; workflow results must
+still come from actual installation, UI operations and preserved-data restarts.
 All older results below retain only their historical, explicitly stated scope.
 
 The corrected hosted run `47745357425` for `eb293b2` passed the real 1.2.3
 qualification, rebuild and offline package tests (68 local unit tests). The
 strict-native full suite at `3702511` also exited 0. The newly checked official
-2026-12-05 image bundles SDK 1.2.3 but actually runs acdes 0.2.1-ces.7; it was
-refused and stopped before Twenty installation or application input. No official
-mapping of that system release to the specified target has been established.
+2026-12-05 image bundles SDK 1.2.3 and independently versioned acdes 0.2.1-ces.7.
+Its initial refusal was caused by our incorrect version-equality condition and
+is preserved as historical evidence. The corrected fingerprint guard passed
+on the real image; actual workflows must now establish integration results.
 [Read the separate exact-version evidence](evidence/target-1.2.3/README.md).
 
 The session-recovery application `90abc99caf90dfa197c5613059d5e54d4567b8b9`

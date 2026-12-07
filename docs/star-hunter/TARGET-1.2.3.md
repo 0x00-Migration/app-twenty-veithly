@@ -1,9 +1,18 @@
-# 1.2.3 target qualification
+# Exact 1.2.3 toolchain and independently pinned OS integration
 
-The entrant requires **1.2.3**, not an older image and not `latest`. This rule
-applies independently to the CLI, SDK, paired native runtime and the system
-runtime actually running an installed desktop. A controller with CLI 1.2.3
-does not make a guest running acdes 1.1.1 a 1.2.3 target.
+The entrant requires **acdev/SDK/paired development runtime 1.2.3**, not an older
+release or `latest`. All three are checked on the controller and in the guest.
+The OS session program **acdes is a different, independently versioned product**.
+Requiring it to print `acdes 1.2.3` was an incorrect extra condition in the first
+version of this repository's guard, not a requirement established by the SDK.
+No binary is renamed and no version output is overridden to make numbers agree.
+
+The integration fixture is the checksummed official 2026-12-05 image, which
+ships the exact 1.2.3 toolchain and acdes 0.2.1-ces.7. Its identity is pinned in
+[`system-target.mjs`](../../scripts/qa/system-target.mjs): image SHA-256, package
+versions, actual system binary hash, and the paired runtime's official hash.
+This permits reproducible integration tests; it does not declare compatibility,
+a passing business workflow, or an organizer-confirmed evaluation image.
 
 ## Mandatory preflight
 
@@ -20,15 +29,16 @@ node scripts/qa/target-version.mjs --installed
 ```
 
 The first command checks all three lines of `acdev --version`, contract level 1
-and the pinned build/QA Bun 1.4.5. The second additionally reads Linux/x86_64,
-the installed `acdes --version`, and `/proc/<pid>/exe --version` for actual
-acdes binaries. It excludes the shell wrapper and fails without a live system
-runtime. Thus replacing the on-disk program without restarting an older desktop
-does not pass. An installed OS's independently versioned Bun is recorded as-is;
-the official SDK requires Bun 1.4 or newer. A supported Bun version is never
-relabeled as 1.4.5.
+and the pinned build/QA Bun 1.4.5. The second additionally verifies the guest's
+own exact CLI/SDK/paired runtime, its executable hash, Linux/x86_64, pinned system
+package versions, and both the installed and live acdes binary versions/hashes.
+It excludes the shell wrapper and fails without a live system runtime. Replacing
+an on-disk program while an older process remains alive cannot pass. An installed
+OS's independently versioned Bun is recorded as-is; the official SDK requires
+Bun 1.4 or newer. Its actual 1.4.4 is never relabeled as build/QA Bun 1.4.5.
 
-Checks are bounded and read-only. They run before session attachment, login
+Checks are bounded and read-only. Package inspection uses only `pacman -Q`, not
+installation or update commands. They run before session attachment, login
 credential reads, native input or fixture writes in the acceptance entrypoints.
 There is no legacy bypass. Native-only fixture/action drivers reject a VM target
 rather than silently exercising a different session. CI and `scripts/build.sh`
@@ -76,11 +86,14 @@ It is a **candidate for inspection**, not a verified 1.2.3 target. Do not instal
 Twenty or start business acceptance in it until the actual system version is
 qualified. Keep its disk independent from the retired VM.
 
-The candidate has now been checksummed and inspected. It bundles CLI/SDK/paired
-runtime 1.2.3, but both the installed system binary and live processes report
-`acdes 0.2.1-ces.7`. The strict installed gate refused it; no Twenty installation
-or business input was performed. These independently versioned products are not
-assumed incompatible, but an official system-pairing statement cannot be inferred
-from the SDK version. The candidate was stopped and retained. Full observations,
-the stop fallback, the prior CI loader failure and the corrected successful
-1.2.3 hosted build are in [the qualification evidence](evidence/target-1.2.3/README.md).
+The first inspection and refusal are retained as historical evidence in
+[target-1.2.3](evidence/target-1.2.3/README.md), including the shutdown fallback
+and CI loader failure. That refusal alone did not demonstrate incompatibility.
+The corrected guard accepts only the pinned image's actual component identities;
+an arbitrary contract-level-1 system, the retired 1.1.1 fixture, changed package,
+changed executable, missing guest SDK or mixed live versions still fail.
+
+The successful preflight explicitly reports `scope: pinned-official-image-integration`,
+`officialEvaluationImageConfirmed: false` and `applicationCompatibilityVerified: false`.
+Only subsequent real installation/UI/restart evidence can establish those
+application results. See [the correction and its tests](evidence/PAIRING-CORRECTION.md).

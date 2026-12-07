@@ -27,6 +27,7 @@ docker run "$@" --platform linux/amd64 --user 1000:1000 --init --network none \
   --name "$name" --shm-size 512m --entrypoint /bin/sh \
   -v "$PWD/.acde:/package:ro" \
   -v "$PWD/scripts/qa/target-version.mjs:/qa/target-version.mjs:ro" \
+  -v "$PWD/scripts/qa/system-target.mjs:/qa/system-target.mjs:ro" \
   -v "$PWD/docs/star-hunter/fixtures:/fixtures:ro" \
   -v "$driver:/driver:ro" \
   -e VK_DRIVER_FILES=/driver/vk_swiftshader_icd.json \

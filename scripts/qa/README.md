@@ -4,10 +4,13 @@
 
 Run `node scripts/qa/target-version.mjs` before native work. All acceptance
 drivers also enforce this check themselves. For installed-system work, run it
-with `--installed` on the VM controller: the guest's installed and running
-system binaries must also be 1.2.3. A 1.2.3 controller with a 1.1.1 guest is
-refused before interaction. Do not resume the retired old-OS fixtures or bypass
-this guard. See `docs/star-hunter/TARGET-1.2.3.md`.
+with `--installed` on the VM controller. The guest's own CLI/SDK/paired runtime
+must be 1.2.3 and match the official executable hash. The independently versioned
+acdes system must match the exact official fixture's package and live binary
+fingerprints in `system-target.mjs`; it is not relabeled 1.2.3. Unknown systems,
+changed binaries and the retired 1.1.1 fixture are refused before interaction.
+The guard proves identity, not compatibility or an official evaluation result.
+See `docs/star-hunter/TARGET-1.2.3.md`.
 
 ## Rebuild the test tooling
 

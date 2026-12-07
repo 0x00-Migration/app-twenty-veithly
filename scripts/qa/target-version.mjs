@@ -4,11 +4,12 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { SYSTEM_TARGET } from './system-target.mjs';
 
 export const REQUIRED_RUNTIME = '1.2.3';
 export const REQUIRED_BUN = '1.4.5';
 
-export function parseToolchain(report, bun) {
+export function parseAcdevReport(report) {
   const lines = String(report).trim().split(/\r?\n/).map(line => line.trim());
   assert.equal(lines.length, 3, 'Expected CLI, SDK and paired runtime versions; an incomplete report is not acceptance evidence.');
   assert.equal(lines[0], REQUIRED_RUNTIME, 'The acceptance CLI must be exactly 1.2.3.');
@@ -17,17 +18,26 @@ export function parseToolchain(report, bun) {
   assert.ok(runtime, `The paired native runtime must run and report its executable path. Actual report: ${lines[2].slice(0, 1500)}`);
   assert.equal(runtime[1], REQUIRED_RUNTIME, 'A 1.2.3 CLI does not authorize a different paired runtime.');
   assert.equal(runtime[2], '1', 'The runtime contract must match the fixed SDK.');
-  assert.equal(String(bun).trim(), REQUIRED_BUN, 'The pinned application/QA Bun runtime must be 1.4.5.');
   return { cli: lines[0], sdk: REQUIRED_RUNTIME, runtime: runtime[1],
-    contractLevel: 1, executable: runtime[3], bun: REQUIRED_BUN };
+    contractLevel: 1, executable: runtime[3] };
+}
+
+export function parseToolchain(report, bun) {
+  const toolchain = parseAcdevReport(report);
+  assert.equal(String(bun).trim(), REQUIRED_BUN, 'The pinned application/QA Bun runtime must be 1.4.5.');
+  return { ...toolchain, bun: REQUIRED_BUN };
 }
 
 // Query the installed binary AND live session binaries. Merely upgrading the
 // file on disk while an older desktop remains running must not pass.
 export const GUEST_VERSION_PROBE = `set -eu
 printf 'PLATFORM\t%s\t%s\n' "$(uname -s)" "$(uname -m)"
+acdev --version | while IFS= read -r line; do printf 'TOOLCHAIN\t%s\n' "$line"; done
 printf 'INSTALLED\t%s\n' "$(acdes --version)"
 printf 'BUN\t%s\n' "$(bun --version)"
+printf 'PAIRED_SHA256\t%s\n' "$(sha256sum '${SYSTEM_TARGET.pairedBinary}' | cut -d ' ' -f 1)"
+printf 'SYSTEM_SHA256\t%s\n' "$(sha256sum '${SYSTEM_TARGET.systemBinary}' | cut -d ' ' -f 1)"
+for package in acdev acdes dopame; do printf 'PACKAGE\t%s\n' "$(pacman -Q "$package" 2>/dev/null)"; done
 for file in /proc/[0-9]*/comm; do
   IFS= read -r name < "$file" 2>/dev/null || continue
   [ "$name" = acdes ] || continue
@@ -35,7 +45,8 @@ for file in /proc/[0-9]*/comm; do
   executable=$(readlink "/proc/$pid/exe") || continue
   case "$executable" in */acdes|*/acdes\\ \\(deleted\\)) ;; *) continue ;; esac
   version=$("/proc/$pid/exe" --version)
-  printf 'RUNNING\t%s\t%s\n' "$pid" "$version"
+  digest=$(sha256sum "/proc/$pid/exe" | cut -d ' ' -f 1)
+  printf 'RUNNING\t%s\t%s\t%s\n' "$pid" "$version" "$digest"
 done`;
 
 export function parseInstalledTarget(report) {
@@ -45,10 +56,19 @@ export function parseInstalledTarget(report) {
     assert.equal(found.length, 1, `Expected one ${kind} version record.`);
     return found[0];
   };
-  assert.ok(rows.every(row => ['PLATFORM', 'INSTALLED', 'BUN', 'RUNNING'].includes(row[0])), 'Unexpected target version output.');
+  assert.ok(rows.every(row => ['PLATFORM', 'INSTALLED', 'BUN', 'RUNNING', 'TOOLCHAIN', 'PAIRED_SHA256', 'SYSTEM_SHA256', 'PACKAGE'].includes(row[0])), 'Unexpected target version output.');
   assert.deepEqual(single('PLATFORM'), ['PLATFORM', 'Linux', 'x86_64'], 'Installed acceptance requires the Linux x86_64 target.');
-  assert.deepEqual(single('INSTALLED'), ['INSTALLED', 'acdes 1.2.3 (contract level 1)'],
-    'Installed desktop is not 1.2.3. No launcher, login or business operation may run.');
+  const toolchainRows = rows.filter(row => row[0] === 'TOOLCHAIN');
+  assert.ok(toolchainRows.every(row => row.length === 2), 'Malformed guest toolchain output.');
+  const guestToolchain = parseAcdevReport(toolchainRows.map(row => row[1]).join('\n'));
+  assert.equal(guestToolchain.executable, SYSTEM_TARGET.pairedBinary, 'Unexpected guest paired-runtime path.');
+  assert.deepEqual(single('PAIRED_SHA256'), ['PAIRED_SHA256', SYSTEM_TARGET.pairedSha256], 'Guest runtime differs from the official 1.2.3 archive.');
+  assert.deepEqual(single('INSTALLED'), ['INSTALLED', SYSTEM_TARGET.systemRuntime],
+    'Installed system differs from the pinned independent OS fixture. No application input may run.');
+  assert.deepEqual(single('SYSTEM_SHA256'), ['SYSTEM_SHA256', SYSTEM_TARGET.systemSha256], 'Installed system executable has changed.');
+  const packages = rows.filter(row => row[0] === 'PACKAGE');
+  assert.ok(packages.every(row => row.length === 2), 'Malformed package identity.');
+  assert.deepEqual(packages.map(row => row[1]).sort(), [...SYSTEM_TARGET.packages].sort(), 'Installed package identities differ from the verified image.');
   const bun = single('BUN');
   assert.equal(bun.length, 2);
   const bunVersion = /^(\d+)\.(\d+)\.(\d+)$/.exec(bun[1]);
@@ -58,14 +78,22 @@ export function parseInstalledTarget(report) {
   assert.ok(running.length > 0, 'No live system session was verified; installed version alone is insufficient.');
   const pids = new Set();
   for (const row of running) {
-    assert.equal(row.length, 3, 'Malformed live session version.');
+    assert.equal(row.length, 4, 'Malformed live session version/hash.');
     assert.match(row[1], /^[1-9][0-9]*$/);
     assert.ok(!pids.has(row[1]), 'Duplicate process observation.');
     pids.add(row[1]);
-    assert.equal(row[2], 'acdes 1.2.3 (contract level 1)', 'A live desktop process is not 1.2.3; restart into the correct version before acceptance.');
+    assert.equal(row[2], SYSTEM_TARGET.systemRuntime, 'A live system process differs from the pinned installed version.');
+    assert.equal(row[3], SYSTEM_TARGET.systemSha256, 'A live system binary differs from the pinned installed executable.');
   }
-  return { platform: 'linux', architecture: 'x64', installedRuntime: REQUIRED_RUNTIME,
-    runningRuntime: REQUIRED_RUNTIME, bun: bun[1], liveProcessCount: running.length };
+  return { platform: 'linux', architecture: 'x64', guestToolchain,
+    installedRuntime: SYSTEM_TARGET.systemRuntime, runningRuntime: SYSTEM_TARGET.systemRuntime,
+    systemSha256: SYSTEM_TARGET.systemSha256, pairedSha256: SYSTEM_TARGET.pairedSha256,
+    fixture: SYSTEM_TARGET.image, expectedSourceImageSha256: SYSTEM_TARGET.imageSha256,
+    sourceImageHashMeasuredByThisProbe: false,
+    bun: bun[1], liveProcessCount: running.length,
+    scope: 'pinned-official-image-integration',
+    officialEvaluationImageConfirmed: SYSTEM_TARGET.officialEvaluationImageConfirmed,
+    applicationCompatibilityVerified: false };
 }
 
 export function assertAcceptanceTarget({ installed = false, run = execFileSync } = {}) {

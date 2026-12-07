@@ -1,5 +1,19 @@
 # Migration work log
 
+## Independent system identity correction — 2026-12-07
+
+Corrected the unjustified `acdes == acdev version` requirement. Exact 1.2.3
+CLI/SDK/paired runtime checks remain mandatory on both controller and guest.
+The official 2026-12-05 image is now pinned by exact package versions and
+installed/live executable hashes, with its actual independent acdes/Bun versions
+reported. Unknown/mixed/changed systems and the retired 1.1.1 VM remain refused.
+The complete unit suite passed **71 tests** and real guest qualification passed;
+the official isolated test desktop logged in. Downloaded hosted artifact
+`16028124909` from `237d55e` run `47746773490` passed both ZIP and tar checksums.
+This only establishes a reproducible integration input, not a completed business
+workflow or organizer-confirmed evaluation image. See
+[the correction](evidence/PAIRING-CORRECTION.md).
+
 ## Verified 1.2.3 tooling; new system candidate refused — 2026-12-07
 
 The strict guard exposed a real missing GStreamer library in the hosted runner.

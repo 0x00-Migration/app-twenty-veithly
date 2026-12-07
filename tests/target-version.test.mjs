@@ -2,9 +2,19 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { assertAcceptanceTarget, GUEST_VERSION_PROBE, parseInstalledTarget, parseToolchain } from '../scripts/qa/target-version.mjs';
+import { SYSTEM_TARGET } from '../scripts/qa/system-target.mjs';
 
 const report = '1.2.3\nsdk 1.2.3 (contract level 1)\nacdev 1.2.3 (contract level 1): /opt/acdev/versions/1.2.3/libexec/acdev\n';
-const guest = 'PLATFORM\tLinux\tx86_64\nINSTALLED\tacdes 1.2.3 (contract level 1)\nBUN\t1.4.5\nRUNNING\t123\tacdes 1.2.3 (contract level 1)\n';
+const guest = [
+  'PLATFORM\tLinux\tx86_64',
+  ...report.trim().replace('/opt/acdev/versions/1.2.3/libexec/acdev', SYSTEM_TARGET.pairedBinary)
+    .split('\n').map(line => `TOOLCHAIN\t${line}`),
+  `INSTALLED\t${SYSTEM_TARGET.systemRuntime}`, 'BUN\t1.4.4',
+  `PAIRED_SHA256\t${SYSTEM_TARGET.pairedSha256}`,
+  `SYSTEM_SHA256\t${SYSTEM_TARGET.systemSha256}`,
+  ...SYSTEM_TARGET.packages.map(value => `PACKAGE\t${value}`),
+  `RUNNING\t123\t${SYSTEM_TARGET.systemRuntime}\t${SYSTEM_TARGET.systemSha256}`,
+].join('\n') + '\n';
 
 test('acceptance requires exact CLI, SDK, paired executable version, contract and Bun', () => {
   assert.equal(parseToolchain(report, '1.4.5\n').runtime, '1.2.3');
@@ -33,16 +43,45 @@ test('source lock, shipped SDK types and CI keep the explicit stable version', (
   assert.ok(workflow.indexOf('libgstreamer-plugins-base1.0-0') < workflow.indexOf('run: acdev --version'),
     'The build runner must have the real runtime loader prerequisites before version qualification.');
   assert.match(read('scripts/qa/start-linux.sh'), /bun \/qa\/target-version\.mjs/);
+  assert.match(read('scripts/qa/start-linux.sh'), /system-target\.mjs:\/qa\/system-target\.mjs:ro/);
 });
 
-test('installed version check refuses old, mixed, missing or wrong-architecture live sessions', () => {
-  assert.equal(parseInstalledTarget(guest).runningRuntime, '1.2.3');
-  assert.equal(parseInstalledTarget(guest.replace('1.4.5', '1.4.4')).bun, '1.4.4', 'Record an independently versioned supported OS Bun without relabelling it.');
-  for (const invalid of [guest.replaceAll('1.2.3', '1.1.1'), guest.replace('RUNNING\t123\tacdes 1.2.3', 'RUNNING\t123\tacdes 1.1.1'),
-    guest.replace(/RUNNING[^\n]*\n/, ''), guest.replace('x86_64', 'aarch64'), guest.replace('1.4.5', '1.3.0'),
-    guest + 'RUNNING\t124\tacdes 2.0.7 (contract level 1)\n', guest + 'RUNNING\t123\tacdes 1.2.3 (contract level 1)\n']) {
+test('system identity stays independent of exact 1.2.3 SDK; qualification does not certify compatibility or a contest target', () => {
+  const target = parseInstalledTarget(guest);
+  assert.equal(target.guestToolchain.runtime, '1.2.3');
+  assert.equal(target.runningRuntime, 'acdes 0.2.1-ces.7 (contract level 1)');
+  assert.equal(target.bun, '1.4.4');
+  assert.equal(target.applicationCompatibilityVerified, false);
+  assert.equal(target.officialEvaluationImageConfirmed, false);
+  assert.equal(target.scope, 'pinned-official-image-integration');
+  assert.equal(target.sourceImageHashMeasuredByThisProbe, false,
+    'Guest executable checks must not masquerade as a fresh hash of the base disk image.');
+  assert.throws(() => parseInstalledTarget(guest.replaceAll('acdes 0.2.1-ces.7', 'acdes 1.2.3')),
+    /differs/, 'Never relabel the system binary to make SDK and system version strings equal.');
+});
+
+test('installed check refuses old, mixed, missing and wrong-architecture sessions, even with the same contract', () => {
+  for (const invalid of [guest.replaceAll('1.2.3', '1.1.1'),
+    guest.replace('RUNNING\t123\tacdes 0.2.1-ces.7', 'RUNNING\t123\tacdes 1.1.1'),
+    guest.replace(/RUNNING[^\n]*\n/, ''), guest.replace('x86_64', 'aarch64'), guest.replace('1.4.4', '1.3.0'),
+    guest + `RUNNING\t124\tacdes 2.0.7 (contract level 1)\t${SYSTEM_TARGET.systemSha256}\n`,
+    guest + `RUNNING\t123\t${SYSTEM_TARGET.systemRuntime}\t${SYSTEM_TARGET.systemSha256}\n`,
+    guest.replace('TOOLCHAIN\tsdk 1.2.3', 'TOOLCHAIN\tsdk 2.0.7'),
+    guest.replace('acdes 0.2.1-ces.7 (contract level 1)', 'acdes 0.2.1-ces.7 (contract level 2)')]) {
     assert.throws(() => parseInstalledTarget(invalid));
   }
+});
+
+test('version strings cannot hide changed binaries, substituted packages or absent guest SDK', () => {
+  for (const invalid of [
+    guest.replace(`PAIRED_SHA256\t${SYSTEM_TARGET.pairedSha256}`, `PAIRED_SHA256\t${'0'.repeat(64)}`),
+    guest.replace(`SYSTEM_SHA256\t${SYSTEM_TARGET.systemSha256}`, `SYSTEM_SHA256\t${'0'.repeat(64)}`),
+    guest.replace(`RUNNING\t123\t${SYSTEM_TARGET.systemRuntime}\t${SYSTEM_TARGET.systemSha256}`,
+      `RUNNING\t123\t${SYSTEM_TARGET.systemRuntime}\t${'0'.repeat(64)}`),
+    guest.replace('PACKAGE\tdopame 0.1.0-2', 'PACKAGE\tdopame 0.0.7-1'),
+    guest + 'PACKAGE\tacdev 1.2.3-1\n', guest.replace(/^TOOLCHAIN[^\n]*\n/gm, ''),
+    guest.replace(SYSTEM_TARGET.pairedBinary, '/tmp/renamed-runtime'),
+  ]) assert.throws(() => parseInstalledTarget(invalid));
 });
 
 test('preflight is bounded and read-only, and cannot fall back to a legacy target', () => {
@@ -54,14 +93,25 @@ test('preflight is bounded and read-only, and cannot fall back to a legacy targe
     assert.deepEqual(args, ['vm', 'run', GUEST_VERSION_PROBE]);
     return guest.replaceAll('1.2.3', '1.1.1');
   };
-  assert.throws(() => assertAcceptanceTarget({ installed: true, run }), /not 1.2.3/);
+  assert.throws(() => assertAcceptanceTarget({ installed: true, run }), /exactly 1.2.3/);
   assert.equal(calls.length, 3);
   assert.ok(calls.every(call => call.args[0] === '--version' || call.args[0] === 'vm'));
-  assert.doesNotMatch(GUEST_VERSION_PROBE, /credentials|settings\.json|login|pacman|rm |sudo|systemctl/);
+  assert.doesNotMatch(GUEST_VERSION_PROBE, /credentials|settings\.json|login|pacman -[SUyR]|rm |sudo|systemctl/);
+  assert.match(GUEST_VERSION_PROBE, /pacman -Q/);
   assert.match(GUEST_VERSION_PROBE, /\/proc\/\$pid\/exe/);
   assert.match(GUEST_VERSION_PROBE, /IFS= read -r name/);
   assert.doesNotMatch(GUEST_VERSION_PROBE, /name=\$\(cat/,
     'Read process names with the shell builtin rather than spawning a process for every PID under software emulation.');
+});
+
+test('preflight records the real guest SDK and system without misreporting installed acdes as 1.2.3', () => {
+  const run = (program, args) => program === 'bun' ? '1.4.5' : args[0] === '--version' ? report : guest;
+  const result = assertAcceptanceTarget({ installed: true, run });
+  assert.equal(result.requiredRuntime, '1.2.3');
+  assert.equal(result.target.guestToolchain.sdk, '1.2.3');
+  assert.equal(result.target.runningRuntime, SYSTEM_TARGET.systemRuntime);
+  assert.equal(result.businessOperationsPerformed, false);
+  assert.equal(result.systemAgentApprovalVerified, false);
 });
 
 test('version guard runs before session attachment or native-action dispatch', () => {
