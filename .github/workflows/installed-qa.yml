@@ -2,6 +2,22 @@ name: Installed OS integration (SDK 1.2.3)
 
 on:
   workflow_dispatch:
+    inputs:
+      package_source:
+        description: 'Exact source SHA of a successful Check and build run'
+        required: false
+        default: '237d55ea8ca7cb483617a5d02a2cc21ee89e5393'
+        type: string
+      package_run:
+        description: 'Successful Check and build run ID for that exact source'
+        required: false
+        default: '47746773490'
+        type: string
+      package_sha256:
+        description: 'SHA-256 of the application tar from that run'
+        required: false
+        default: 'd4ea09f906eb50d5f3895f617a549515a279115ad79bb197ed1bf6566c05468b'
+        type: string
 
 permissions:
   contents: read
@@ -20,9 +36,9 @@ jobs:
       ACDEV_VM_TRANSPORT: tcp
       ACDEV_VM_MEMORY: 4G
       ACDEV_VM_CPUS: 2
-      QA_PACKAGE_SOURCE: 237d55ea8ca7cb483617a5d02a2cc21ee89e5393
-      QA_PACKAGE_RUN: '47746773490'
-      QA_PACKAGE_SHA256: d4ea09f906eb50d5f3895f617a549515a279115ad79bb197ed1bf6566c05468b
+      QA_PACKAGE_SOURCE: ${{ inputs.package_source || '237d55ea8ca7cb483617a5d02a2cc21ee89e5393' }}
+      QA_PACKAGE_RUN: ${{ inputs.package_run || '47746773490' }}
+      QA_PACKAGE_SHA256: ${{ inputs.package_sha256 || 'd4ea09f906eb50d5f3895f617a549515a279115ad79bb197ed1bf6566c05468b' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -51,6 +67,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           node scripts/qa/target-version.mjs
+          node --input-type=module -e 'import assert from "node:assert/strict"; assert.match(process.env.QA_PACKAGE_SOURCE,/^[0-9a-f]{40}$/); assert.match(process.env.QA_PACKAGE_RUN,/^[1-9][0-9]*$/); assert.match(process.env.QA_PACKAGE_SHA256,/^[0-9a-f]{64}$/);'
           url=$(node --input-type=module -e "import {SYSTEM_TARGET} from './scripts/qa/system-target.mjs'; console.log(SYSTEM_TARGET.imageUrl)")
           curl -fL --retry 2 --connect-timeout 20 --max-time 600 "$url" -o "$QA_IMAGE_PATH"
           gh run view "$QA_PACKAGE_RUN" --repo "$GITHUB_REPOSITORY" --json headSha,conclusion > "$RUNNER_TEMP/source-run.json"

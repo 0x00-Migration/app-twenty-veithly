@@ -11,6 +11,23 @@ printf 'scope=%s\n' "$scope"
 for name in memory.current memory.peak memory.high memory.max memory.events; do
   printf '\n=== %s ===\n' "$name"; cat "/sys/fs/cgroup$scope/$name"
 done
+# Public diagnostics contain process names and memory totals only, never argv,
+# environments, credentials or request bodies. Include nested app cgroups.
+printf '\n=== memory types ===\n'
+grep -E '^(anon|file|kernel|slab|pgscan|pgsteal|pgmajfault) ' "/sys/fs/cgroup$scope/memory.stat"
+printf '\n=== memory pressure ===\n'
+cat "/sys/fs/cgroup$scope/memory.pressure"
+printf '\n=== process memory totals ===\n'
+find "/sys/fs/cgroup$scope" -name cgroup.procs -exec cat {} \; | sort -un | while read -r process; do
+  test -r "/proc/$process/status" || continue
+  printf 'pid=%s ' "$process"
+  grep -E '^(Name|VmRSS|VmSwap):' "/proc/$process/status" | tr '\n' ' '
+  printf '\n'
+  if test -r "/proc/$process/smaps_rollup"; then
+    grep -E '^(Pss|Private_Clean|Private_Dirty|Swap):' "/proc/$process/smaps_rollup" | tr '\n' ' '
+    printf '\n'
+  fi
+done
 # This pinned official fixture's unchanged original hard budget is 1 GiB.
 test "$(cat "/sys/fs/cgroup$scope/memory.max")" = 1073741824
 test "$(cat "/sys/fs/cgroup$scope/memory.high")" = 966365184

@@ -5,6 +5,7 @@
   "label": "Twenty CRM",
   "icon": "icon.png",
   "entry": "/",
+  "heapMb": 128,
   "backend": {
     "entry": "server.js",
     "port": 3000,
