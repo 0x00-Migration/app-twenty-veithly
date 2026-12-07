@@ -44,8 +44,11 @@ const link = name => role('link', name);
 const text = name => role('textbox', name);
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const phase = value => console.log(`[UI round ${round}] ${value}`);
-const consoleBefore = await session.console({ level: 'errors' });
 const web = await app.web();
+// Installed desktops have several independent page-process cursors. Keep the
+// before/after error cursor scoped to the actual Twenty page, not a numeric
+// cursor accidentally reused for the desktop, wallpaper and portal processes.
+const consoleBefore = await session.console({ web, level: 'errors' });
 const settle = () => session.waitFor({ kind: 'network-idle', web, quiet: 700 }, uiTimeout);
 
 async function evidence(name) {
@@ -337,13 +340,13 @@ try {
     phase('explicit year-first date preference verified; lifecycle log establishes restart');
     await navigate('Exit Settings');
   }
-  const consoleAfter = await session.console({ level: 'errors', since: consoleBefore.next });
+  const consoleAfter = await session.console({ web, level: 'errors', since: consoleBefore.next });
   await writeFile(join(output, `core-${round}-console.json`), JSON.stringify(consoleAfter, null, 2));
   assert.equal(consoleAfter.entries.length, 0, 'The core workflow produced new console errors; inspect retained evidence.');
   console.log(`PASS real-window core ${caseTag ? `${caseTag} ` : ''}round ${round}${verifyOnly ? ' persisted state' : ''}${resumeAfterDrag ? ' (resumed after recorded drag)' : ''}${resumeAfterCompany ? ' (resumed after recorded company creation)' : ''}${resumeAfterField ? ' (resumed after confirmed field creation; not an uninterrupted round)' : ''}; no new console errors; ${domInput ? 'read-only DOM and official desktop-input evidence, not a system semantic-tree test' : 'semantic evidence saved'}; screenshot assertions ${screenshots ? 'enabled' : 'not run'}.`);
 } catch (error) {
   await app.mouse.up().catch(() => {});
-  const errors = await session.console({ level: 'errors', since: consoleBefore.next }).catch(() => null);
+  const errors = await session.console({ web, level: 'errors', since: consoleBefore.next }).catch(() => null);
   if (errors) await writeFile(join(output, `core-${round}-failure-console.json`), JSON.stringify({
     dropped: errors.dropped, entries: errors.entries.map(e => ({ level: e.level,
       text: String(e.text ?? e.message ?? '').replace(/Bearer\s+\S+/gi, 'Bearer [redacted]')

@@ -43,6 +43,9 @@ test('fresh installed harness keeps both UI rounds, real lifecycle proofs and sc
   assert.match(core, /await button\('Save'\)\.click\(\);[\s\S]*?if \(domInput\) await text\('Search a field\.\.\.'\)\.fill\(fieldName\);/);
   assert.match(core, /locator\('\[data-select-disable\]'\)\.filter\(\{ has: text\('Search'\) \}\)/);
   assert.match(core, /assert\.equal\(await employeeMapping\.count\(\), 2\)/);
+  assert.match(core, /session\.console\(\{ web, level: 'errors' \}\)/);
+  assert.match(core, /session\.console\(\{ web, level: 'errors', since: consoleBefore\.next \}\)/);
+  assert.doesNotMatch(core, /session\.console\(\{ level:/);
 });
 test('installed resource sampler refuses altered limits or nonzero/missing OOM evidence', () => {
   const script = read('scripts/qa/os-resources.sh');
