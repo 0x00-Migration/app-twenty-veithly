@@ -41,6 +41,8 @@ test('fresh installed harness keeps both UI rounds, real lifecycle proofs and sc
   assert.match(network, /new URL\(e\.url, 'http:\/\/acde\.local'\)\.pathname/);
   assert.doesNotMatch(network, /headers|requestBody|responseBody|cookies|authorization/);
   assert.match(core, /await button\('Save'\)\.click\(\);[\s\S]*?if \(domInput\) await text\('Search a field\.\.\.'\)\.fill\(fieldName\);/);
+  assert.match(core, /locator\('\[data-select-disable\]'\)\.filter\(\{ has: text\('Search'\) \}\)/);
+  assert.match(core, /assert\.equal\(await employeeMapping\.count\(\), 2\)/);
 });
 test('installed resource sampler refuses altered limits or nonzero/missing OOM evidence', () => {
   const script = read('scripts/qa/os-resources.sh');

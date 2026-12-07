@@ -259,12 +259,24 @@ try {
     await dialog.getByRole('clickable', { name: 'Select column...', exact: true }).click();
     await text('Search').fill('Name');
     await settle();
-    await role('clickable', 'Name').click();
+    // MatchColumnSelect portals its menu outside the modal. Its own observed
+    // data-select-disable container plus Search input distinguish it from the
+    // covered Companies table's Name header without guessing a screen point.
+    const importMenu = () => domInput
+      ? app.locator('[data-select-disable]').filter({ has: text('Search') })
+      : app;
+    await importMenu().getByRole('clickable', { name: 'Name', exact: true }).click();
     // Explicitly map both columns; automatic matching is not the acceptance.
-    await dialog.getByRole('clickable', { name: 'Employees', exact: true }).click();
+    const employeeMapping = dialog.getByRole('clickable', { name: 'Employees', exact: true });
+    if (domInput) {
+      // In the pinned importer DOM the source-column label precedes the right
+      // mapping control. Both have this text; neither is a second import.
+      assert.equal(await employeeMapping.count(), 2);
+      await employeeMapping.last().click();
+    } else await employeeMapping.click();
     await text('Search').fill('Employees');
     await settle();
-    await role('clickable', 'Employees').last().click();
+    await importMenu().getByRole('clickable', { name: 'Employees', exact: true }).last().click();
     assert.match(await dialog.textContent(), /Employees/);
     await evidence('ui-csv-mapping');
     await button('Next Step').click();
