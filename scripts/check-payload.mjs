@@ -4,6 +4,11 @@ import { isAbsolute, join, relative, resolve } from 'node:path';
 import { verifyFrontendBuild } from './frontend-provenance.mjs';
 
 const root = resolve('.acde');
+const sourceConfig = JSON.parse(readFileSync('acde.config.jsonc', 'utf8'));
+const builtPackage = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+const app = builtPackage.acde?.apps?.find(item => item.id === 'twenty');
+assert.ok(app, 'The built package must contain the actual Twenty application.');
+assert.equal(app.heapMb, sourceConfig.heapMb, 'The installed memory declaration differs from its source config.');
 const lock = JSON.parse(readFileSync('upstream.lock.json', 'utf8'));
 const info = JSON.parse(readFileSync(join(root, 'backend/vendor/twenty/build-info.json'), 'utf8'));
 assert.equal(info.upstream, lock.commit);

@@ -122,5 +122,5 @@ for signal in ['[startup] ready:', 'database system is shut down', 'Redis is now
     assert count == 3, (signal,count,'Expected three real complete service lifecycles.')
 print('PASS three real ready/shutdown cycles in the installed system.')
 PY
-echo 'PASS installed pinned-image integration: genuine signup, same-workspace double core UI, two complete restarts, original 1 GiB policy.'
+echo 'PASS installed pinned-image integration: genuine signup, same-workspace double core UI, two complete restarts, manifest-declared finite resource policy.'
 echo 'No system-agent approval or organizer score is inferred.'

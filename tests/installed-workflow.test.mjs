@@ -43,8 +43,10 @@ test('fresh installed harness keeps both UI rounds, real lifecycle proofs and sc
 });
 test('installed resource sampler refuses altered limits or nonzero/missing OOM evidence', () => {
   const script = read('scripts/qa/os-resources.sh');
-  assert.match(script, /memory\.max"\)" = 1073741824/);
-  assert.match(script, /memory\.high"\)" = 966365184/);
+  assert.match(script, /memory\.max"\)" = "\$expected_max"/);
+  assert.match(script, /memory\.high"\)" = "\$expected_high"/);
+  assert.match(script, /heap \* 4 \* 1024 \* 1024/);
+  assert.match(script, /expected_max \* 9 \/ 10 \/ 4096 \* 4096/);
   assert.match(script, /count != 3/);
   assert.doesNotMatch(script, /sudo|tee|chmod|echo .*\/sys\//);
 });
