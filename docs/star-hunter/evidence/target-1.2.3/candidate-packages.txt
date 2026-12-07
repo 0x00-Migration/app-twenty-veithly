@@ -1,0 +1,13 @@
+PLATFORM Linux x86_64
+PACKAGES
+acdes 0.2.1_ces.7.g820458e8-1
+dopame 0.1.0-2
+acdev 1.2.3-1
+ACDES ENTRY
+/usr/bin/acdes
+/usr/bin/acdes: POSIX shell script, ASCII text executable
+LIVE RUNTIME NAMES
+    PID COMMAND
+    480 acdes
+    504 acdes
+    557 acdes

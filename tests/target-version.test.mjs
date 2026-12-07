@@ -59,6 +59,9 @@ test('preflight is bounded and read-only, and cannot fall back to a legacy targe
   assert.ok(calls.every(call => call.args[0] === '--version' || call.args[0] === 'vm'));
   assert.doesNotMatch(GUEST_VERSION_PROBE, /credentials|settings\.json|login|pacman|rm |sudo|systemctl/);
   assert.match(GUEST_VERSION_PROBE, /\/proc\/\$pid\/exe/);
+  assert.match(GUEST_VERSION_PROBE, /IFS= read -r name/);
+  assert.doesNotMatch(GUEST_VERSION_PROBE, /name=\$\(cat/,
+    'Read process names with the shell builtin rather than spawning a process for every PID under software emulation.');
 });
 
 test('version guard runs before session attachment or native-action dispatch', () => {

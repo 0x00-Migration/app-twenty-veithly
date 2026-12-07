@@ -10,6 +10,14 @@ disk/data retained. No old-system result can close a 1.2.3 installed gate. An
 official image is not qualified solely by its date or by the controller version.
 All older results below retain only their historical, explicitly stated scope.
 
+The corrected hosted run `47745357425` for `eb293b2` passed the real 1.2.3
+qualification, rebuild and offline package tests (68 local unit tests). The
+strict-native full suite at `3702511` also exited 0. The newly checked official
+2026-12-05 image bundles SDK 1.2.3 but actually runs acdes 0.2.1-ces.7; it was
+refused and stopped before Twenty installation or application input. No official
+mapping of that system release to the specified target has been established.
+[Read the separate exact-version evidence](evidence/target-1.2.3/README.md).
+
 The session-recovery application `90abc99caf90dfa197c5613059d5e54d4567b8b9`
 passed its own hosted build (run `47732062587`, 62 units and the full package
 suite) and complete paired native workflow (exit 0). The first email-navigation

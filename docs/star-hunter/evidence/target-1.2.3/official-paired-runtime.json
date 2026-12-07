@@ -1,0 +1,10 @@
+{
+  "version": "1.2.3",
+  "officialTag": "v1.2.3",
+  "officialCommit": "a232e29dee61f971d0408ff337aef6436e86ed31",
+  "archiveUrl": "https://pkgs.dopame.ai/acdev/1.2.3/acdevrt-x86_64-unknown-linux-gnu.tar.zst",
+  "archiveSha256": "20b0490e03aba26afe5dd98297f0c5ccfa6d7d3e80cadd770e0647ae55812a88",
+  "binarySha256": "b1a99546a81bacf918a8dba01eac0bae94a0b3f066363cabd2dcaaed5103834e",
+  "installedBinaryMatchesOfficialArchive": true,
+  "scope": "Linux paired development runtime, not an installed acdes system"
+}

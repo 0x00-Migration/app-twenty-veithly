@@ -75,3 +75,12 @@ through the SDK-documented `iso/latest-qcow2` pointer. Its published SHA-256 is
 It is a **candidate for inspection**, not a verified 1.2.3 target. Do not install
 Twenty or start business acceptance in it until the actual system version is
 qualified. Keep its disk independent from the retired VM.
+
+The candidate has now been checksummed and inspected. It bundles CLI/SDK/paired
+runtime 1.2.3, but both the installed system binary and live processes report
+`acdes 0.2.1-ces.7`. The strict installed gate refused it; no Twenty installation
+or business input was performed. These independently versioned products are not
+assumed incompatible, but an official system-pairing statement cannot be inferred
+from the SDK version. The candidate was stopped and retained. Full observations,
+the stop fallback, the prior CI loader failure and the corrected successful
+1.2.3 hosted build are in [the qualification evidence](evidence/target-1.2.3/README.md).

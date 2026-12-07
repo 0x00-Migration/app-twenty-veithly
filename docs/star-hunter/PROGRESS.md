@@ -1,5 +1,24 @@
 # Migration work log
 
+## Verified 1.2.3 tooling; new system candidate refused — 2026-12-07
+
+The strict guard exposed a real missing GStreamer library in the hosted runner.
+`eb293b2` adds build-host native runtime libraries; exact run `47745357425`
+passed the real 1.2.3 CLI/SDK/runtime check, full rebuild and offline package
+tests. The final local suite has 68 passes. The separate complete native
+workflow under `3702511` had already exited 0 with mandatory preflight enabled;
+production application inputs remain those of `90abc99`.
+
+The new official image matched its published SHA-256 and booted independently.
+Its bundled development toolchain is 1.2.3, while installed and live system
+binaries report acdes 0.2.1-ces.7. The installed guard refused this unqualified
+target; no Twenty package, login or business workflow was installed/executed by
+this inspection. It is stopped with its overlay retained; the SDK stop command
+needed a QEMU SIGTERM fallback, not a clean application shutdown. Details and
+the failed initial process-probe timeout are retained in
+[qualification evidence](evidence/target-1.2.3/README.md). Formal installed and
+real-agent gates remain open, and no old image is used to close them.
+
 ## Exact target correction — 2026-12-07
 
 Added mandatory 1.2.3 preflight checks to build/CI and acceptance drivers.

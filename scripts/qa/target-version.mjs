@@ -29,7 +29,7 @@ printf 'PLATFORM\t%s\t%s\n' "$(uname -s)" "$(uname -m)"
 printf 'INSTALLED\t%s\n' "$(acdes --version)"
 printf 'BUN\t%s\n' "$(bun --version)"
 for file in /proc/[0-9]*/comm; do
-  name=$(cat "$file" 2>/dev/null) || continue
+  IFS= read -r name < "$file" 2>/dev/null || continue
   [ "$name" = acdes ] || continue
   pid=\${file#/proc/}; pid=\${pid%/comm}
   executable=$(readlink "/proc/$pid/exe") || continue

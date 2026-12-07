@@ -2,6 +2,8 @@
 
 **验收版本固定 1.2.3，不使用旧版或 `latest` 替代。** 构建、原生测试及安装系统测试均先执行[版本检查](docs/star-hunter/TARGET-1.2.3.md)：不仅检查 CLI，还核对 SDK、配对运行时，以及安装系统里实际运行的 acdes 进程。旧 acdes 1.1.1 虚拟机已正常关机、保留数据，仅作历史诊断；其结果不计入 1.2.3 正式系统验收。
 
+**版本核验已取得独立证据：** `eb293b2` 的 CI 已在真实加载 1.2.3 运行时后完成重建和离线业务测试；本地 68 项单测通过，开启严格版本检查的完整原生双轮套件也通过。新下载的官方镜像虽内置 acdev 1.2.3，系统及运行中进程却报告 acdes 0.2.1-ces.7，尚无其符合本次指定目标的官方配套证明，未在其中安装 Twenty 或开展业务验收。见[精确版本及镜像核验记录](docs/star-hunter/evidence/target-1.2.3/README.md)。
+
 **当前原生验证版本：`90abc99`。** 对应 GitHub CI `47732062587` 已从源码完整重建并通过 62 项单测、实际前后端回归和离线包测试。该版本的配对 1.2.3 原生窗口全流程复跑也已完成：同工作区双轮核心、四项工具、原生动作及两次完整服务重启，命令退出 0。首次邮箱入口未完成跳转的失败仍保留；复跑只增加了首次输入前等待初始网络就绪的 QA 步骤，没有重试注册或业务写入。详见[当前提交级证据](docs/star-hunter/evidence/release-90abc99/README.md)。正式安装系统的完整业务与真实总管审批仍单独验收，不由开发运行时结果推定。
 
 本版本修正了续期网络失败误登出和过期记录选择的元数据错误；明确认证拒绝、会话切换和部分写入结果仍保持安全边界。见[会话恢复问题与回归](docs/star-hunter/evidence/SESSION-RECOVERY.md)。此前 `b786b13` 的独立结果保留为[历史证据](docs/star-hunter/evidence/release-b786b13/README.md)，不与当前版本混用。
@@ -26,6 +28,16 @@
 ### 构建机
 
 需要 Git、Node.js 22.3+、Bun 1.4.5、acdev 1.2.3，以及能构建和运行 `linux/amd64` 的 Docker / Buildx。首次构建需要联网获取固定上游、冻结 npm 包和固定镜像。Docker **仅用于构建和隔离测试，不是安装后运行依赖**。建议给构建环境至少 6 GB 内存及足够磁盘；上游依赖安装约 2 GB，最终包目前仍较大，尚未完成裁剪优化。
+
+Linux 构建主机还须能够加载官方 acdev 运行时的动态库，否则严格版本检查会停止。Ubuntu 24.04 构建机使用下列依赖，与 CI 一致；它们是 SDK 的构建机前提，**不是让 Twenty 的目标用户补装数据库或应用依赖**：
+
+```sh
+sudo apt-get update
+sudo apt-get install -y --no-install-recommends \
+  libgstreamer-plugins-base1.0-0 libpipewire-0.3-0t64 \
+  libasound2t64 libxkbcommon0 libwayland-client0 \
+  libfontconfig1 libfreetype6 libvulkan1
+```
 
 ```sh
 git clone https://github.com/0x00-Migration/app-twenty-veithly.git

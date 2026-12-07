@@ -1,0 +1,8 @@
+acdev vm: --audio host: this QEMU has neither the pipewire nor the pa audio driver (qemu-system -audiodev help): the guest sound card is silent
+acdev vm: new overlay disk on /images/dopameos-20261205T020004Z-x86_64.qcow2
+acdev vm: no hardware acceleration (/dev/kvm does not open): emulating (TCG), much slower
+acdev vm: qemu is running (pid 181); serial log /home/tester/vm-123/logs/serial.log
+acdev vm: waiting up to 300 s for the guest agent (/home/tester/vm-123/run/qga.sock); a line every 15 s
+acdev vm: still waiting for the guest agent: 19 s of 300 s (last try: no answer in 5000 ms); serial log /home/tester/vm-123/logs/serial.log
+acdev vm: still waiting for the guest agent: 40 s of 300 s (last try: no answer in 5000 ms); serial log /home/tester/vm-123/logs/serial.log
+acdev vm: the guest is ready; acdevd 0.5.0 answers over a forwarded port (127.0.0.1:36247)

@@ -1,0 +1,31 @@
+check	Run acdev --version	﻿2026-12-07T03:53:26.1887149Z ##[group]Run acdev --version
+check	Run acdev --version	2026-12-07T03:53:26.1887452Z ^[[36;1macdev --version^[[0m
+check	Run acdev --version	2026-12-07T03:53:26.1914912Z shell: /usr/bin/bash -e {0}
+check	Run acdev --version	2026-12-07T03:53:26.1915238Z env:
+check	Run acdev --version	2026-12-07T03:53:26.1915482Z   ACDEV_VERSION: 1.2.3
+check	Run acdev --version	2026-12-07T03:53:26.1915699Z ##[endgroup]
+check	Run acdev --version	2026-12-07T03:53:26.2662926Z 1.2.3
+check	Run acdev --version	2026-12-07T03:53:26.2663395Z sdk 1.2.3 (contract level 1)
+check	Run acdev --version	2026-12-07T03:53:26.2663871Z acdev 1.2.3 (contract level 1): /home/runner/.acdev/versions/1.2.3/libexec/acdev
+check	Verify exact 1.2.3 CLI, SDK and paired runtime	﻿2026-12-07T03:53:26.3957695Z ##[group]Run node scripts/qa/target-version.mjs
+check	Verify exact 1.2.3 CLI, SDK and paired runtime	2026-12-07T03:53:26.3958019Z ^[[36;1mnode scripts/qa/target-version.mjs^[[0m
+check	Verify exact 1.2.3 CLI, SDK and paired runtime	2026-12-07T03:53:26.3980795Z shell: /usr/bin/bash -e {0}
+check	Verify exact 1.2.3 CLI, SDK and paired runtime	2026-12-07T03:53:26.3981083Z env:
+check	Verify exact 1.2.3 CLI, SDK and paired runtime	2026-12-07T03:53:26.3981314Z   ACDEV_VERSION: 1.2.3
+check	Verify exact 1.2.3 CLI, SDK and paired runtime	2026-12-07T03:53:26.3981515Z ##[endgroup]
+check	Verify exact 1.2.3 CLI, SDK and paired runtime	2026-12-07T03:53:29.6409890Z {
+check	Verify exact 1.2.3 CLI, SDK and paired runtime	2026-12-07T03:53:29.6410530Z   "observedAt": "2026-12-07T03:53:29.466Z",
+check	Verify exact 1.2.3 CLI, SDK and paired runtime	2026-12-07T03:53:29.6410942Z   "requiredRuntime": "1.2.3",
+check	Verify exact 1.2.3 CLI, SDK and paired runtime	2026-12-07T03:53:29.6411307Z   "kind": "paired-native-toolchain",
+check	Verify exact 1.2.3 CLI, SDK and paired runtime	2026-12-07T03:53:29.6411568Z   "toolchain": {
+check	Verify exact 1.2.3 CLI, SDK and paired runtime	2026-12-07T03:53:29.6411868Z     "cli": "1.2.3",
+check	Verify exact 1.2.3 CLI, SDK and paired runtime	2026-12-07T03:53:29.6412142Z     "sdk": "1.2.3",
+check	Verify exact 1.2.3 CLI, SDK and paired runtime	2026-12-07T03:53:29.6412561Z     "runtime": "1.2.3",
+check	Verify exact 1.2.3 CLI, SDK and paired runtime	2026-12-07T03:53:29.6412811Z     "contractLevel": 1,
+check	Verify exact 1.2.3 CLI, SDK and paired runtime	2026-12-07T03:53:29.6413095Z     "executable": "/home/runner/.acdev/versions/1.2.3/libexec/acdev",
+check	Verify exact 1.2.3 CLI, SDK and paired runtime	2026-12-07T03:53:29.6413441Z     "bun": "1.4.5"
+check	Verify exact 1.2.3 CLI, SDK and paired runtime	2026-12-07T03:53:29.6413695Z   },
+check	Verify exact 1.2.3 CLI, SDK and paired runtime	2026-12-07T03:53:29.6413903Z   "target": null,
+check	Verify exact 1.2.3 CLI, SDK and paired runtime	2026-12-07T03:53:29.6414262Z   "businessOperationsPerformed": false,
+check	Verify exact 1.2.3 CLI, SDK and paired runtime	2026-12-07T03:53:29.6414547Z   "systemAgentApprovalVerified": false
+check	Verify exact 1.2.3 CLI, SDK and paired runtime	2026-12-07T03:53:29.6414833Z }

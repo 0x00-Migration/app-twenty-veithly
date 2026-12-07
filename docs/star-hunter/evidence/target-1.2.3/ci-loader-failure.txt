@@ -1,0 +1,4 @@
+check	Run acdev --version	2026-12-07T03:18:25.7757087Z   ACDEV_VERSION: 1.2.3
+check	Run acdev --version	2026-12-07T03:18:25.8452494Z 1.2.3
+check	Run acdev --version	2026-12-07T03:18:25.8452940Z sdk 1.2.3 (contract level 1)
+check	Run acdev --version	2026-12-07T03:18:25.8453792Z acdev runtime does not run (it exited with code 127: /home/runner/.acdev/versions/1.2.3/libexec/acdev: error while loading shared libraries: libgstvideo-1.0.so.0: cannot open shared object file: No such file or directory): /home/runner/.acdev/versions/1.2.3/libexec/acdev

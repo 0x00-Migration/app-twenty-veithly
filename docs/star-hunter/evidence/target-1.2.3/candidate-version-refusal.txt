@@ -1,0 +1,8 @@
+{"toolchain":{"cli":"1.2.3","sdk":"1.2.3","runtime":"1.2.3","contractLevel":1,"executable":"/opt/acdev/versions/1.2.3/libexec/acdev","bun":"1.4.5"}}
+PLATFORM	Linux	x86_64
+INSTALLED	acdes 0.2.1-ces.7 (contract level 1)
+BUN	1.4.4
+RUNNING	504	acdes 0.2.1-ces.7 (contract level 1)
+RUNNING	557	acdes 0.2.1-ces.7 (contract level 1)
+
+{"qualified":false,"reason":"Installed desktop is not 1.2.3. No launcher, login or business operation may run.\n+ actual - expected\n\n  [\n    'INSTALLED',\n+   'acdes 0.2.1-ces.7 (contract level 1)'\n-   'acdes 1.2.3 (contract level 1)'\n  ]\n","applicationInstalled":false,"businessOperationsPerformed":false}

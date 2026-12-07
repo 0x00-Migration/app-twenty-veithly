@@ -1,0 +1,16 @@
+{
+  "observedAt": "2026-12-07T03:10:52.800Z",
+  "requiredRuntime": "1.2.3",
+  "kind": "paired-native-toolchain",
+  "toolchain": {
+    "cli": "1.2.3",
+    "sdk": "1.2.3",
+    "runtime": "1.2.3",
+    "contractLevel": 1,
+    "executable": "/opt/acdev/versions/1.2.3/libexec/acdev",
+    "bun": "1.4.5"
+  },
+  "target": null,
+  "businessOperationsPerformed": false,
+  "systemAgentApprovalVerified": false
+}

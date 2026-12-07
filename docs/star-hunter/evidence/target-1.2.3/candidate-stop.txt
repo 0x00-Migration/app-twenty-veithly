@@ -1,0 +1,2 @@
+acdev vm: the guest is still up after systemctl poweroff, and the guest agent did not answer (no answer in 5000 ms): no diagnostics
+acdev vm: the guest did not power off: killed qemu (SIGTERM)
