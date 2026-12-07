@@ -1,5 +1,16 @@
 # Migration work log
 
+## Exact target correction — 2026-12-07
+
+Added mandatory 1.2.3 preflight checks to build/CI and acceptance drivers.
+Both the Mac and Linux controller report CLI/SDK/paired runtime 1.2.3; installed
+checks separately examine the guest and its live executable versions. The old
+acdes 1.1.1 VM was actually refused before input, then shut down normally with
+its disk and synthetic data preserved. A newer dated official image is being
+qualified independently; its timestamp does not establish the runtime version.
+See [the fixed-version procedure](TARGET-1.2.3.md). No production CRM logic,
+authentication, stored data, risk approval or system resource policy was changed.
+
 ## 90abc99 hosted and paired native verification — 2026-12-07
 
 Application commit `90abc99caf90dfa197c5613059d5e54d4567b8b9` was pushed normally

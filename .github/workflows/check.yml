@@ -32,6 +32,8 @@ jobs:
           echo "$HOME/.acdev/bin" >> "$GITHUB_PATH"
       - run: acdev --version
       - run: bun install --frozen-lockfile
+      - name: Verify exact 1.2.3 CLI, SDK and paired runtime
+        run: node scripts/qa/target-version.mjs
       - name: Rebuild from pinned source and services
         run: bun run build
       - name: Offline non-root package and persistence tests

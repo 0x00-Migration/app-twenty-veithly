@@ -5,7 +5,9 @@ import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { resolve, join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { assertAcceptanceTarget } from './target-version.mjs';
 
+assertAcceptanceTarget({ installed: process.env.QA_SESSION === 'vm' });
 const output = resolve(process.env.QA_OUTPUT ?? '/tmp/twenty-ui-evidence');
 const round = Number(process.env.QA_ROUND ?? 1);
 assert.ok([1, 2].includes(round));

@@ -1,5 +1,15 @@
 # Final acceptance gates
 
+## Required target: 1.2.3 only
+
+The entrant reconfirmed the exact stable version. [Target qualification](TARGET-1.2.3.md)
+is now mandatory before any acceptance interaction: verify the CLI, SDK and
+paired runtime, plus the installed binary and live acdes processes for a VM.
+The old 1.1.1 system was refused by the guard and powered off normally, with its
+disk/data retained. No old-system result can close a 1.2.3 installed gate. An
+official image is not qualified solely by its date or by the controller version.
+All older results below retain only their historical, explicitly stated scope.
+
 The session-recovery application `90abc99caf90dfa197c5613059d5e54d4567b8b9`
 passed its own hosted build (run `47732062587`, 62 units and the full package
 suite) and complete paired native workflow (exit 0). The first email-navigation

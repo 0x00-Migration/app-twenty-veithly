@@ -1,5 +1,14 @@
 # Development-only native renderer fixtures
 
+## Required stable version
+
+Run `node scripts/qa/target-version.mjs` before native work. All acceptance
+drivers also enforce this check themselves. For installed-system work, run it
+with `--installed` on the VM controller: the guest's installed and running
+system binaries must also be 1.2.3. A 1.2.3 controller with a 1.1.1 guest is
+refused before interaction. Do not resume the retired old-OS fixtures or bypass
+this guard. See `docs/star-hunter/TARGET-1.2.3.md`.
+
 ## Rebuild the test tooling
 
 ```sh
@@ -42,16 +51,14 @@ installed official driver's path using `acdev skills path`; no browser, seeded
 cookie, synthetic DOM click or substituted GraphQL response is used for UI work.
 
 ```sh
-for name in ui-onboarding ui-core ui-unicode-csv native-actions prepare-tool-fixtures ui-tools; do
-  docker cp "scripts/qa/$name.mjs" "twenty-linux-qa:/tmp/$name.mjs"
-done
-docker exec -w /package -e QA_ROUND=1 twenty-linux-qa bun /tmp/ui-onboarding.mjs
-docker exec -w /package -e QA_ROUND=1 twenty-linux-qa bun /tmp/ui-core.mjs
+docker cp scripts/qa/. twenty-linux-qa:/tmp/twenty-qa
+docker exec -w /package -e QA_ROUND=1 twenty-linux-qa bun /tmp/twenty-qa/ui-onboarding.mjs
+docker exec -w /package -e QA_ROUND=1 twenty-linux-qa bun /tmp/twenty-qa/ui-core.mjs
 # Stop acdev, restart the same container, then log in normally when required:
-docker exec -w /package -e QA_ROUND=1 twenty-linux-qa bun /tmp/ui-onboarding.mjs --login
-docker exec -w /package -e QA_ROUND=1 twenty-linux-qa bun /tmp/ui-core.mjs --verify-only
+docker exec -w /package -e QA_ROUND=1 twenty-linux-qa bun /tmp/twenty-qa/ui-onboarding.mjs --login
+docker exec -w /package -e QA_ROUND=1 twenty-linux-qa bun /tmp/twenty-qa/ui-core.mjs --verify-only
 # Without replacing the workspace, use round 2 names for its second business pass:
-docker exec -w /package -e QA_ROUND=2 twenty-linux-qa bun /tmp/ui-core.mjs
+docker exec -w /package -e QA_ROUND=2 twenty-linux-qa bun /tmp/twenty-qa/ui-core.mjs
 ```
 
 `ui-onboarding --login` expects the actual sign-in form; an already authenticated

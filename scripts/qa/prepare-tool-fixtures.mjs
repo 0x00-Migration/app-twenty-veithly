@@ -4,7 +4,10 @@ import { randomUUID } from 'node:crypto';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import { join, resolve } from 'node:path';
+import { assertAcceptanceTarget } from './target-version.mjs';
 
+assert.notEqual(process.env.QA_SESSION, 'vm', 'Synthetic native fixtures cannot replace installed-system UI creation.');
+assertAcceptanceTarget({ installed: false });
 const output = resolve(process.env.QA_OUTPUT ?? '/tmp/twenty-ui-evidence');
 const loginRound = Number(process.env.QA_LOGIN_ROUND ?? 2);
 assert.ok([1, 2].includes(loginRound), 'Select the existing synthetic QA account explicitly.');

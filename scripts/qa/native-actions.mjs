@@ -3,7 +3,10 @@ import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import { assertAcceptanceTarget } from './target-version.mjs';
 
+assert.notEqual(process.env.QA_SESSION, 'vm', 'Developer actions cannot stand in for installed-system approvals.');
+assertAcceptanceTarget({ installed: false });
 const output = resolve(process.env.QA_OUTPUT ?? '/tmp/twenty-ui-evidence');
 await mkdir(output, { recursive: true, mode: 0o700 });
 const receipts = [];

@@ -2,6 +2,8 @@
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { assertAcceptanceTarget } from './target-version.mjs';
+assertAcceptanceTarget({ installed: process.env.QA_SESSION === 'vm' });
 const skill = execFileSync('acdev', ['skills', 'path'], { encoding: 'utf8' }).trim();
 const { Acde } = await import(pathToFileURL(resolve(skill, '../../dist/driver/index.js')));
 const session = await Acde.attach({ session: process.env.QA_SESSION === 'vm' ? 'vm' : undefined, cwd: process.cwd(), timeout: 30000 });

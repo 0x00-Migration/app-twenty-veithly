@@ -2,6 +2,8 @@
 
 目标是把 [Twenty CRM](https://github.com/twentyhq/twenty) 迁移到 Dopame OS。优先跑通真正的注册、CRM 和 CSV 流程，并达到赛事「优秀」门槛；核心稳定后再做加分项。
 
+**先核对 1.2.3 目标资格：** 阅读 [TARGET-1.2.3.md](TARGET-1.2.3.md)。不能仅凭开发机 CLI 版本继续操作旧系统；安装系统必须通过 `node scripts/qa/target-version.mjs --installed`，包括实际运行进程的版本。旧 1.1.1 VM 已退役并保留数据，不再用于业务验收。
+
 **当前入口：** 先读[根 README](../../README.md)、[最新进度](PROGRESS.md)和
 [90abc99 验收证据](evidence/release-90abc99/README.md)，不要把以下原始开工背景当成当前模板状态。
 90abc99 已推送；精确提交的远端全量重建/离线包测试、62 项单测，以及真实 1.2.3 同工作区双轮 UI、动作/四项工具及两次重启均通过。
@@ -28,7 +30,7 @@
 接手当前仓库的 Twenty → Dopame OS Star Hunter 迁移。先读 docs/star-hunter/START-HERE.md、
 根 README、PROGRESS.md 和最新提交级证据，核对实际 Git 状态，不从模板重新迁移。
 当前原生验证应用是 90abc99；先核对最新 Git 状态和远端 CI，保留既有数据和包，完成剩余正式系统业务及真实总管验收。
-使用 1.2.3 配对工具链；旧镜像的 acdes 1.1.1 必须如实单列。本地 approved:false 不算总管审批。
+仅使用 1.2.3；先通过 target-version.mjs 的配对工具链和 installed 检查。旧 1.1.1 镜像不再用于验收，本地 approved:false 不算总管审批。
 平台安全拒绝不能换通道绕过；缺少正常交互或有效模型连接时明确记录，不伪造结果。
 新增应用改动要重新做提交级复建与对应业务回归，再更新 README 和证据。
 检查最新 Git 状态、首次推送时限和最终 main 的截止时间。只改 Twenty，SnapOtter 只读。

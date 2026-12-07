@@ -5,8 +5,9 @@ import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { assertAcceptanceTarget } from './target-version.mjs';
 
-assert.equal(execFileSync('acdev', ['--version'], { encoding: 'utf8' }).split('\n')[0], '1.2.3');
+assertAcceptanceTarget({ installed: true });
 const skill = execFileSync('acdev', ['skills', 'path'], { encoding: 'utf8' }).trim();
 const { Acde } = await import(pathToFileURL(resolve(skill, '../../dist/driver/index.js')));
 const output = resolve(process.env.QA_OUTPUT ?? '/home/tester/twenty-os-evidence');

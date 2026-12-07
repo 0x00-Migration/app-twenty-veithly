@@ -4,6 +4,8 @@
 
 ## 验收前准备
 
+- **版本是前置硬条件：** 先执行 `node scripts/qa/target-version.mjs`；安装系统在其控制器执行同一命令加 `--installed`。CLI、SDK、配对运行时及实际 acdes 进程必须为 1.2.3；不匹配时停止，不填写账号、不导入数据。旧 1.1.1 记录只保留历史诊断，详见 [TARGET-1.2.3.md](TARGET-1.2.3.md)。
+
 - 从准备提交的源码记录分支、commit、上游 tag / commit、SDK/运行时、Dopame OS 版本和 CPU 架构。按 README 在独立、空白的目标 Dopame OS 安装并从启动器打开，不先启动外部 PostgreSQL/Redis、不手动补依赖或改配置。登记安装步骤与遇到的额外操作；开发会话、浏览器和普通 Linux 容器的结果另记。
 - 使用测试用户与隔离数据。第一轮工作区可命名 `Star Hunter QA`，公司 `QA Harbor Labs`，联系人 `QA Lin`，商机 `QA Renewal`。不把真实 CRM 记录、账号、密码或会话内容放进证据。
 - 把 [companies.csv](fixtures/companies.csv) 放进测试用户可选目录。它含表头 `Company Name,Employees` 和两条合成记录；测试时手动映射到公司名称和员工人数，不依赖自动映射。若所固定版本的「公司」字段不同，按该版调整样例、映射及断言。第二轮在原工作区用不同测试记录或改两个公司名后再导入，避免重复数据规则干扰。

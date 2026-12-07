@@ -26,6 +26,7 @@ fi
 docker run "$@" --platform linux/amd64 --user 1000:1000 --init --network none \
   --name "$name" --shm-size 512m --entrypoint /bin/sh \
   -v "$PWD/.acde:/package:ro" \
+  -v "$PWD/scripts/qa/target-version.mjs:/qa/target-version.mjs:ro" \
   -v "$PWD/docs/star-hunter/fixtures:/fixtures:ro" \
   -v "$driver:/driver:ro" \
   -e VK_DRIVER_FILES=/driver/vk_swiftshader_icd.json \
@@ -36,5 +37,6 @@ docker run "$@" --platform linux/amd64 --user 1000:1000 --init --network none \
     chmod 700 "$XDG_RUNTIME_DIR"
     cli=/opt/acdev/versions/1.2.3/bin/acdev
     test "$("$cli" --version | head -n 1)" = 1.2.3
+    bun /qa/target-version.mjs
     exec "$cli" dev /package --headless
   '
