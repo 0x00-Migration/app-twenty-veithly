@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { installedDomWindow } from './os-dom-window.mjs';
 import { dragCoordinates } from './drag-geometry.mjs';
+import { chooseInstalledCsv } from './os-file-picker.mjs';
 import { assertAcceptanceTarget } from './target-version.mjs';
 
 assertAcceptanceTarget({ installed: process.env.QA_SESSION === 'vm' });
@@ -242,8 +243,18 @@ try {
       execFileSync('acdev', ['vm', 'push', csv, selectedCsv], { stdio: 'inherit' });
       execFileSync('acdev', ['vm', 'run', `chmod 0644 ${selectedCsv}`], { stdio: 'inherit' });
     }
-    await session.chooseFiles(selectedCsv);
-    await button('Select file').click();
+    if (guest) {
+      await chooseInstalledCsv({ session, path: selectedCsv,
+        open: () => button('Select file').click(),
+        record: async (stage, details) => {
+          await writeFile(join(output, `portal-picker-${round}-${stage}.json`), JSON.stringify(details, null, 2), { flag: 'wx' });
+          execFileSync('acdev', ['vm', 'screenshot', join(output, `portal-picker-${round}-${stage}.png`)], { stdio: 'inherit', timeout: 45000 });
+        },
+      });
+    } else {
+      await session.chooseFiles(selectedCsv);
+      await button('Select file').click();
+    }
     const dialog = role('dialog', 'Import records');
     await dialog.getByRole('clickable', { name: 'Select column...', exact: true }).click();
     await text('Search').fill('Name');

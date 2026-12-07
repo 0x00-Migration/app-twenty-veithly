@@ -42,6 +42,9 @@ finish() {
   for file in "$QA_OUTPUT"/core-[12]-failure-*.txt "$QA_OUTPUT"/core-[12]-failure-console.json "$QA_OUTPUT"/core-[12]-failure-network-summary.json "$QA_OUTPUT"/create-companies-[12]-input.json "$QA_OUTPUT"/create-opportunities-[12]-input.json; do
     test ! -f "$file" || cp "$file" "$QA_PUBLIC_OUTPUT/"
   done
+  for file in "$QA_OUTPUT"/portal-picker-[12]-*.json "$QA_OUTPUT"/portal-picker-[12]-*.png; do
+    test ! -f "$file" || cp "$file" "$QA_PUBLIC_OUTPUT/"
+  done
   # Read only service-state lines, never requests, tokens or the whole journal.
   acdev vm run "journalctl -b -t acdes --no-pager -o cat | grep -F '[twenty#backend]' | grep -E '\\[startup\\]|database system is shut down|Redis is now ready to exit' | tail -200" > "$QA_PUBLIC_OUTPUT/final-service-lines.txt" 2>&1 || true
   acdev vm stop > "$QA_PUBLIC_OUTPUT/vm-stop.txt" 2>&1 || true
