@@ -21,6 +21,9 @@ test('fresh installed harness keeps both UI rounds, real lifecycle proofs and sc
   const script = read('scripts/qa/verify-installed-release.sh');
   assert.match(script, /accelerator: KVM/);
   assert.match(script, /target-version\.mjs --installed/);
+  assert.match(script, /acdev vm smoke/);
+  assert.match(script, /grep -q '\^smoke passed '/);
+  assert.doesNotMatch(script, /acdev vm login tester/);
   assert.match(script, /runuser -u tester/);
   assert.match(script, /test ! -e.*packages\/twenty/);
   assert.match(script, /QA_ROUND=1 bun scripts\/qa\/ui-core\.mjs\n/);

@@ -24,7 +24,7 @@ finish() {
   printf '%s\n' "$code" > "$QA_PUBLIC_OUTPUT/exit-code"
   # Only explicit synthetic results. Never upload credentials, raw network
   # traces, VM disks, backend storage or the complete private-output directory.
-  for name in target-identity.json image.sha256 package.sha256 source-identity.txt; do
+  for name in target-identity.json image.sha256 package.sha256 source-identity.txt desktop-smoke.txt; do
     test ! -f "$QA_PRIVATE_OUTPUT/$name" || cp "$QA_PRIVATE_OUTPUT/$name" "$QA_PUBLIC_OUTPUT/$name"
   done
   for phase in initial round1 round2 final; do
@@ -55,7 +55,11 @@ acdev vm status | tee "$QA_PRIVATE_OUTPUT/vm-status.txt"
 grep -i 'accelerator: KVM' "$QA_PRIVATE_OUTPUT/vm-status.txt"
 # SDK-supported test-user provisioning only; no replacement OS runtime/packages.
 acdev vm provision --user tester --no-wifi --no-bluetooth --no-battery
-acdev vm login tester
+# The official 1.2.3 smoke command waits for an answering greeter and checks
+# the resulting desktop. A successful provision may return before greetd is
+# ready; an immediate login is not a valid readiness test.
+acdev vm smoke | tee "$QA_PRIVATE_OUTPUT/desktop-smoke.txt"
+grep -q '^smoke passed ' "$QA_PRIVATE_OUTPUT/desktop-smoke.txt"
 node scripts/qa/target-version.mjs --installed > "$QA_PRIVATE_OUTPUT/target-identity.json"
 
 acdev vm push "$QA_PACKAGE_ARCHIVE" /home/tester/twenty-verified-package.tar.gz
