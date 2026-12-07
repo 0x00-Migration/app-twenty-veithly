@@ -1,0 +1,16 @@
+PASS local UTF-8 CSV with quoted commas, accents and Chinese; optimistic actor fields complete without changing mutation input.
+PASS frontend partial Apollo writes preserve existing fields/nulls without errors; company avatars stay local.
+PASS actual Apollo activation transport: bounded-operation headers retained, one write after connection loss, authenticated network-only confirmation.
+PASS actual Apollo factory: private session renewal, fresh headers and no ambiguous mutation retry.
+PASS actual Apollo recovery: a failed refresh connection neither signs out nor replays the rejected business request.
+PASS actual Apollo recovery: core and metadata clients share one genuine renewal through the core endpoint.
+PASS actual Apollo recovery: definitive refresh refusal UNAUTHENTICATED remains a failure without forwarding.
+PASS actual Apollo recovery: definitive refresh refusal FORBIDDEN_EXCEPTION remains a failure without forwarding.
+PASS actual Apollo recovery: definitive refresh refusal INVALID_INPUT remains a failure without forwarding.
+PASS actual Apollo recovery: a late old-access refusal reuses this session's confirmed renewal without rotating an old refresh token.
+PASS actual Apollo recovery: an old request refused after a new login cannot refresh or replay under that login.
+PASS actual Apollo recovery: late refresh cannot restore a signed-out session.
+PASS actual Apollo recovery: late refresh cannot restore a replaced account.
+PASS actual Apollo recovery: a late refused renewal cannot sign out a newer account.
+PASS actual Apollo recovery: partial mutation data is never replayed even with an authentication error.
+PASS actual Apollo recovery: anonymous refusals and malformed renewal results do not forward requests.

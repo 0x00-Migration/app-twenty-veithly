@@ -75,8 +75,10 @@ CRM API rounds across full service restart. A subsequent local unit run passed
 62 tests; the provenance check confirms the current frontend inputs match the
 emitted payload. These are local results, not hosted or installed UI acceptance.
 
-These production-input changes require their own exact-commit hosted
-build and complete native workflow. Prior `b786b13` results are historical and
-do not certify the correction. The full installed-system workflow, original
+The exact `90abc99` hosted build and complete paired native workflow have now
+passed independently; [their evidence](release-90abc99/README.md) includes the
+first pre-signup UI failure and subsequent QA wait adjustment. Prior `b786b13`
+results remain historical and were not reused to certify the correction.
+The full installed-system workflow, original
 resource-limit stability and actual Dopa operation/approval remain separate
 acceptance gates until their own results are recorded.

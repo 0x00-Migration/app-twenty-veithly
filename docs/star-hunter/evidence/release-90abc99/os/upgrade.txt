@@ -1,0 +1,59 @@
+Waiting for the exact candidate native workflow to finish; no installation changes yet.
+Transferring part-000
+acdev vm: /home/tester/transfer-session-90abc99/part-000 -> guest:/home/tester/transfer-session-90abc99/part-000
+Transferring part-001
+acdev vm: /home/tester/transfer-session-90abc99/part-001 -> guest:/home/tester/transfer-session-90abc99/part-001
+Transferring part-002
+acdev vm: /home/tester/transfer-session-90abc99/part-002 -> guest:/home/tester/transfer-session-90abc99/part-002
+Transferring part-003
+acdev vm: /home/tester/transfer-session-90abc99/part-003 -> guest:/home/tester/transfer-session-90abc99/part-003
+Transferring part-004
+acdev vm: /home/tester/transfer-session-90abc99/part-004 -> guest:/home/tester/transfer-session-90abc99/part-004
+Transferring part-005
+acdev vm: /home/tester/transfer-session-90abc99/part-005 -> guest:/home/tester/transfer-session-90abc99/part-005
+Transferring part-006
+acdev vm: /home/tester/transfer-session-90abc99/part-006 -> guest:/home/tester/transfer-session-90abc99/part-006
+Transferring part-007
+acdev vm: /home/tester/transfer-session-90abc99/part-007 -> guest:/home/tester/transfer-session-90abc99/part-007
+Transferring part-008
+acdev vm: /home/tester/transfer-session-90abc99/part-008 -> guest:/home/tester/transfer-session-90abc99/part-008
+Transferring part-009
+acdev vm: /home/tester/transfer-session-90abc99/part-009 -> guest:/home/tester/transfer-session-90abc99/part-009
+Transferring part-010
+acdev vm: /home/tester/transfer-session-90abc99/part-010 -> guest:/home/tester/transfer-session-90abc99/part-010
+Transferring part-011
+acdev vm: /home/tester/transfer-session-90abc99/part-011 -> guest:/home/tester/transfer-session-90abc99/part-011
+Transferring part-012
+acdev vm: /home/tester/transfer-session-90abc99/part-012 -> guest:/home/tester/transfer-session-90abc99/part-012
+Transferring part-013
+acdev vm: /home/tester/transfer-session-90abc99/part-013 -> guest:/home/tester/transfer-session-90abc99/part-013
+Transferring part-014
+acdev vm: /home/tester/transfer-session-90abc99/part-014 -> guest:/home/tester/transfer-session-90abc99/part-014
+Transferring part-015
+acdev vm: /home/tester/transfer-session-90abc99/part-015 -> guest:/home/tester/transfer-session-90abc99/part-015
+Transferring part-016
+acdev vm: /home/tester/transfer-session-90abc99/part-016 -> guest:/home/tester/transfer-session-90abc99/part-016
+Transferring part-017
+acdev vm: /home/tester/transfer-session-90abc99/part-017 -> guest:/home/tester/transfer-session-90abc99/part-017
+Transferring part-018
+acdev vm: /home/tester/transfer-session-90abc99/part-018 -> guest:/home/tester/transfer-session-90abc99/part-018
+acdev vm: /home/tester/os-upgrade-session-90abc99.sh -> guest:/home/tester/os-upgrade-session-90abc99.sh
+Closing installed Twenty: w4278190097
+closed w4278190097
+
+(windows unchanged)
+- window "Sign in or Create an account" [app=twenty] [focused] [window] [fullscreen] [w4278190097]
+  (no changes)
+  (the page of w4278190097 runs in another process: look at w4278190097 or act on its refs by themselves)
+acdev: waited 3586 ms for window twenty gone: gone
+null
+PASS actual installed Twenty window is gone; package upgrade still requires no running backend.
+/home/tester/.local/share/acde/packages/twenty/backend/server.js: 成功
+/home/tester/.local/share/acde/packages/twenty/web/dopame-front-build.json: 成功
+/home/tester/twenty-session-90abc99.tar.gz: 成功
+/home/tester/twenty-session-90abc99/web/dopame-front-build.json: 成功
+Installed Twenty CRM for this desktop user: /home/tester/.local/share/acde/packages/twenty
+Open Applications → Twenty CRM. Private services and data initialize automatically.
+/home/tester/.local/share/acde/packages/twenty/backend/server.js: 成功
+/home/tester/.local/share/acde/packages/twenty/web/dopame-front-build.json: 成功
+PASS ordinary-user 90abc99 upgrade: exact archive/frontend, old package retained, signing/layout/database-version identity unchanged. Not a fresh installation or full business acceptance.

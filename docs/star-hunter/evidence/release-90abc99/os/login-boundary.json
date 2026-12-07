@@ -1,0 +1,8 @@
+{
+  "attempt": "Existing synthetic installed-OS account login using the documented native UI and its retained test credentials",
+  "platformResult": "Blocked by the execution platform safety check; tool did not execute.",
+  "loginSubmitted": false,
+  "alternativeRouteAttempted": false,
+  "credentialsPublished": false,
+  "result": "Full installed business workflow remains unverified. Do not infer a login or repeat this request through another tool/channel."
+}

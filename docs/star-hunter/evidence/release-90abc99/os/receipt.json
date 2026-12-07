@@ -1,0 +1,23 @@
+{
+  "applicationCommit": "90abc99caf90dfa197c5613059d5e54d4567b8b9",
+  "installedSystemVersion": "acdes 1.1.1",
+  "guestBun": "1.4.4",
+  "controllerCliSdk": "1.2.3",
+  "upgradeExit": 0,
+  "launcherExit": 0,
+  "freshInstall": false,
+  "fullBusinessPass": false,
+  "systemAgentPass": false,
+  "sourceLogHashes": {
+    "assistant-status.json": "f66aca3c7c1c7eee7b7bfc9b8c3af8b7b3812751776c9756289614201d7e5999",
+    "launcher.txt": "dc2a76efd1583bad516b56496b3c5e4b2e01e62d463c39f9c18ca4cfcc49fb6f",
+    "startup-memory.txt": "907768992157a5ddcbd51f5c3dcd222dd358605a62e3329b1a7514b0eed52808",
+    "upgrade.txt": "3af1b2090144c4fac8cf059d9ea8b4db708bb19bedc4645eb660dd6c40693350"
+  },
+  "actualServiceReadiness": true,
+  "actualRenderedSignInReviewed": true,
+  "initialReadinessProbeExit": 1,
+  "initialReadinessProbeFailure": "SDK eval request did not answer within 30 s; later narrow read confirmed real ready and sign-in page.",
+  "loginExecutedThisRun": false,
+  "screenshotSha256": "e17d880759acdf8e86e283da9f75e474b7106159e51faeb50ed053bc0b558224"
+}

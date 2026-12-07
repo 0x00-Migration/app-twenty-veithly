@@ -1,5 +1,23 @@
 # Migration work log
 
+## 90abc99 hosted and paired native verification — 2026-12-07
+
+Application commit `90abc99caf90dfa197c5613059d5e54d4567b8b9` was pushed normally
+and passed GitHub run `47732062587`, including 62 units, the actual compiled
+authentication cases, full source build and offline package/worker/restart tests.
+Its complete paired native workflow also exited 0: same-workspace double core
+rounds, real dragging/pickers, actions, four tools and two full restarts.
+[Current evidence](evidence/release-90abc99/README.md) retains the first
+pre-signup email-navigation failure and the exact QA-only initial-idle wait.
+No system-agent approval, installed-system pass or 1 GiB result is inferred.
+The exact archive completed the ordinary-user package-only upgrade and actual
+launcher opening. A later read confirmed real service readiness and the actual
+sign-in screenshot was reviewed. The first readiness RPC timeout is retained.
+The existing synthetic-account login call was blocked by the execution platform
+before execution and not rerouted; full installed business acceptance remains
+open. Dopa still has no configured model. The previous package and all data
+remain retained. See the release's separate installed-OS receipts.
+
 ## Session-recovery follow-up — pending new application acceptance
 
 The installed continuation from the verified custom field ended at sign-in,

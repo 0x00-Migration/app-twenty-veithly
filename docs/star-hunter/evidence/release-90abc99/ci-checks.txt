@@ -1,0 +1,57 @@
+check	Rebuild from pinned source and services	2026-12-07T01:55:00.8835528Z # tests 62
+check	Rebuild from pinned source and services	2026-12-07T01:55:00.8836459Z # pass 62
+check	Rebuild from pinned source and services	2026-12-07T01:55:00.8836707Z # fail 0
+check	Rebuild from pinned source and services	2026-12-07T01:55:11.6873548Z #24 1.832 PASS 137 native ELF RUNPATHs: bundled dependencies remain within their service; no inherited library environment.
+check	Rebuild from pinned source and services	2026-12-07T01:56:28.5432347Z PASS local UTF-8 CSV with quoted commas, accents and Chinese; optimistic actor fields complete without changing mutation input.
+check	Rebuild from pinned source and services	2026-12-07T01:56:28.5435595Z PASS frontend partial Apollo writes preserve existing fields/nulls without errors; company avatars stay local.
+check	Rebuild from pinned source and services	2026-12-07T01:56:28.5851695Z PASS actual Apollo activation transport: bounded-operation headers retained, one write after connection loss, authenticated network-only confirmation.
+check	Rebuild from pinned source and services	2026-12-07T01:56:28.5853815Z PASS actual Apollo factory: private session renewal, fresh headers and no ambiguous mutation retry.
+check	Rebuild from pinned source and services	2026-12-07T01:56:28.5891159Z PASS actual Apollo recovery: a failed refresh connection neither signs out nor replays the rejected business request.
+check	Rebuild from pinned source and services	2026-12-07T01:56:28.6194426Z PASS actual Apollo recovery: core and metadata clients share one genuine renewal through the core endpoint.
+check	Rebuild from pinned source and services	2026-12-07T01:56:28.6229258Z PASS actual Apollo recovery: definitive refresh refusal UNAUTHENTICATED remains a failure without forwarding.
+check	Rebuild from pinned source and services	2026-12-07T01:56:28.6255327Z PASS actual Apollo recovery: definitive refresh refusal FORBIDDEN_EXCEPTION remains a failure without forwarding.
+check	Rebuild from pinned source and services	2026-12-07T01:56:28.6278190Z PASS actual Apollo recovery: definitive refresh refusal INVALID_INPUT remains a failure without forwarding.
+check	Rebuild from pinned source and services	2026-12-07T01:56:28.6340076Z PASS actual Apollo recovery: a late old-access refusal reuses this session's confirmed renewal without rotating an old refresh token.
+check	Rebuild from pinned source and services	2026-12-07T01:56:28.6351394Z PASS actual Apollo recovery: an old request refused after a new login cannot refresh or replay under that login.
+check	Rebuild from pinned source and services	2026-12-07T01:56:28.6427826Z PASS actual Apollo recovery: late refresh cannot restore a signed-out session.
+check	Rebuild from pinned source and services	2026-12-07T01:56:28.6452110Z PASS actual Apollo recovery: late refresh cannot restore a replaced account.
+check	Rebuild from pinned source and services	2026-12-07T01:56:28.6467633Z PASS actual Apollo recovery: a late refused renewal cannot sign out a newer account.
+check	Rebuild from pinned source and services	2026-12-07T01:56:28.6487779Z PASS actual Apollo recovery: partial mutation data is never replayed even with an authentication error.
+check	Rebuild from pinned source and services	2026-12-07T01:56:28.6505313Z PASS actual Apollo recovery: anonymous refusals and malformed renewal results do not forward requests.
+check	Rebuild from pinned source and services	2026-12-07T01:57:20.8484093Z PASS frontend output bound to the actual source inputs and compiled asset hashes.
+check	Rebuild from pinned source and services	2026-12-07T01:57:31.2264531Z PASS upstream metadata cold/warm response, workspace/version/user/query isolation and uncached errors.
+check	Rebuild from pinned source and services	2026-12-07T01:57:32.5971350Z PASS optional compiler: no eager loading, genuine synchronous TypeScript emit and executable result.
+check	Rebuild from pinned source and services	2026-12-07T01:57:33.5975626Z PASS compiled Google integrations: no eager SDK load, real on-demand OAuth/calendar/mail clients, credential failures preserved; no network requests.
+check	Rebuild from pinned source and services	2026-12-07T01:57:33.6252782Z PASS compiled authentication: inherited error codes, malformed tokens and expired signatures remain UNAUTHENTICATED.
+check	Rebuild from pinned source and services	2026-12-07T01:57:33.6297760Z PASS expected authorization refusals retain their code; unknown faults remain visible internal errors.
+check	Rebuild from pinned source and services	2026-12-07T01:57:33.8778341Z PASS compiled Redis lifecycle: normal quit, group shutdown, idempotency and visible live failures.
+check	Rebuild from pinned source and services	2026-12-07T01:57:34.3097000Z PASS actual exception/cron providers: console leaves remote telemetry unloaded, original job results and errors preserved, explicit Sentry selection loads the genuine SDK; no network requests.
+check	Rebuild from pinned source and services	2026-12-07T01:57:35.1184424Z PASS compiled optional providers: local factories avoid inactive SDKs; selected S3/Lambda factories construct genuine clients, without network requests.
+check	Rebuild from pinned source and services	2026-12-07T01:57:36.8445983Z PASS compiled image-upload service resizes real PNG bytes with the exact shipped sharp/libvips dependency.
+check	Rebuild from pinned source and services	2026-12-07T01:57:36.8572356Z PASS compiled optional DOM: no eager load; real SVG and mail sanitization preserve safe Unicode and remove scripts/event handlers. Mail transport is a synthetic capture, not an SMTP acceptance.
+check	Rebuild from pinned source and services	2026-12-07T01:57:37.2292418Z PASS actual upstream email rendering: password-reset and Unicode invitation content, links and escaping retained; no mail sent.
+check	Rebuild from pinned source and services	2026-12-07T01:57:37.4533697Z PASS narrow email imports are the identical locked implementations re-exported by the original package.
+check	Rebuild from pinned source and services	2026-12-07T01:57:49.3070564Z PASS payload audit: 54584 files, 3056 confined links, Linux x86_64 executables, no Enterprise-marked source.
+check	Offline non-root package and persistence tests	2026-12-07T01:57:58.0401268Z PASS actual Linux non-root install: exact payload, executable modes, preserved existing data, repeat refusal and invalid-path rejection.
+check	Offline non-root package and persistence tests	2026-12-07T01:58:07.3755762Z PASS actual Linux non-root install: exact payload, executable modes, preserved existing data, repeat refusal and invalid-path rejection.
+check	Offline non-root package and persistence tests	2026-12-07T01:58:10.7023001Z PASS native round 1: private sockets, real data, clean process shutdown.
+check	Offline non-root package and persistence tests	2026-12-07T01:58:11.1052136Z PASS native round 2: private sockets, real data, clean process shutdown.
+check	Offline non-root package and persistence tests	2026-12-07T01:58:11.1052753Z PASS native restart persistence.
+check	Offline non-root package and persistence tests	2026-12-07T01:58:11.5104460Z PASS actual packaged TypeORM: no eager highlighter, original Unicode SQL/JSON formatting and visible errors retained.
+check	Offline non-root package and persistence tests	2026-12-07T01:58:11.5444495Z PASS packaged native image dependency.
+check	Offline non-root package and persistence tests	2026-12-07T01:58:11.5477350Z PASS native Request proxy accessors and methods.
+check	Offline non-root package and persistence tests	2026-12-07T01:58:23.0331063Z PASS real account and active workspace created through the upstream API (5886eaca-6580-4354-b175-be9965e516c7).
+check	Offline non-root package and persistence tests	2026-12-07T01:58:23.0783577Z PASS packaged expired and malformed access tokens reject with UNAUTHENTICATED, without exposing workspace data.
+check	Offline non-root package and persistence tests	2026-12-07T01:58:23.1426100Z PASS server-enforced expected-workspace boundary: mismatched mutation rejected and no record created.
+check	Offline non-root package and persistence tests	2026-12-07T01:58:23.2571959Z PASS cold and cached metadata responses contain the real CRM schema.
+check	Offline non-root package and persistence tests	2026-12-07T01:58:23.7057732Z PASS API round 1: linked company/person/opportunity, custom text field/value, persisted stage.
+check	Offline non-root package and persistence tests	2026-12-07T01:58:23.7617225Z PASS actual worker queue consumption: persisted company/person creation events and exact employees 1 -> 2 timeline diff.
+check	Offline non-root package and persistence tests	2026-12-07T01:58:24.2787933Z PASS actual CRM helpers: linked bundle, stable-ID retry, conditional stage change, custom Unicode text and workspace guard.
+check	Offline non-root package and persistence tests	2026-12-07T01:58:24.6691209Z PASS actual CRM local tools: paginated Unicode snapshot, saved-data comparison, exact forecast, overdue worklist, one linked task after retry and non-mutating relationship audit.
+check	Offline non-root package and persistence tests	2026-12-07T01:58:32.8588168Z PASS sign in after complete service restart; account, workspace and signing settings persisted.
+check	Offline non-root package and persistence tests	2026-12-07T01:58:32.9071939Z PASS worker-produced timeline event IDs and numeric diff survive complete service restart.
+check	Offline non-root package and persistence tests	2026-12-07T01:58:32.9320597Z PASS local-tool records, Unicode custom field and follow-up relationship survive complete service restart.
+check	Offline non-root package and persistence tests	2026-12-07T01:58:33.5102024Z PASS API round 2: linked company/person/opportunity, custom text field/value, persisted stage.
+check	Offline non-root package and persistence tests	2026-12-07T01:58:33.7599227Z PASS restarted worker consumes newly generated second-round business events.
+check	Offline non-root package and persistence tests	2026-12-07T01:58:33.7725223Z PASS first-round CRM relationships, custom field/value and stage survive restart and a second API round.
+check	Offline non-root package and persistence tests	2026-12-07T01:58:33.8804659Z PASS packaged backend smoke. This is not Dopame UI acceptance.

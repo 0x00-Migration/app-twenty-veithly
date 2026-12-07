@@ -1,0 +1,13 @@
+{
+  "workspaceId": "01788129-9433-42d1-93ea-5f692ed58433",
+  "changes": [
+    {
+      "type": "company",
+      "id": "d0aa5b11-8a32-4f9d-a6e1-5323704d8754",
+      "change": "changed",
+      "fields": [
+        "name"
+      ]
+    }
+  ]
+}

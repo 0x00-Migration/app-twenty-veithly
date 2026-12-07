@@ -29,6 +29,10 @@ const textbox = name => app.getByRole('textbox', { name, exact: true });
 
 try {
   await button('Continue With Email').waitFor({ timeout: 120000 });
+  // The first auth control can be visible while the initial configuration and
+  // account queries are still settling. Observe their completion before the
+  // first input; never retry signup or replace a failed interaction with API work.
+  await session.waitFor({ kind: 'network-idle', web: await app.web(), quiet: 700 }, 90000);
   await button('Continue With Email').click();
   await textbox('Email').fill(credentials.email);
   await button('Continue').click();

@@ -1,0 +1,6 @@
+{
+  "detail": "Twenty 已就绪",
+  "phase": "ready",
+  "requiredRuntime": "1.2.3",
+  "upstream": "v0.32.0"
+}

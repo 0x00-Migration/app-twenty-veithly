@@ -1,0 +1,28 @@
+2026-12-07T02:06:58Z
+Scope: /user.slice/user-1001.slice/user@1001.service/acdes.slice/acdes-agents.slice/acdes-run-app::twenty:1039-27.scope
+memory.current: 840314880
+memory.peak: 847798272
+memory.high: 966365184
+memory.max: 1073741824
+memory.events: low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+sock_throttled 0
+Process 310733: Name:	bwrap VmRSS:	    2104 kB 
+Process 310734: Name:	bwrap VmRSS:	    1284 kB 
+Process 310737: Name:	acdes VmRSS:	  253984 kB 
+Process 310739: Name:	acdes VmRSS:	   13272 kB 
+Process 310773: Name:	bun VmRSS:	   57468 kB 
+Process 310830: Name:	postgres VmRSS:	   24568 kB 
+Process 310870: Name:	postgres VmRSS:	    8352 kB 
+Process 310872: Name:	postgres VmRSS:	    8696 kB 
+Process 310884: Name:	postgres VmRSS:	    9452 kB 
+Process 310885: Name:	postgres VmRSS:	   11428 kB 
+Process 310886: Name:	postgres VmRSS:	   10616 kB 
+Process 310919: Name:	redis-server VmRSS:	   16088 kB 
+Process 311054: Name:	bun VmRSS:	  302192 kB 
+Process 311194: Name:	bun VmRSS:	  250284 kB 
+drwx------ 4 tester tester 53 12月 5日 13:01 /home/tester/.local/share/acde/files/twenty/backend
