@@ -1,0 +1,65 @@
+{
+  "sourceCommit": "b786b13606e3536e21a83da88ce9c55d36a9e260",
+  "nativeSuiteExit": 0,
+  "localPackageExit": 0,
+  "counts": {
+    "ready": 3,
+    "postgresShutdown": 3,
+    "redisExit": 3
+  },
+  "runtimeLogSha256": "3c3d277e3605c2e30b830f7f843179c1fa676cf71b3f022497255632c8ade001",
+  "localPackageLogSha256": "e78ffeac7545012577221eb757c53370e7bb9766bca2c75bb2c88c3f316647bd",
+  "retainedDiagnosticFailures": [
+    {
+      "localPath": "artifacts/recovery-full-build-package.log",
+      "sha256": "f97fe47c797462c21ae7559f7f10376d80b241961c7716fb66c1411d6b5905ab"
+    },
+    {
+      "localPath": "artifacts/recovery-media-server.json",
+      "sha256": "c382ad537e8d8878d61ab737fd3b094277103e27de2782f9179a559cd4b26d8c"
+    },
+    {
+      "localPath": "artifacts/recovery-old-os-stop.log",
+      "sha256": "637faf553a99b95ea6a66d9e36c80bfee0ddefa1034c4ca2b5d745ef9957b985"
+    }
+  ],
+  "screenshotAssertionsRun": false,
+  "systemAgentApprovalVerified": false,
+  "installedBusinessPassInferred": false,
+  "nativeHardMemoryLimitBytes": 0,
+  "publicNativeAllowlist": [
+    "core-1-console.json",
+    "core-2-console.json",
+    "followup-task-receipt.json",
+    "native-action-receipts.json",
+    "onboarding-1.txt",
+    "record-routes-1.json",
+    "record-routes-2.json",
+    "tool-core-changes.json",
+    "tool-forecast.json",
+    "tool-relationship-audit.json",
+    "tools-console.json",
+    "tools-file-receipts.json",
+    "tools-followup.txt",
+    "tools-forecast.txt",
+    "tools-relationships.txt",
+    "tools-restart-console.json",
+    "tools-restored-scenario.txt",
+    "tools-snapshot.txt",
+    "ui-board-1.txt",
+    "ui-board-2.txt",
+    "ui-company-1.txt",
+    "ui-company-2.txt",
+    "ui-csv-mapping-1.txt",
+    "ui-csv-mapping-2.txt",
+    "ui-csv-result-1.txt",
+    "ui-csv-result-2.txt",
+    "ui-relationships-1.txt",
+    "ui-relationships-2.txt",
+    "ui-restored-opportunity-1.txt",
+    "ui-restored-opportunity-2.txt",
+    "ui-restored-settings-1.txt",
+    "unicode-csv-console.json",
+    "unicode-csv-result.txt"
+  ]
+}

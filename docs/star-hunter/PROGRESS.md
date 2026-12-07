@@ -1,5 +1,38 @@
 # Migration work log
 
+## Session-recovery follow-up — pending new application acceptance
+
+The installed continuation from the verified custom field ended at sign-in,
+with a stale record-action metadata lookup, missing authentication and a rejected
+Apollo promise. No duplicate records or CSV import were submitted. The actual
+compiled Apollo regression reproduced erroneous sign-out on refresh network
+failure before the fix, and now passes the explicit renewal/error/race cases.
+The metadata guard suppresses only stale/unselected action effects, not server
+authorization or the strict lookup globally. See
+[failure, correction and scope](evidence/SESSION-RECOVERY.md).
+
+The recovered full build/package command exited 0; the final compiled Apollo
+regression and a new 62-test unit run also passed. The current payload audit
+verified 54,584 files, 3,056 confined links and the exact frontend input hashes.
+No app data, guest resource limit or sandbox rule was altered. The fixture is
+running again; these new production inputs still require their own exact-commit
+hosted and native-window evidence.
+
+## Verified b786b13 evidence recovered
+
+The exact remote `main` SHA was rechecked as
+`b786b13606e3536e21a83da88ce9c55d36a9e260`; hosted run `47648923986` is successful.
+The retained native workflow exit is 0, with both business rounds, four tools,
+real native actions and two complete restarts. See
+[the current release evidence](evidence/release-b786b13/README.md).
+
+The test-only installed-DOM observer now filters names before layout reads and
+caches shared ancestor styles only within one observation. Six focused tests,
+including the existing input-boundary tests, pass; the complete local suite is
+**55 passed, 0 failed**. Explicit field-resume and CSV intent markers preserve
+already-created data instead of replaying a timed-out mutation. These changes
+are not production application input changes or a new installed-system pass.
+
 ## Native readiness and resource hardening — 2026-12-06
 
 The previously uncollected native readiness unit run and telemetry package suite

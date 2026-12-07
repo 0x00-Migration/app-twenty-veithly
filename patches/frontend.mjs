@@ -37,7 +37,23 @@ export function patchFrontend(root) {
   ]);
   edit('modules/apollo/services/apollo.factory.ts', [
     ["import { setContext } from '@apollo/client/link/context';", "import { setContext } from '@apollo/client/link/context';\nimport { getMainDefinition } from '@apollo/client/utilities';"],
-    ['onTokenPairChange?.(tokens);', 'this.updateTokenPair(tokens);\n                        onTokenPairChange?.(tokens);', 2],
+    ["import { renewToken } from '@/auth/services/AuthService';", "import { renewToken } from '@/auth/services/AuthService';\nimport { sameTokenPair, isDefinitiveRefreshFailure } from '~/dopame/auth-renewal.mjs';"],
+    ['  private tokenPair: AuthTokenPair | null = null;',
+      '  private tokenPair: AuthTokenPair | null = null;\n  private renewedFromAccessToken: string | null = null;'],
+    ['    this.tokenPair = tokenPair;\n  }',
+      '    if (!sameTokenPair(this.tokenPair, tokenPair)) this.renewedFromAccessToken = null;\n    this.tokenPair = tokenPair;\n  }'],
+    ['const authLink = setContext(async (_, { headers }) => {\n        return {',
+      'const authLink = setContext(async (_, { headers }) => {\n        return {\n          dopameAuthPair: this.tokenPair,'],
+    ['onTokenPairChange?.(tokens);',
+      "if (sameTokenPair(this.tokenPair, attemptedPair)) {\n                          this.updateTokenPair(tokens);\n                          this.renewedFromAccessToken = attemptedPair?.accessToken?.token ?? null;\n                          onTokenPairChange?.(tokens);\n                        } else if (!sameTokenPair(this.tokenPair, tokens)) {\n                          throw new Error('The session changed while authentication was being renewed.');\n                        }", 2],
+    ['.catch(() => {', '.catch((error) => {', 2],
+    ['onUnauthenticatedError?.();',
+      'if (isDefinitiveRefreshFailure(error) && sameTokenPair(this.tokenPair, attemptedPair)) {\n                        this.updateTokenPair(null);\n                        onUnauthenticatedError?.();\n                      }\n                      throw error;', 2],
+    ['({ graphQLErrors, networkError, forward, operation }) => {',
+      "({ graphQLErrors, networkError, forward, operation, response }) => {\n          const attemptedPair: AuthTokenPair | null = operation.getContext().dopameAuthPair ?? null;\n          // Never replay partial business results or a request already forwarded after renewal.\n          const canRenew = !operation.getContext().dopameAuthRetried && response?.data == null;"],
+    ['return fromPromise(',
+      'if (!canRenew) return;\n                operation.setContext({ dopameAuthRetried: true });\n                if (!sameTokenPair(this.tokenPair, attemptedPair)) {\n                  // Only this factory\'s confirmed renewal can replay an old auth refusal.\n                  // A different login must never receive an earlier account\'s operation.\n                  if (attemptedPair?.accessToken?.token === this.renewedFromAccessToken && this.tokenPair) return forward(operation);\n                  return;\n                }\n                return fromPromise(', 2],
+    ['renewToken(uri, this.tokenPair)', 'renewToken(uri, attemptedPair)', 2],
     ['          retryIf: (error) => !!error,',
       "          retryIf: (error, operation) => {\n            const definition = getMainDefinition(operation.query);\n            return !!error && definition.kind === 'OperationDefinition' && definition.operation === 'query';\n          },"],
   ]);
@@ -47,6 +63,17 @@ export function patchFrontend(root) {
     ["const logger = loggerLink(() => 'Twenty-Refresh');\n", ''],
     ['    link: ApolloLink.from([logger, httpLink]),',
       '    // Never log refresh credentials or newly issued tokens.\n    link: httpLink,'],
+    ["import { isDefined } from '~/utils/isDefined';", "import { isDefined } from '~/utils/isDefined';\nimport { canonicalRenewalUri, coordinateTokenRenewal } from '~/dopame/auth-renewal.mjs';"],
+    ['  const { data, errors } = await client.mutate<', '  try {\n  const { data, errors } = await client.mutate<'],
+    ['  return data;\n};', '  return data;\n  } finally { client.stop(); }\n};'],
+    ["  if (!tokenPair) {\n    throw new Error('Refresh token is not defined');\n  }\n\n  const data = await renewTokenMutation(uri, tokenPair.refreshToken.token);\n\n  return data?.renewToken.tokens;",
+      "  if (!tokenPair?.refreshToken?.token) {\n    throw Object.assign(new Error('Refresh token is not defined'), { code: 'UNAUTHENTICATED' });\n  }\n  return coordinateTokenRenewal(uri, tokenPair.refreshToken.token, async () => {\n    const data = await renewTokenMutation(canonicalRenewalUri(uri), tokenPair.refreshToken.token);\n    return data?.renewToken.tokens;\n  });"],
+  ]);
+  edit('modules/action-menu/actions/record-actions/components/RecordActionMenuEntriesSetter.tsx', [
+    ["import { useObjectMetadataItemById } from '@/object-metadata/hooks/useObjectMetadataItemById';",
+      "import { useRecoilValue } from 'recoil';\nimport { objectMetadataItemsState } from '@/object-metadata/states/objectMetadataItemsState';\nimport { selectedActionMetadata } from '~/dopame/action-metadata.mjs';"],
+    ["  const { objectMetadataItem } = useObjectMetadataItemById({\n    objectId: contextStoreCurrentObjectMetadataId ?? '',\n  });\n\n  if (!objectMetadataItem) {\n    throw new Error(\n      `Object metadata item not found for id ${contextStoreCurrentObjectMetadataId}`,\n    );\n  }\n\n  if (!contextStoreNumberOfSelectedRecords) {",
+      "  const objectMetadataItems = useRecoilValue(objectMetadataItemsState);\n  const objectMetadataItem = selectedActionMetadata(objectMetadataItems,\n    contextStoreCurrentObjectMetadataId, contextStoreNumberOfSelectedRecords);\n\n  // A stale selection during route/session transition must not mount write actions.\n  if (!objectMetadataItem) {"],
   ]);
   edit('modules/client-config/components/ClientConfigProviderEffect.tsx', [
     ['  const { data, loading } = useGetClientConfigQuery({', '  const { data, loading, error, refetch } = useGetClientConfigQuery({'],

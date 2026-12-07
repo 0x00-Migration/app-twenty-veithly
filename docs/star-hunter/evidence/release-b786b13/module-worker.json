@@ -1,0 +1,132 @@
+{
+  "diagnosticOnly": true,
+  "serviceReadinessVerified": false,
+  "mode": "worker",
+  "runtime": "1.4.5",
+  "elapsedMs": 5255,
+  "memory": {
+    "rss": 353349632,
+    "heapTotal": 53541888,
+    "heapUsed": 44590704,
+    "external": 14638945,
+    "arrayBuffers": 2538
+  },
+  "memoryAfterDiagnosticGC": {
+    "rss": 338464768,
+    "heapTotal": 45721600,
+    "heapUsed": 59688412,
+    "external": 18265884,
+    "arrayBuffers": 2344
+  },
+  "largestModuleGraphs": [
+    [
+      "@redis/client",
+      368
+    ],
+    [
+      "typeorm",
+      347
+    ],
+    [
+      "date-fns",
+      313
+    ],
+    [
+      "rxjs",
+      226
+    ],
+    [
+      "@graphql-tools/utils",
+      180
+    ],
+    [
+      "@nestjs/common",
+      173
+    ],
+    [
+      "lodash",
+      168
+    ],
+    [
+      "@nestjs/core",
+      150
+    ],
+    [
+      "@nestjs/graphql",
+      150
+    ],
+    [
+      "@ptc-org/nestjs-query-graphql",
+      150
+    ],
+    [
+      "stripe",
+      136
+    ],
+    [
+      "class-validator",
+      133
+    ],
+    [
+      "graphql",
+      123
+    ],
+    [
+      "@ptc-org/nestjs-query-core",
+      122
+    ],
+    [
+      "validator",
+      107
+    ],
+    [
+      "bullmq",
+      99
+    ],
+    [
+      "libphonenumber-js",
+      80
+    ],
+    [
+      "@redis/bloom",
+      56
+    ],
+    [
+      "uuid",
+      53
+    ],
+    [
+      "semver",
+      45
+    ],
+    [
+      "@nestjs/terminus",
+      44
+    ],
+    [
+      "@graphql-tools/merge",
+      38
+    ],
+    [
+      "@redis/search",
+      36
+    ],
+    [
+      "nodemailer",
+      35
+    ],
+    [
+      "class-transformer",
+      34
+    ]
+  ],
+  "loadedModules": 4560,
+  "sentryModuleCount": 0,
+  "deferredModuleCounts": {
+    "jsdom": 0,
+    "dompurify": 0,
+    "sharp": 0,
+    "highlight.js": 0,
+    "@react-email/components": 0
+  }
+}

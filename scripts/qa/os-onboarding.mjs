@@ -144,7 +144,7 @@ try {
     if ((await targets('textbox', 'Password')).length === 1) {
       assert.equal(await observe(`document.querySelector('input[placeholder="Email"]')?.value === ${JSON.stringify(credentials.email)}`), true,
         'Existing password screen belongs to a different email; nothing submitted.');
-      console.log('Resuming the observed password screen; no prior signup intent exists.');
+      console.log('Resuming the observed password screen for the verified synthetic test email; credentials are not logged.');
     } else {
       await fill('Email', credentials.email);
       await click('button', 'Continue');
@@ -181,8 +181,8 @@ try {
     await waitFor(async () => (await targets('button', 'Add')).length === 1, 'actionable Companies view');
     const text = await observe('document.body.innerText');
     assert.ok(text.includes(credentials.workspace), 'The real workspace name must be visible.');
-    await writeFile(join(output, 'workspace-created.txt'), text);
-    console.log('PASS actual installed-OS UI: authenticated workspace created and Companies is actionable.');
+    await writeFile(join(output, login ? 'workspace-restored.txt' : 'workspace-created.txt'), text);
+    console.log(`PASS actual installed-OS UI: authenticated workspace ${login ? 'restored' : 'created'} and Companies is actionable.`);
   }
 } catch (error) {
   await writeFile(join(output, `failure-page-${Date.now()}.txt`), await observe('document.body.innerText'), { flag: 'wx' }).catch(() => {});

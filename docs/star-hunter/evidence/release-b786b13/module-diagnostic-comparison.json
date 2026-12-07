@@ -1,0 +1,34 @@
+{
+  "diagnosticOnly": true,
+  "fullApplicationComplianceProved": false,
+  "modes": {
+    "server": {
+      "beforeRSS": 425177088,
+      "afterRSS": 370376704,
+      "reductionBytes": 54800384,
+      "beforeModules": 5920,
+      "afterModules": 5046,
+      "deferred": {
+        "jsdom": 0,
+        "dompurify": 0,
+        "sharp": 0,
+        "highlight.js": 0,
+        "@react-email/components": 0
+      }
+    },
+    "worker": {
+      "beforeRSS": 408768512,
+      "afterRSS": 353349632,
+      "reductionBytes": 55418880,
+      "beforeModules": 5434,
+      "afterModules": 4560,
+      "deferred": {
+        "jsdom": 0,
+        "dompurify": 0,
+        "sharp": 0,
+        "highlight.js": 0,
+        "@react-email/components": 0
+      }
+    }
+  }
+}

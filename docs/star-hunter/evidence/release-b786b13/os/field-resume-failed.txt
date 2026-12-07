@@ -1,0 +1,14 @@
+[UI round 1] resume after the observed custom TEXT field creation; earlier records, drag and field creation are not repeated
+113 |   const observe = source => session.evaluate(web, source);
+114 |   const run = (plan, expression) => observe(`(() => { const nodes=(${findNodes})(${JSON.stringify(plan)}); return (${expression})(nodes); })()`);
+115 |   const wait = async (read, label, timeout = 120000) => {
+116 |     const end = Date.now() + timeout;
+117 |     do { const result = await read(); if (result) return result; await delay(200); } while (Date.now() < end);
+118 |     throw new Error(`Installed DOM/input test timed out: ${label}. No business action was repeated.`);
+                    ^
+error: Installed DOM/input test timed out: [{"kind":"select","role":"link","name":"Q QA Hardening Harbor Labs 1","exact":true}]. No business action was repeated.
+      at <anonymous> (/home/tester/os-dom-window.mjs:118:15)
+      at async waitFor (/home/tester/os-dom-window.mjs:138:13)
+      at async openRecord (/home/tester/ui-core.mjs:64:16)
+
+Bun v1.4.5 (Linux x64)

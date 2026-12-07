@@ -11,6 +11,13 @@ const encodeName = value => value instanceof RegExp ? { pattern: value.source, f
 // is a read; the returned Elements never leave that observation invocation.
 function findNodes(plan, root = document) {
   const normalize = value => String(value ?? '').replace(/\s+/g, ' ').trim();
+  // Cache only within this one read-only observation. Large settings pages
+  // share many ancestors; do not force the native style bridge once per leaf.
+  const styles = new WeakMap();
+  const styleOf = element => {
+    if (!styles.has(element)) styles.set(element, getComputedStyle(element));
+    return styles.get(element);
+  };
   const selectors = {
     button: 'button,[role="button"],input[type="submit"],input[type="button"]',
     link: 'a[href],[role="link"]', textbox: 'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="file"]),textarea,[role="textbox"]',
@@ -22,7 +29,7 @@ function findNodes(plan, root = document) {
   const displayed = element => {
     const rect = element.getBoundingClientRect();
     for (let p = element; p; p = p.parentElement) {
-      const style = getComputedStyle(p);
+      const style = styleOf(p);
       if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0' || p.getAttribute('aria-hidden') === 'true') return false;
     }
     if (rect.width > 0 && rect.height > 0) return true;
@@ -49,7 +56,7 @@ function findNodes(plan, root = document) {
       const selector = op.selector ?? selectors[op.role];
       if (!selector) throw new Error(`Unsupported observed role: ${op.role}`);
       nodes = [...new Set(nodes.flatMap(node => Array.from(node.querySelectorAll(selector))))]
-        .filter(element => displayed(element) && names(element, op.role).some(name => matches(name, op.name, op.exact)));
+        .filter(element => (op.name === undefined || names(element, op.role).some(name => matches(name, op.name, op.exact))) && displayed(element));
       if (op.role === 'clickable' && op.name !== undefined) {
         // Upstream clickable text often has nested spans. Use its innermost
         // visible matching element, not every ancestor with the same text.
@@ -66,6 +73,9 @@ function findNodes(plan, root = document) {
   }
   return nodes;
 }
+
+// Test-only export; this helper is not shipped in the application package.
+export { findNodes as findInstalledNodes };
 
 function describeNodes(nodes) {
   return nodes.map(element => {

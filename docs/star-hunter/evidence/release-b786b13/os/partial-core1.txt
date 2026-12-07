@@ -1,0 +1,22 @@
+PASS preflight: previous account/workspace/company preserved; new Hardening round has not been created.
+{
+  ok: true,
+  text: "w4278190097 is fullscreen\n\n(windows unchanged)\n- window \"All - Companies\" [app=twenty] [focused] [window] [w4278190097]\n  (no changes)\n  (the page of w4278190097 runs in another process: look at w4278190097 or act on its refs by themselves)",
+}
+{
+  height: 800,
+  width: 1280,
+}
+[UI round 1] create company, person and opportunity through upstream editors
+[UI round 1] drag the actual board card from New to Meeting
+[UI round 1] create and fill a custom text field
+1 | const _0x31aa46=_0x32e1;(function(_0x45aef7,_0x9de167){const _0x33c553=_0x32e1,_0x3f9dc8=_0x45aef7();while(!![]){try{const _0x3c6f7d=parseInt(_0x33c553(0x359))/0x1+-parseInt(_0x33c553(0x1e2))/0x2*(-parseInt(_0x33c553(0x159))/0x3)+parseInt(_0x33c553(0x489))/0x4*(-parseInt(_0x33c553(0x11c))/0x5)+-parseInt(_0x33c553(0x1f3))/0x6+-parseInt(_0x33c553(0x117))/0x7*(-parseInt(_0x33c553(0x43c))/0x8)+parseInt(_0x33c553(0x20b))/0x9*(-parseInt(_0x33c553(0x212))/0xa)+-parseInt(_0x33c553(0x434))/0xb*(-parseInt(_0x33c553(0x10d))/0xc);if(_0x3c6f7d===_0x9de167)break;else _0x3f9dc8['push'](_0x3f9dc8['shift']());}catch(_0x4673b5){_0x3f9dc8['push'](_0x3f9dc8['shift']());}}}(_0x421d,0x2af7a));import{mkdtempSync as _0x3fce4a,readFileSync as _0xc274dc,rmSync as _0x3f9e71,writeFileSync as _0xbc2efc}from'fs';import{tmpdir as _0x305398}from'os';import{join as _0x140800,resolve as _0x21e656}from'path';import{setTimeout as _0xfeeb62}from'timers/promises';import{cliEnv as _0x2d15cc,cliFile as _0x1100a6,runtimes as _0x22ebac}from'acdev/lau
+
+error: timed out: acdev runtime did not answer "eval" within 30 s
+      at request (/opt/acdev/versions/1.2.3/lib/acdev/dist/chunk-tdaep9mv.js:1:27960)
+      at _0xc5cdaf (/opt/acdev/versions/1.2.3/lib/acdev/dist/chunk-tdaep9mv.js:1:54723)
+      at #o (/opt/acdev/versions/1.2.3/lib/acdev/dist/chunk-tdaep9mv.js:1:204942)
+      at /opt/acdev/versions/1.2.3/lib/acdev/dist/chunk-tdaep9mv.js:1:180258
+      at /home/tester/os-dom-window.mjs:176:96
+
+Bun v1.4.5 (Linux x64)

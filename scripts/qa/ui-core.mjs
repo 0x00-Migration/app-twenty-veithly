@@ -14,6 +14,9 @@ assert.ok([1, 2].includes(round));
 const verifyOnly = process.argv.includes('--verify-only');
 const resumeAfterDrag = process.argv.includes('--resume-after-drag');
 const resumeAfterCompany = process.argv.includes('--resume-after-company');
+const resumeAfterField = process.argv.includes('--resume-after-field');
+assert.ok([resumeAfterDrag, resumeAfterCompany, resumeAfterField].filter(Boolean).length <= 1,
+  'Choose one explicit resume boundary; never replay earlier business writes.');
 const screenshots = process.env.QA_SCREENSHOTS === '1';
 const output = resolve(process.env.QA_OUTPUT ?? '/tmp/twenty-ui-evidence');
 await mkdir(output, { recursive: true, mode: 0o700 });
@@ -100,6 +103,7 @@ async function createNamed(section, name) {
 
 try {
   if (!verifyOnly) {
+    if (!resumeAfterField) {
     if (!resumeAfterDrag) {
     phase('create company, person and opportunity through upstream editors');
     if (resumeAfterCompany) {
@@ -175,6 +179,13 @@ try {
     await text('Field name').fill(fieldName);
     await button('Save').click();
     await app.getByRole('link', { name: `${fieldName} Custom Text`, exact: true }).waitFor({ timeout: 60000 });
+    } else {
+      phase('resume after the observed custom TEXT field creation; earlier records, drag and field creation are not repeated');
+      assert.equal(await app.evaluate('location.pathname'), '/settings/objects/companies',
+        'Resume requires the observed company-field list, not an assumed page.');
+      assert.equal(await app.getByRole('link', { name: `${fieldName} Custom Text`, exact: true }).count(), 1,
+        'The exact previously created custom TEXT field must exist once.');
+    }
     await navigate('Exit Settings');
     await navigate('Companies');
     await openRecord(company);
@@ -187,6 +198,8 @@ try {
     const csv = join(output, `companies-${round}.csv`);
     await writeFile(csv, `Company Name,Employees\n${csvNames[0]},12\n${csvNames[1]},34\n`);
     await navigate('Companies');
+    for (const name of csvNames) assert.equal(await link(`Q ${name}`).count(), 0,
+      'CSV target already exists; verify the prior result instead of importing again.');
     await button('Options').click();
     await role('clickable', 'Import').click();
     let selectedCsv = csv;
@@ -214,6 +227,10 @@ try {
     const preview = await dialog.textContent();
     for (const value of [...csvNames, '12', '34']) assert.ok(preview.includes(value), `CSV preview missing ${value}`);
     await evidence('ui-csv-preview');
+    await writeFile(join(output, `csv-import-${round}-intent.json`), JSON.stringify({
+      caseTag, round, names: csvNames, input: 'native file picker and explicit mapping',
+      recordedAt: new Date().toISOString(),
+    }, null, 2), { flag: 'wx', mode: 0o600 });
     await button('Confirm').click();
     await dialog.waitFor({ state: 'hidden', timeout: 60000 });
   }
@@ -265,10 +282,10 @@ try {
   const consoleAfter = await session.console({ level: 'errors', since: consoleBefore.next });
   await writeFile(join(output, `core-${round}-console.json`), JSON.stringify(consoleAfter, null, 2));
   assert.equal(consoleAfter.entries.length, 0, 'The core workflow produced new console errors; inspect retained evidence.');
-  console.log(`PASS real-window core ${caseTag ? `${caseTag} ` : ''}round ${round}${verifyOnly ? ' persisted state' : ''}${resumeAfterDrag ? ' (resumed after recorded drag)' : ''}${resumeAfterCompany ? ' (resumed after recorded company creation)' : ''}; no new console errors; ${domInput ? 'read-only DOM and official desktop-input evidence, not a system semantic-tree test' : 'semantic evidence saved'}; screenshot assertions ${screenshots ? 'enabled' : 'not run'}.`);
+  console.log(`PASS real-window core ${caseTag ? `${caseTag} ` : ''}round ${round}${verifyOnly ? ' persisted state' : ''}${resumeAfterDrag ? ' (resumed after recorded drag)' : ''}${resumeAfterCompany ? ' (resumed after recorded company creation)' : ''}${resumeAfterField ? ' (resumed after confirmed field creation; not an uninterrupted round)' : ''}; no new console errors; ${domInput ? 'read-only DOM and official desktop-input evidence, not a system semantic-tree test' : 'semantic evidence saved'}; screenshot assertions ${screenshots ? 'enabled' : 'not run'}.`);
 } catch (error) {
   await app.mouse.up().catch(() => {});
-  await writeFile(join(output, `core-${round}-failure.txt`), await app.snapshot()).catch(() => {});
+  await writeFile(join(output, `core-${round}-failure-${Date.now()}.txt`), await app.snapshot(), { flag: 'wx' }).catch(() => {});
   if (screenshots) await session.screen({ path: join(output, `core-${round}-failure.png`) }).catch(() => {});
   throw error;
 } finally { await session.close(); }

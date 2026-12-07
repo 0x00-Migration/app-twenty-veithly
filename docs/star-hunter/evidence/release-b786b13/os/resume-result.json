@@ -1,0 +1,18 @@
+{
+  "applicationSource": "b786b13606e3536e21a83da88ce9c55d36a9e260",
+  "inputSurface": "Documented acdev 1.2.3 desktop input with observed window geometry; DOM observation is read-only",
+  "resumeBoundary": "Exact previously created QA Hardening Source Note 1 TEXT field verified once",
+  "exitCode": 1,
+  "observedFinalPath": "/welcome",
+  "observedFailureKinds": [
+    "Record-action metadata ID missing",
+    "Missing authentication token",
+    "Unhandled Apollo rejection"
+  ],
+  "csvSubmitted": false,
+  "priorRecordsRecreated": false,
+  "installedRoundPassed": false,
+  "hardwareInputBypassUsed": false,
+  "systemApprovalTested": false,
+  "newProductionCorrectionDocument": "../../SESSION-RECOVERY.md"
+}

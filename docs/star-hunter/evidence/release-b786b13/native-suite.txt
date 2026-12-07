@@ -1,0 +1,51 @@
+sha256:76a2c57d1de65f44ceae18e57f907ca11af55d56270741cfd16e58032a7532a2
+Submitted local signup through the real window.
+Workspace created and profile submitted through upstream controls.
+PASS real-window onboarding round 1; Companies is actionable.
+[UI round 1] create company, person and opportunity through upstream editors
+[UI round 1] drag the actual board card from New to Meeting
+[UI round 1] create and fill a custom text field
+[UI round 1] import a CSV through the native file picker and map both columns
+[UI round 1] reopen records and verify fields, both relationships, stage and CSV values
+[UI round 1] explicit year-first date preference verified; lifecycle log establishes restart
+PASS real-window core Release round 1; no new console errors; semantic evidence saved; screenshot assertions not run.
+PASS round1: actual runtime/container exited 0; PostgreSQL and Redis shutdown observed.
+PASS existing authenticated QA workspace 1 restored without re-login.
+[UI round 1] reopen records and verify fields, both relationships, stage and CSV values
+[UI round 1] explicit year-first date preference verified; lifecycle log establishes restart
+PASS real-window core Release round 1 persisted state; no new console errors; semantic evidence saved; screenshot assertions not run.
+[UI round 2] create company, person and opportunity through upstream editors
+[UI round 2] drag the actual board card from New to Meeting
+[UI round 2] create and fill a custom text field
+[UI round 2] import a CSV through the native file picker and map both columns
+[UI round 2] reopen records and verify fields, both relationships, stage and CSV values
+PASS real-window core Release round 2; no new console errors; semantic evidence saved; screenshot assertions not run.
+[UI round 1] reopen records and verify fields, both relationships, stage and CSV values
+[UI round 1] explicit year-first date preference verified; lifecycle log establishes restart
+PASS real-window core Release round 1 persisted state; no new console errors; semantic evidence saved; screenshot assertions not run.
+PASS native action dispatch: linked CRM bundle and stable-ID duplicate prevention.
+PASS native action dispatch: stage change, idempotent replay and stale/workspace conflict refusals.
+PASS native action dispatch: custom Unicode text field creation and read-back.
+All action receipts have approved:false. Actual system-agent approval remains a separate acceptance gate.
+PASS native file-picker CSV import: quoted comma, Chinese, accent, exact two records and employee values, no new console errors.
+Prepared synthetic USD/EUR, overdue and cross-company fixtures using authenticated API. This is setup, not UI acceptance.
+PASS native forecast UI: separate currencies, edited weights, and exact saved report.
+PASS native snapshot UI: actual save/open pickers, no-change and single-change comparison, saved review.
+PASS actual follow-up UI result: exactly one persisted task and one relationship after repeated clicks.
+PASS native follow-up UI: two clicks, one actual task and one actual opportunity relationship.
+PASS native relationship UI: real cross-company mismatch and saved local audit.
+PASS native tools workflow; no new console errors.
+PASS round2: actual runtime/container exited 0; PostgreSQL and Redis shutdown observed.
+PASS existing authenticated QA workspace 1 restored without re-login.
+[UI round 1] reopen records and verify fields, both relationships, stage and CSV values
+[UI round 1] explicit year-first date preference verified; lifecycle log establishes restart
+PASS real-window core Release round 1 persisted state; no new console errors; semantic evidence saved; screenshot assertions not run.
+[UI round 2] reopen records and verify fields, both relationships, stage and CSV values
+PASS real-window core Release round 2 persisted state; no new console errors; semantic evidence saved; screenshot assertions not run.
+PASS native tools restart: saved probability and computed USD scenario preserved.
+PASS native tools workflow; no new console errors.
+PASS native file-picker CSV import: quoted comma, Chinese, accent, exact two records and employee values, no new console errors.
+PASS actual follow-up UI result: exactly one persisted task and one relationship after repeated clicks.
+PASS final: actual runtime/container exited 0; PostgreSQL and Redis shutdown observed.
+PASS complete native release verification: genuine signup, same-workspace rounds, two full restarts, actions and tools.
+No OS installation, system-agent approval or official score is inferred. Evidence: /Users/rick/Documents/Project/Hackathon/app-twenty-veithly/artifacts/twenty-hardening-b786b13-native

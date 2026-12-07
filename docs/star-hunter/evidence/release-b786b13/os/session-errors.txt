@@ -1,0 +1,23 @@
+   1 ERROR  twenty#1  Error: Object metadata item not found for id e2ea185e-4465-4be0-899d-bc19645f74c7
+    at f2e (http://acde.local/assets/index-amFZ1mg7.js:3854:58362)
+    at p2e (http://acde.local/assets/index-amFZ1mg7.js:3854:58536)
+    at $le (http://acde.local/assets/index-amFZ1mg7.js:46:17108)
+    at yee (http://acde.local/assets/index-amFZ1mg7.js:48:3166)
+    at ORe (http://acde.local/assets/index-amFZ1mg7.js:48:45163)
+    at TRe (http://acde.local/assets/index-amFZ1mg7.js:48:40065)
+    at s8t (http://acde.local/assets/index-amFZ1mg7.js:48:39988)
+    at PP (http://acde.local/assets/index-amFZ1mg7.js:48:39836)
+    at Kve (http://acde.local/assets/index-amFZ1mg7.js:48:36919)
+    at p4 (http://acde.local/assets/index-amFZ1mg7.js:46:3312)
+   2 error  twenty#1  useFindManyRecords for "views" error : ApolloError: missing authentication token
+   3 REJECT twenty#1  ApolloError
+    at new t (http://acde.local/assets/index-amFZ1mg7.js:98:152)
+    at http://acde.local/assets/index-amFZ1mg7.js:102:64700
+    at u (http://acde.local/assets/index-amFZ1mg7.js:97:8538)
+    at http://acde.local/assets/index-amFZ1mg7.js:97:8453
+    at new Promise (<anonymous>)
+    at Object.then (http://acde.local/assets/index-amFZ1mg7.js:97:8420)
+    at Object.next (http://acde.local/assets/index-amFZ1mg7.js:97:8548)
+    at CNe (http://acde.local/assets/index-amFZ1mg7.js:97:1936)
+    at uZ (http://acde.local/assets/index-amFZ1mg7.js:97:2350)
+    at t.next (http://acde.local/assets/index-amFZ1mg7.js:97:2874)

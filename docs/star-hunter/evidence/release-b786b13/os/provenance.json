@@ -1,0 +1,26 @@
+{
+  "upgrade.txt": {
+    "source": "artifacts/os-hardening-b786b13-upgrade.log",
+    "sha256": "ef2d0af2b5ce3cd6b50ea802972304607c73da9ea378e73c4a03fd097fd80cac"
+  },
+  "services-ready.txt": {
+    "source": "artifacts/os-hardening-b786b13-ready.log",
+    "sha256": "627f534e7207b4523ba888b73c30613046433310aec90d9da86a7e912040de8f"
+  },
+  "login-restored.txt": {
+    "source": "artifacts/os-hardening-b786b13-login-desktop.log",
+    "sha256": "1af148be45660ef4d386a6d6845859c602ce0b1e6e0d19836dae1657d7449d9e"
+  },
+  "partial-core1.txt": {
+    "source": "artifacts/os-hardening-b786b13-core1.log",
+    "sha256": "983300d8047e35892c82a0f447f78a29bad38c2efa8381bbbb55524a56cc3515"
+  },
+  "field-resume-failed.txt": {
+    "source": "artifacts/resume-b786-qOfFQBYm/os-core1-resume.log",
+    "sha256": "4b1f7a3469e873a553634fe383de3da77ed12af0de766f9970b984b5311b5ffe"
+  },
+  "session-errors.txt": {
+    "source": "artifacts/resume-b786-qOfFQBYm/installed-session-errors.txt",
+    "sha256": "0f0ae0fb4b169e4c04df30f1a526f8e354b92d5abf4c811fc03d4c0f9814248f"
+  }
+}

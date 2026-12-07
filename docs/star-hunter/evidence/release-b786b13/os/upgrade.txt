@@ -1,0 +1,47 @@
+twenty-os-vm
+Transferring part-000
+acdev vm: /home/tester/transfer-hardening-b786b13/part-000 -> guest:/home/tester/transfer-hardening-b786b13/part-000
+Transferring part-001
+acdev vm: /home/tester/transfer-hardening-b786b13/part-001 -> guest:/home/tester/transfer-hardening-b786b13/part-001
+Transferring part-002
+acdev vm: /home/tester/transfer-hardening-b786b13/part-002 -> guest:/home/tester/transfer-hardening-b786b13/part-002
+Transferring part-003
+acdev vm: /home/tester/transfer-hardening-b786b13/part-003 -> guest:/home/tester/transfer-hardening-b786b13/part-003
+Transferring part-004
+acdev vm: /home/tester/transfer-hardening-b786b13/part-004 -> guest:/home/tester/transfer-hardening-b786b13/part-004
+Transferring part-005
+acdev vm: /home/tester/transfer-hardening-b786b13/part-005 -> guest:/home/tester/transfer-hardening-b786b13/part-005
+Transferring part-006
+acdev vm: /home/tester/transfer-hardening-b786b13/part-006 -> guest:/home/tester/transfer-hardening-b786b13/part-006
+Transferring part-007
+acdev vm: /home/tester/transfer-hardening-b786b13/part-007 -> guest:/home/tester/transfer-hardening-b786b13/part-007
+Transferring part-008
+acdev vm: /home/tester/transfer-hardening-b786b13/part-008 -> guest:/home/tester/transfer-hardening-b786b13/part-008
+Transferring part-009
+acdev vm: /home/tester/transfer-hardening-b786b13/part-009 -> guest:/home/tester/transfer-hardening-b786b13/part-009
+Transferring part-010
+acdev vm: /home/tester/transfer-hardening-b786b13/part-010 -> guest:/home/tester/transfer-hardening-b786b13/part-010
+Transferring part-011
+acdev vm: /home/tester/transfer-hardening-b786b13/part-011 -> guest:/home/tester/transfer-hardening-b786b13/part-011
+Transferring part-012
+acdev vm: /home/tester/transfer-hardening-b786b13/part-012 -> guest:/home/tester/transfer-hardening-b786b13/part-012
+Transferring part-013
+acdev vm: /home/tester/transfer-hardening-b786b13/part-013 -> guest:/home/tester/transfer-hardening-b786b13/part-013
+Transferring part-014
+acdev vm: /home/tester/transfer-hardening-b786b13/part-014 -> guest:/home/tester/transfer-hardening-b786b13/part-014
+Transferring part-015
+acdev vm: /home/tester/transfer-hardening-b786b13/part-015 -> guest:/home/tester/transfer-hardening-b786b13/part-015
+Transferring part-016
+acdev vm: /home/tester/transfer-hardening-b786b13/part-016 -> guest:/home/tester/transfer-hardening-b786b13/part-016
+Transferring part-017
+acdev vm: /home/tester/transfer-hardening-b786b13/part-017 -> guest:/home/tester/transfer-hardening-b786b13/part-017
+Transferring part-018
+acdev vm: /home/tester/transfer-hardening-b786b13/part-018 -> guest:/home/tester/transfer-hardening-b786b13/part-018
+acdev vm: /home/tester/os-upgrade-hardening-b786b13.sh -> guest:/home/tester/os-upgrade-hardening-b786b13.sh
+/home/tester/.local/share/acde/packages/twenty/backend/server.js: 成功
+/home/tester/twenty-hardening-b786b13.tar.gz: 成功
+/home/tester/twenty-hardening-b786b13/backend/server.js: 成功
+Installed Twenty CRM for this desktop user: /home/tester/.local/share/acde/packages/twenty
+Open Applications → Twenty CRM. Private services and data initialize automatically.
+/home/tester/.local/share/acde/packages/twenty/backend/server.js: 成功
+PASS ordinary-user b786b13 upgrade: verified immutable package, old payload retained, signing/layout/database-version identity unchanged. No system resource or sandbox policy changed; not a fresh install.

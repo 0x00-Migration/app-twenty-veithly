@@ -1,0 +1,9 @@
+Installed server: 正在启动 Twenty API
+Installed server: 正在启动 Twenty API（已等待 15 秒，仍在等待服务就绪）
+Installed server: 正在启动 Twenty API（已等待 30 秒，仍在等待服务就绪）
+Installed worker: 正在启动后台任务处理器
+Installed worker: 正在启动后台任务处理器（已等待 15 秒，仍在等待服务就绪）
+Installed worker: 正在启动后台任务处理器（已等待 30 秒，仍在等待服务就绪）
+Installed ready: Twenty 已就绪
+{"title":"Sign in or Create an account","path":"/welcome","companiesLinkVisible":false,"priorWorkspaceNameVisible":false}
+PASS actual installed services ready and genuine interface rendered; no full business result inferred.

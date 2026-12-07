@@ -51,7 +51,7 @@ patchRuntime(dest);
 patchFrontend(dest);
 const desktopSource = resolve(dest, 'packages/twenty-front/src/dopame');
 mkdirSync(desktopSource, { recursive: true });
-for (const name of ['actions.mjs', 'insights.mjs', 'DopameTools.tsx', 'read-workbook.mjs', 'workspace-activation.mjs', 'useLocalWorkspaceActivation.ts']) {
+for (const name of ['actions.mjs', 'insights.mjs', 'DopameTools.tsx', 'read-workbook.mjs', 'workspace-activation.mjs', 'useLocalWorkspaceActivation.ts', 'auth-renewal.mjs', 'action-metadata.mjs']) {
   cpSync(resolve(root, 'src/dopame', name), resolve(desktopSource, name));
 }
 const config = JSON.parse(readFileSync(resolve(root, 'acde.config.jsonc'), 'utf8'));

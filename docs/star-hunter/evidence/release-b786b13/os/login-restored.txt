@@ -1,0 +1,8 @@
+Installed startup ready: Twenty 已就绪
+PASS installed OS package: real services ready and genuine sign-in control rendered.
+Focusing the actual Email input.
+Verified native text entry in Email; value not logged.
+Focusing the actual Password input.
+Verified native text entry in Password; value not logged.
+Submitted synthetic login using real installed-OS runtime input.
+PASS actual installed-OS UI: authenticated workspace restored and Companies is actionable.

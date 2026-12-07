@@ -20,6 +20,7 @@ await esbuild.build({
     import { prefillRecord } from '@/object-record/utils/prefillRecord';
     import { readWorkbook, workbookRows } from '~/dopame/read-workbook.mjs';
     import { completeWorkspaceActivation } from '~/dopame/workspace-activation.mjs';
+    import { runAuthRecoveryCases } from ${JSON.stringify(resolve('scripts/test-auth-recovery-cases.mjs'))};
     const object = objects.find(item => item.nameSingular === 'workspaceMember');
     assert.ok(object);
     const cache = new InMemoryCache();
@@ -132,7 +133,8 @@ await esbuild.build({
         originalLog('PASS actual Apollo factory: private session renewal, fresh headers and no ambiguous mutation retry.');
       } finally { client?.stop(); globalThis.fetch = originalFetch; console.log = originalLog; }
     }
-    authRegression().catch(error => { console.error(error); process.exitCode = 1; });
+    authRegression().then(() => runAuthRecoveryCases({ ApolloFactory, InMemoryCache, gql }))
+      .catch(error => { console.error(error); process.exitCode = 1; });
   `, resolveDir: frontend, loader: 'ts' },
   outfile, bundle: true, packages: 'external', platform: 'node', format: 'cjs',
   loader: { '.png': 'dataurl', '.jpg': 'dataurl', '.svg': 'dataurl' },

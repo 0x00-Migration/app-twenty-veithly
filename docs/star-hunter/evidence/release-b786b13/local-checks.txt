@@ -1,0 +1,42 @@
+ℹ tests 52
+ℹ pass 52
+ℹ fail 0
+PASS upstream metadata cold/warm response, workspace/version/user/query isolation and uncached errors.
+PASS optional compiler: no eager loading, genuine synchronous TypeScript emit and executable result.
+PASS compiled Google integrations: no eager SDK load, real on-demand OAuth/calendar/mail clients, credential failures preserved; no network requests.
+PASS compiled authentication: inherited error codes, malformed tokens and expired signatures remain UNAUTHENTICATED.
+PASS expected authorization refusals retain their code; unknown faults remain visible internal errors.
+PASS compiled Redis lifecycle: normal quit, group shutdown, idempotency and visible live failures.
+PASS actual exception/cron providers: console leaves remote telemetry unloaded, original job results and errors preserved, explicit Sentry selection loads the genuine SDK; no network requests.
+PASS compiled optional providers: local factories avoid inactive SDKs; selected S3/Lambda factories construct genuine clients, without network requests.
+PASS compiled image-upload service resizes real PNG bytes with the exact shipped sharp/libvips dependency.
+PASS compiled optional DOM: no eager load; real SVG and mail sanitization preserve safe Unicode and remove scripts/event handlers. Mail transport is a synthetic capture, not an SMTP acceptance.
+PASS actual upstream email rendering: password-reset and Unicode invitation content, links and escaping retained; no mail sent.
+PASS narrow email imports are the identical locked implementations re-exported by the original package.
+ok: twenty-dopame, app (acde.config.jsonc)
+ok: linux (session, desktop, standalone): every required capability is there
+acdev: built app twenty into .acde (34.2 s)
+PASS payload audit: 54584 files, 3056 confined links, Linux x86_64 executables, no Enterprise-marked source.
+PASS actual Linux non-root install: exact payload, executable modes, preserved existing data, repeat refusal and invalid-path rejection.
+PASS actual Linux non-root install: exact payload, executable modes, preserved existing data, repeat refusal and invalid-path rejection.
+PASS native round 1: private sockets, real data, clean process shutdown.
+PASS native round 2: private sockets, real data, clean process shutdown.
+PASS native restart persistence.
+PASS actual packaged TypeORM: no eager highlighter, original Unicode SQL/JSON formatting and visible errors retained.
+PASS packaged native image dependency.
+PASS native Request proxy accessors and methods.
+PASS real account and active workspace created through the upstream API (b86894f0-d990-4d71-98f2-bcfe79130b22).
+PASS packaged expired and malformed access tokens reject with UNAUTHENTICATED, without exposing workspace data.
+PASS server-enforced expected-workspace boundary: mismatched mutation rejected and no record created.
+PASS cold and cached metadata responses contain the real CRM schema.
+PASS API round 1: linked company/person/opportunity, custom text field/value, persisted stage.
+PASS actual worker queue consumption: persisted company/person creation events and exact employees 1 -> 2 timeline diff.
+PASS actual CRM helpers: linked bundle, stable-ID retry, conditional stage change, custom Unicode text and workspace guard.
+PASS actual CRM local tools: paginated Unicode snapshot, saved-data comparison, exact forecast, overdue worklist, one linked task after retry and non-mutating relationship audit.
+PASS sign in after complete service restart; account, workspace and signing settings persisted.
+PASS worker-produced timeline event IDs and numeric diff survive complete service restart.
+PASS local-tool records, Unicode custom field and follow-up relationship survive complete service restart.
+PASS API round 2: linked company/person/opportunity, custom text field/value, persisted stage.
+PASS restarted worker consumes newly generated second-round business events.
+PASS first-round CRM relationships, custom field/value and stage survive restart and a second API round.
+PASS packaged backend smoke. This is not Dopame UI acceptance.

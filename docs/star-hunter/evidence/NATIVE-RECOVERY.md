@@ -61,9 +61,11 @@ before the additional dependency patch.
 
 ## Pending release gates
 
-This hardening changes application inputs. Its own commit-bound hosted rebuild,
-complete paired native UI workflow and actual installed-OS business/resource
-checks must be recorded independently; previous revision passes are not inherited.
+This hardening changed application inputs. Its own commit `b786b13` subsequently
+passed hosted run `47648923986` and a newly executed complete paired native UI
+workflow; [exact evidence](release-b786b13/README.md) is retained. These are not
+inherited passes from an earlier revision. The full installed-OS business/resource
+checks and real system-agent acceptance remain open.
 The old fixture remains separately identified as acdes 1.1.1/Bun 1.4.4. No system
 memory limit, sandbox policy or hardware-input permission was changed. Actual
 Dopa model operation and risk approval remain separate, unresolved gates.
