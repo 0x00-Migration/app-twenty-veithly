@@ -47,3 +47,12 @@ official 1.2.3 source commit, verify its SHA-256 before execution, and use that
 release's canonical `dl.0x00.community/acdev` distribution explicitly. Its full
 1.2.3 checksum manifest was compared byte-for-byte with the previously verified
 manifest. There is no fallback to a newer version or an unverified binary.
+
+The corrected exact source `52c9d4c` passed hosted run `48099710204` and its
+published archive was independently checksummed. The next installed workflow,
+`48102647775`, was stopped after 1,038 seconds in host preparation, before
+any guest/app acceptance. Its retained log shows repeated 30-second stalls at
+the GitHub runner's regional EC2 Ubuntu mirror; transfers switched to the
+official HTTPS Ubuntu archive completed. The two host workflows now select that
+signed archive and bound preparation/download time. They do not change the
+guest's repositories, memory policy, sandbox or application test results.

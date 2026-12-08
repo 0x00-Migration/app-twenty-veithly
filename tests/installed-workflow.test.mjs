@@ -5,6 +5,19 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+test('host prerequisite downloads are bounded and use signed official archives without modifying the guest', () => {
+  for (const path of ['.github/workflows/check.yml', '.github/workflows/installed-qa.yml']) {
+    const workflow = read(path);
+    assert.match(workflow, /test "\$GITHUB_ACTIONS" = true/);
+    assert.match(workflow, /https:\/\/archive\.ubuntu\.com\/ubuntu\//);
+    assert.match(workflow, /Acquire::https::Timeout=15/);
+    assert.match(workflow, /Acquire::Retries=2/);
+    assert.match(workflow, /timeout-minutes: 8/);
+    assert.match(workflow, /timeout-minutes: 6/);
+    assert.doesNotMatch(workflow, /allow-unauthenticated|AllowInsecureRepositories|trusted=yes|curl -k/);
+  }
+  assert.doesNotMatch(read('scripts/qa/verify-installed-release.sh'), /apt-mirrors\.txt|archive\.ubuntu\.com/);
+});
 test('installed integration is explicit, exact-version, read-only-permission and KVM-gated', () => {
   const workflow = read('.github/workflows/installed-qa.yml');
   assert.match(workflow, /workflow_dispatch:/);

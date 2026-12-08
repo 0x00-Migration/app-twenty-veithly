@@ -27,16 +27,24 @@ jobs:
         with:
           bun-version: 1.4.5
       - name: Install native SDK runtime libraries on the build runner
+        timeout-minutes: 8
         # Build/QA host prerequisites, not dependencies installed by Twenty.
         # The exact-version gate executes the real runtime; a downloaded but
         # unloadable executable is not a verified 1.2.3 toolchain.
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
+          # The ephemeral runner's regional EC2 mirror repeatedly stalled.
+          # Keep Ubuntu's signed archives; this never changes the guest image.
+          test "$GITHUB_ACTIONS" = true
+          if test -f /etc/apt/apt-mirrors.txt; then
+            printf '%s\n' 'https://archive.ubuntu.com/ubuntu/' | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
+          fi
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 update
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 install -y --no-install-recommends \
             libgstreamer-plugins-base1.0-0 libpipewire-0.3-0t64 \
             libasound2t64 libxkbcommon0 libwayland-client0 \
             libfontconfig1 libfreetype6 libvulkan1
       - name: Install acdev
+        timeout-minutes: 6
         run: |
           installer="$RUNNER_TEMP/acdev-install-1.2.3.sh"
           curl -fL --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 \

@@ -47,15 +47,24 @@ jobs:
         with:
           bun-version: 1.4.5
       - name: Prepare isolated x86_64 virtualization host
+        timeout-minutes: 8
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
+          # Only the ephemeral GitHub host; the pinned guest stays unchanged.
+          test "$GITHUB_ACTIONS" = true
+          if test -f /etc/apt/apt-mirrors.txt; then
+            printf '%s\n' 'https://archive.ubuntu.com/ubuntu/' | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
+          fi
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 update
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 install -y --no-install-recommends \
             qemu-system-x86 qemu-utils ovmf acl zstd \
             libgstreamer-plugins-base1.0-0 libpipewire-0.3-0t64 \
             libasound2t64 libxkbcommon0 libwayland-client0 libfontconfig1 libfreetype6 libvulkan1
           test -c /dev/kvm
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
           python3 -c 'import os; fd=os.open("/dev/kvm",os.O_RDWR); os.close(fd); print("KVM device is usable")'
+      - name: Install verified 1.2.3 SDK on the virtualization host
+        timeout-minutes: 6
+        run: |
           installer="$RUNNER_TEMP/acdev-install-1.2.3.sh"
           curl -fL --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 \
             https://raw.githubusercontent.com/0x00-Community/acdev/a232e29dee61f971d0408ff337aef6436e86ed31/scripts/release/install.sh -o "$installer"
