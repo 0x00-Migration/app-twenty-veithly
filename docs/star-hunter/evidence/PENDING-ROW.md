@@ -1,0 +1,38 @@
+# Pending record editor visibility
+
+## Observed installed failure
+
+Installed run `47864726295`, using the immutable `8a115c8` package and QA
+revision `37b59a1`, completed a fresh account/workspace, all first-round core
+operations, a complete application restart and the first-round readback.
+The second round stopped at the new contact's first-name input. Its screenshot
+shows an empty draft row, not a name editor. The scoped console had no new
+errors; the resource sample had zero high/max/OOM events under the manifest's
+finite 2 GiB policy. The run remains failed, not a double-round pass.
+
+## Reproduced component defect and minimal correction
+
+The pinned upstream `RecordTableCells` renders empty placeholder cells when
+`inView` is false or not yet reported, including a freshly created pending row.
+The component's actual React/context branch regression failed before the fix:
+`isPendingRow:true`, `inView:undefined` selected `empty`, not `visible`.
+The native renderer has separately been observed to report zero-size table-row
+rectangles while their children have nonzero geometry. This is consistent with
+the installed failure; it is not evidence that all historic timeouts had this
+same cause.
+
+The patch always renders the one pending row, alongside already-visible or
+dragged rows. Ordinary offscreen rows remain virtualized. No record ID, API,
+permission, authentication, save operation or retry behavior is changed.
+
+`scripts/test-record-table.mjs` compiles the real prepared upstream component
+and its actual React context, with 12 visibility combinations. Only the two
+heavy leaf renderers are sentinel components, so this is a branch regression,
+not proof of real input or of the installed workflow. It runs as part of the
+standard frontend regression. New exact-commit hosted build and complete
+installed-system results must be recorded independently.
+
+The local single-Add diagnostic had an expired synthetic session and returned
+to sign-in; it submitted no record name or business write and is not a passing
+reproduction of the two-round scenario. Its log and the intentionally failed
+component baseline are retained in `artifacts/person-draft-followup/`.

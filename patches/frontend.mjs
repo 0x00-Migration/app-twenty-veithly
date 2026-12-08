@@ -12,6 +12,16 @@ export function patchFrontend(root) {
     }
     writeFileSync(path, text);
   }
+  // A new draft is interactive immediately, even before an IntersectionObserver
+  // reports its freshly inserted <tr>. Native table rows can have a zero box;
+  // virtualizing that one pending row hides its editor indefinitely. Keep
+  // virtualization for ordinary offscreen records and never create a retry.
+  edit('modules/object-record/record-table/record-table-row/components/RecordTableCells.tsx', [
+    ['  const { inView, isDragging } = useContext(RecordTableRowContext);',
+      '  const { inView, isDragging, isPendingRow } = useContext(RecordTableRowContext);'],
+    ['  const areCellsVisible = inView || isDragging;',
+      '  const areCellsVisible = inView || isDragging || isPendingRow;'],
+  ]);
   edit('modules/ui/navigation/navigation-drawer/constants/DefaultWorkspaceLogo.ts', [
     ['https://twentyhq.github.io/placeholder-images/workspaces/twenty-logo.png', '/icons/android/android-launchericon-192-192.png'],
   ]);

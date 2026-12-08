@@ -147,3 +147,4 @@ await esbuild.build({
   tsconfig: join(frontend, 'tsconfig.json'), logLevel: 'warning',
 });
 execFileSync(process.execPath, [outfile], { stdio: 'inherit' });
+execFileSync(process.execPath, [resolve('scripts/test-record-table.mjs')], { stdio: 'inherit' });
