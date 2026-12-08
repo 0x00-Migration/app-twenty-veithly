@@ -36,3 +36,14 @@ The local single-Add diagnostic had an expired synthetic session and returned
 to sign-in; it submitted no record name or business write and is not a passing
 reproduction of the two-round scenario. Its log and the intentionally failed
 component baseline are retained in `artifacts/person-draft-followup/`.
+
+## Independent hosted bootstrap failure
+
+The first exact-source build, run `48098063472` for `8fcc0cb`, failed before
+application compilation: the old `pkgs.dopame.ai` alias did not resolve. Piping
+the failed download directly into `sh` also hid the failure until `acdev` was
+not found. Both hosted workflows now fetch the installer from the immutable
+official 1.2.3 source commit, verify its SHA-256 before execution, and use that
+release's canonical `dl.0x00.community/acdev` distribution explicitly. Its full
+1.2.3 checksum manifest was compared byte-for-byte with the previously verified
+manifest. There is no fallback to a newer version or an unverified binary.

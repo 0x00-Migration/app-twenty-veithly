@@ -46,6 +46,19 @@ test('source lock, shipped SDK types and CI keep the explicit stable version', (
   assert.match(read('scripts/qa/start-linux.sh'), /system-target\.mjs:\/qa\/system-target\.mjs:ro/);
 });
 
+test('hosted setup verifies an immutable installer and cannot hide a failed download behind a shell pipeline', () => {
+  for (const name of ['check.yml', 'installed-qa.yml']) {
+    const text = readFileSync(new URL(`../.github/workflows/${name}`, import.meta.url), 'utf8');
+    assert.match(text, /raw\.githubusercontent\.com\/0x00-Community\/acdev\/a232e29dee61f971d0408ff337aef6436e86ed31\/scripts\/release\/install\.sh -o "\$installer"/);
+    assert.match(text, /ff8ce6bfdce15f0e7d59e13e4a865ef4787f7d6b164e277680bd6582da8c6446/);
+    assert.match(text, /sha256sum -c -/);
+    assert.match(text, /ACDEV_DIST=https:\/\/dl\.0x00\.community\/acdev sh "\$installer" --version/);
+    assert.match(text, /test -x "\$HOME\/\.acdev\/bin\/acdev"/);
+    assert.doesNotMatch(text, /curl[^\n]*\|\s*sh/);
+    assert.ok(text.indexOf('sha256sum -c -') < text.indexOf('ACDEV_DIST='));
+  }
+});
+
 test('system identity stays independent of exact 1.2.3 SDK; qualification does not certify compatibility or a contest target', () => {
   const target = parseInstalledTarget(guest);
   assert.equal(target.guestToolchain.runtime, '1.2.3');

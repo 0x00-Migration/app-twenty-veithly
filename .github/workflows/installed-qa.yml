@@ -56,7 +56,12 @@ jobs:
           test -c /dev/kvm
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
           python3 -c 'import os; fd=os.open("/dev/kvm",os.O_RDWR); os.close(fd); print("KVM device is usable")'
-          curl -fsSL https://pkgs.dopame.ai/acdev/install.sh | sh -s -- --version 1.2.3 --no-modify-path
+          installer="$RUNNER_TEMP/acdev-install-1.2.3.sh"
+          curl -fL --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 \
+            https://raw.githubusercontent.com/0x00-Community/acdev/a232e29dee61f971d0408ff337aef6436e86ed31/scripts/release/install.sh -o "$installer"
+          printf 'ff8ce6bfdce15f0e7d59e13e4a865ef4787f7d6b164e277680bd6582da8c6446  %s\n' "$installer" | sha256sum -c -
+          ACDEV_DIST=https://dl.0x00.community/acdev sh "$installer" --version 1.2.3 --no-modify-path
+          test -x "$HOME/.acdev/bin/acdev"
           echo "$HOME/.acdev/bin" >> "$GITHUB_PATH"
           echo "ACDEV_VM_DIR=$RUNNER_TEMP/twenty-installed-vm" >> "$GITHUB_ENV"
           echo "QA_IMAGE_PATH=$RUNNER_TEMP/official-image.qcow2" >> "$GITHUB_ENV"
