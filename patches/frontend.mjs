@@ -22,6 +22,21 @@ export function patchFrontend(root) {
     ['  const areCellsVisible = inView || isDragging;',
       '  const areCellsVisible = inView || isDragging || isPendingRow;'],
   ]);
+  // A retained soft-focus cell may receive an outside-click after another cell
+  // has opened. Close only its own editor, not the new pending row. Explicit
+  // table submit/cancel calls omit the position and keep their original behavior.
+  edit('modules/object-record/record-table/hooks/internal/useCloseCurrentTableCellInEditMode.ts', [
+    ["import { useRecoilCallback } from 'recoil';",
+      "import { useRecoilCallback } from 'recoil';\nimport { TableCellPosition } from '@/object-record/record-table/types/TableCellPosition';"],
+    ['return async () => {', 'return async (expectedPosition?: TableCellPosition) => {'],
+    ['        set(\n          isTableCellInEditModeFamilyState(currentTableCellInEditModePosition),',
+      '        if (expectedPosition && (expectedPosition.row !== currentTableCellInEditModePosition.row ||\n            expectedPosition.column !== currentTableCellInEditModePosition.column)) return;\n\n        set(\n          isTableCellInEditModeFamilyState(currentTableCellInEditModePosition),'],
+  ]);
+  edit('modules/object-record/record-table/record-table-cell/components/RecordTableCellSoftFocusMode.tsx', [
+    ['  const { columnIndex } = useContext(RecordTableCellContext);',
+      '  const { columnIndex, cellPosition } = useContext(RecordTableCellContext);'],
+    ['      closeCurrentTableCell();', '      closeCurrentTableCell(cellPosition);'],
+  ]);
   edit('modules/ui/navigation/navigation-drawer/constants/DefaultWorkspaceLogo.ts', [
     ['https://twentyhq.github.io/placeholder-images/workspaces/twenty-logo.png', '/icons/android/android-launchericon-192-192.png'],
   ]);

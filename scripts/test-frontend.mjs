@@ -148,3 +148,4 @@ await esbuild.build({
 });
 execFileSync(process.execPath, [outfile], { stdio: 'inherit' });
 execFileSync(process.execPath, [resolve('scripts/test-record-table.mjs')], { stdio: 'inherit' });
+execFileSync(process.execPath, [resolve('scripts/test-record-table-focus.mjs')], { stdio: 'inherit' });
