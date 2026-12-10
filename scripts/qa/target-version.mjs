@@ -8,24 +8,34 @@ import { SYSTEM_TARGET } from './system-target.mjs';
 
 export const REQUIRED_RUNTIME = '1.2.3';
 export const REQUIRED_BUN = '1.4.5';
+const CONTEST_BUILD_RUNTIME = '1.2.3-ces.11';
+const probeOptions = { encoding: 'utf8', timeout: 45000, maxBuffer: 65536,
+  stdio: ['ignore', 'pipe', 'pipe'] };
 
-export function parseAcdevReport(report) {
+export function parseAcdevReport(report, version = REQUIRED_RUNTIME) {
   const lines = String(report).trim().split(/\r?\n/).map(line => line.trim());
   assert.equal(lines.length, 3, 'Expected CLI, SDK and paired runtime versions; an incomplete report is not acceptance evidence.');
-  assert.equal(lines[0], REQUIRED_RUNTIME, 'The acceptance CLI must be exactly 1.2.3.');
-  assert.equal(lines[1], 'sdk 1.2.3 (contract level 1)', 'The acceptance SDK must be exactly 1.2.3 / contract 1.');
+  assert.equal(lines[0], version, `The CLI must be exactly ${version}.`);
+  assert.equal(lines[1], `sdk ${version} (contract level 1)`, `The SDK must be exactly ${version} / contract 1.`);
   const runtime = /^acdev ([^ ]+) \(contract level (\d+)\): (.+)$/.exec(lines[2]);
   assert.ok(runtime, `The paired native runtime must run and report its executable path. Actual report: ${lines[2].slice(0, 1500)}`);
-  assert.equal(runtime[1], REQUIRED_RUNTIME, 'A 1.2.3 CLI does not authorize a different paired runtime.');
+  assert.equal(runtime[1], version, 'The paired runtime must match the CLI and SDK version.');
   assert.equal(runtime[2], '1', 'The runtime contract must match the fixed SDK.');
-  return { cli: lines[0], sdk: REQUIRED_RUNTIME, runtime: runtime[1],
+  return { cli: lines[0], sdk: version, runtime: runtime[1],
     contractLevel: 1, executable: runtime[3] };
 }
 
-export function parseToolchain(report, bun) {
-  const toolchain = parseAcdevReport(report);
+export function parseToolchain(report, bun, version = REQUIRED_RUNTIME) {
+  const toolchain = parseAcdevReport(report, version);
   assert.equal(String(bun).trim(), REQUIRED_BUN, 'The pinned application/QA Bun runtime must be 1.4.5.');
   return { ...toolchain, bun: REQUIRED_BUN };
+}
+
+export function parseBuildToolchain(report, bun) {
+  const version = String(report).trim().split(/\r?\n/, 1)[0].trim();
+  assert.ok([REQUIRED_RUNTIME, CONTEST_BUILD_RUNTIME].includes(version),
+    `Use acdev ${REQUIRED_RUNTIME} or the contest build ${CONTEST_BUILD_RUNTIME}.`);
+  return parseToolchain(report, bun, version);
 }
 
 // Query the installed binary AND live session binaries. Merely upgrading the
@@ -111,11 +121,9 @@ export function parseInstalledTarget(report) {
 }
 
 export function assertAcceptanceTarget({ installed = false, run = execFileSync } = {}) {
-  const options = { encoding: 'utf8', timeout: 45000, maxBuffer: 65536,
-    stdio: ['ignore', 'pipe', 'pipe'] };
-  const toolchain = parseToolchain(run('acdev', ['--version'], options), run('bun', ['--version'], options));
+  const toolchain = parseToolchain(run('acdev', ['--version'], probeOptions), run('bun', ['--version'], probeOptions));
   const target = installed
-    ? parseInstalledTarget(run('acdev', ['vm', 'run', GUEST_VERSION_PROBE], options))
+    ? parseInstalledTarget(run('acdev', ['vm', 'run', GUEST_VERSION_PROBE], probeOptions))
     : null;
   return { observedAt: new Date().toISOString(), requiredRuntime: REQUIRED_RUNTIME,
     kind: installed ? 'installed-system' : 'paired-native-toolchain', toolchain, target,
@@ -124,8 +132,13 @@ export function assertAcceptanceTarget({ installed = false, run = execFileSync }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
-    assert.ok(process.argv.slice(2).every(arg => arg === '--installed'), 'Usage: target-version.mjs [--installed]');
-    console.log(JSON.stringify(assertAcceptanceTarget({ installed: process.argv.includes('--installed') }), null, 2));
+    const args = process.argv.slice(2);
+    assert.ok(args.length === 0 || (args.length === 1 && ['--installed', '--build'].includes(args[0])),
+      'Usage: target-version.mjs [--installed | --build]');
+    const result = args[0] === '--build'
+      ? parseBuildToolchain(execFileSync('acdev', ['--version'], probeOptions), execFileSync('bun', ['--version'], probeOptions))
+      : assertAcceptanceTarget({ installed: args[0] === '--installed' });
+    console.log(JSON.stringify(result, null, 2));
   } catch (error) {
     console.error(`Target version preflight refused: ${error.message}`);
     process.exitCode = 1;

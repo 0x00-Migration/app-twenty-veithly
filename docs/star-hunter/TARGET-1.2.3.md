@@ -1,7 +1,9 @@
 # Exact 1.2.3 toolchain and independently pinned OS integration
 
-The entrant requires **acdev/SDK/paired development runtime 1.2.3**, not an older
-release or `latest`. All three are checked on the controller and in the guest.
+The historical QA fixture requires **acdev/SDK/paired development runtime
+1.2.3** on both controller and guest. Source builds also support the exact
+competition release **1.2.3-ces.11**. Neither path accepts a mixed toolchain or
+a floating `latest` version.
 The OS session program **acdes is a different, independently versioned product**.
 Requiring it to print `acdes 1.2.3` was an incorrect extra condition in the first
 version of this repository's guard, not a requirement established by the SDK.
@@ -16,7 +18,13 @@ a passing business workflow, or an organizer-confirmed evaluation image.
 
 ## Mandatory preflight
 
-On the build/native-QA host:
+For a source build (either supported toolchain):
+
+```sh
+node scripts/qa/target-version.mjs --build
+```
+
+For historical native QA (exact stock 1.2.3):
 
 ```sh
 node scripts/qa/target-version.mjs
@@ -28,8 +36,8 @@ On the controller of a running, isolated installed-system VM:
 node scripts/qa/target-version.mjs --installed
 ```
 
-The first command checks all three lines of `acdev --version`, contract level 1
-and the pinned build/QA Bun 1.4.5. The second additionally verifies the guest's
+Each command checks all three lines of `acdev --version`, contract level 1,
+and Bun 1.4.5. `--installed` additionally verifies the historical guest's
 own exact CLI/SDK/paired runtime, its executable hash, Linux/x86_64, pinned system
 package versions, and both the installed and live acdes binary versions/hashes.
 It excludes the shell wrapper and fails without a live system runtime. Replacing
@@ -41,9 +49,9 @@ Checks are bounded and read-only. Package inspection uses only `pacman -Q`, not
 installation or update commands. They run before session attachment, login
 credential reads, native input or fixture writes in the acceptance entrypoints.
 There is no legacy bypass. Native-only fixture/action drivers reject a VM target
-rather than silently exercising a different session. CI and `scripts/build.sh`
-also enforce the exact CLI/SDK/paired-runtime versions; the native launcher
-checks them inside its container before starting the application.
+rather than silently exercising a different session. CI remains pinned to stock 1.2.3. `scripts/build.sh` uses `--build` to allow the
+two explicit, internally matched toolchains. This flag is not used by the
+installed QA harness and does not change its pinned image or runtime checks.
 
 ## Official sources, kept separate
 

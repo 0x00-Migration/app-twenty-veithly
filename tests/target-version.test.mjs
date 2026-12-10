@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { assertAcceptanceTarget, GUEST_VERSION_PROBE, parseInstalledTarget, parseToolchain } from '../scripts/qa/target-version.mjs';
+import { assertAcceptanceTarget, GUEST_VERSION_PROBE, parseBuildToolchain, parseInstalledTarget, parseToolchain } from '../scripts/qa/target-version.mjs';
 import { SYSTEM_TARGET } from '../scripts/qa/system-target.mjs';
 
 const report = '1.2.3\nsdk 1.2.3 (contract level 1)\nacdev 1.2.3 (contract level 1): /opt/acdev/versions/1.2.3/libexec/acdev\n';
@@ -24,6 +24,18 @@ test('acceptance requires exact CLI, SDK, paired executable version, contract an
     assert.throws(() => parseToolchain(invalid, '1.4.5'));
   }
   assert.throws(() => parseToolchain(report, '1.4.4'));
+});
+
+test('source builds accept the exact contest toolchain without relaxing historical acceptance', () => {
+  const contest = report.replaceAll('1.2.3', '1.2.3-ces.11');
+  assert.equal(parseBuildToolchain(contest, '1.4.5').runtime, '1.2.3-ces.11');
+  assert.equal(parseBuildToolchain(report, '1.4.5').runtime, '1.2.3');
+  for (const invalid of [contest.replaceAll('ces.11', 'ces.7'), contest.replace('sdk 1.2.3-ces.11', 'sdk 1.2.3'),
+    contest.replace('acdev 1.2.3-ces.11', 'acdev 1.2.3'), contest.replaceAll('contract level 1', 'contract level 2')]) {
+    assert.throws(() => parseBuildToolchain(invalid, '1.4.5'));
+  }
+  assert.throws(() => parseBuildToolchain(contest, '1.4.4'));
+  assert.throws(() => parseToolchain(contest, '1.4.5'), /exactly 1\.2\.3/);
 });
 
 test('an installed but unloadable native runtime remains refused with its loader diagnostic', () => {

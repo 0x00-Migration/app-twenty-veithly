@@ -2,7 +2,7 @@
 
 将 **Twenty 社区版 v0.32.0** 迁移为 Dopame OS 本地应用，随包提供 PostgreSQL、Redis、Twenty API 和后台 worker。安装后从 **应用 → Twenty CRM** 打开，使用本地邮箱密码创建账号与工作区，完成公司、联系人、商机、看板、自定义字段和 CSV 导入。
 
-**acdev、SDK 和配对开发运行时固定为 1.2.3。** 已验证生产源码 `860be07` 完成独立源码构建，以及固定官方镜像上的普通用户干净安装、同工作区两轮核心业务和两次完整退出重开。构建、安装及持久化回执见[发布验证](docs/star-hunter/evidence/release-860be07/README.md)。
+**赛事环境：`acdev 1.2.3-ces.11` / 12 月 9 日 x86_64 修复镜像。** 实装 `707cc37` 的比赛包后，五项核心功能通过，同一工作区运行两轮、两次退出重开后数据仍可读回。原 `1.2.3` 的独立验证见[发布记录](docs/star-hunter/evidence/release-860be07/README.md)。
 
 ## 版本与运行环境
 
@@ -10,10 +10,10 @@
 | --- | --- |
 | Twenty 社区版 | `v0.32.0` / `9cb4093b264af2a4f2edc8d2497fcd1e63a089d0` |
 | 目标架构 | Linux x86_64 |
-| acdev CLI / SDK / 配对开发运行时 | **1.2.3**，契约级别 1 |
+| acdev CLI / SDK / 配对开发运行时 | 构建支持 **1.2.3-ces.11** 或 **1.2.3**，三者版本须相同，契约级别 1 |
 | 构建及开发测试 Bun | **1.4.5** |
-| 安装集成镜像 | `dopameos-20261205T020004Z-x86_64.qcow2`，按 SHA-256 固定 |
-| 镜像系统组件 | acdes `0.2.1-ces.7`，Bun `1.4.4`；独立编号，按包版本及实际进程指纹核验 |
+| 历史安装集成镜像 | `dopameos-20261205T020004Z-x86_64.qcow2`，按 SHA-256 固定 |
+| 赛事修复镜像 | `dopameos-20261209-1-x86_64.qcow2`，acdes `0.2.1-ces.15`、系统 Bun `1.4.4` |
 | 应用资源声明 | `heapMb:512`；已测系统据此设置有限的 **2 GiB** 进程组上限 |
 
 [upstream.lock.json](upstream.lock.json) 固定上游 Git tree、锁文件、许可证和构建镜像；[目标检查](docs/star-hunter/TARGET-1.2.3.md)与 [system-target.mjs](scripts/qa/system-target.mjs)记录工具链和安装系统身份。
@@ -44,7 +44,7 @@ sh install-package.sh .
 
 ## 从干净源码构建
 
-构建机需要 Git、Node.js 22.3+、Bun 1.4.5、acdev 1.2.3，以及可构建和运行 `linux/amd64` 的 Docker / Buildx。建议为构建环境提供至少 6 GB 内存和足够磁盘。首次构建联网获取固定上游、冻结依赖和固定镜像；Docker 只用于构建及隔离测试。
+构建机需要 Git、Node.js 22.3+、Bun 1.4.5、acdev `1.2.3-ces.11` 或 `1.2.3`，以及可构建和运行 `linux/amd64` 的 Docker / Buildx。建议为构建环境提供至少 6 GB 内存和足够磁盘。首次构建联网获取固定上游、冻结依赖和固定镜像；Docker 只用于构建及隔离测试。
 
 Ubuntu 24.04 构建主机需要以下 SDK 原生运行库，与 CI 一致：
 
@@ -60,7 +60,7 @@ sudo apt-get install -y --no-install-recommends \
 git clone https://github.com/0x00-Migration/app-twenty-veithly.git
 cd app-twenty-veithly
 git checkout main
-acdev --version                     # CLI / SDK / runtime 均为 1.2.3
+node scripts/qa/target-version.mjs --build # 核对 CLI、SDK、配对运行时和 Bun
 bun --version                       # 1.4.5
 bun install --frozen-lockfile
 bun run build                       # 固定源码、服务、前后端、检查、打包、载荷审计
@@ -74,7 +74,7 @@ sh scripts/archive-package.sh artifacts/twenty-linux-x64.tar.gz
 sh scripts/verify-clean-source.sh HEAD
 ```
 
-`build/`、`vendor/`、`public/`、`.acde/` 均由源码重建；`.acde-sdk/` 是随仓库提交的固定 1.2.3 SDK 副本。Yarn 使用冻结锁文件、校验和及 TLS 检查，下载缓存位于 `.cache/yarn`；可用 `TWENTY_YARN_CACHE` 指定绝对缓存路径。
+`build/`、`vendor/`、`public/`、`.acde/` 均由源码重建；`.acde-sdk/` 保留固定的 1.2.3 类型声明。CES 打包时会提示声明版本不同；实际构建和运行仍使用 CES 工具链。Yarn 使用冻结锁文件、校验和及 TLS 检查，下载缓存位于 `.cache/yarn`；可用 `TWENTY_YARN_CACHE` 指定绝对缓存路径。
 
 ## 随包服务
 
@@ -133,7 +133,7 @@ sh scripts/verify-clean-source.sh HEAD
 | 干净安装与核心业务 | [安装系统测试](https://github.com/0x00-Migration/app-twenty-veithly/actions/runs/48111305287)通过普通用户安装、系统启动器、新账号与工作区、双轮关联记录、真实拖放、自定义字段和原生 CSV 导入。 |
 | 数据与资源 | 两次完整退出重开后两轮数据和日期偏好保留；三次服务就绪／关闭成对，系统有限资源策略与清单声明一致，采样无 OOM。 |
 | 发布包原生复验 | [同一发布包](docs/star-hunter/evidence/release-860be07/native/suite.txt)在 1.2.3 原生开发运行时通过双轮业务、中文 CSV、四项本地工具、四个开发动作和两次完整重启。 |
-| 适配与 QA 单测 | [89 项通过](docs/star-hunter/evidence/release-860be07/unit-suite.txt)，覆盖认证、缓存、服务生命周期、工作区隔离和原生输入。 |
+| CES 源码复建 | `1.2.3-ces.11` 下 90 项单测、实际前后端构建及离线包测试通过。重建包在修复镜像中从系统启动器打开，读回两轮已有记录和设置。 |
 
 查看[重启后的应用画面](docs/star-hunter/evidence/release-860be07/installed/final-restored-screen.png) · [发布验证与测试范围](docs/star-hunter/evidence/release-860be07/README.md) · [QA 指南](scripts/qa/README.md)
 
