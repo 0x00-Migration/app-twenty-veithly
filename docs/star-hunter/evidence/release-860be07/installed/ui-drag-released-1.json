@@ -1,0 +1,104 @@
+{
+  "geometry": {
+    "from": {
+      "x": 233,
+      "y": 141
+    },
+    "to": {
+      "x": 667,
+      "y": 371
+    },
+    "expectedCardCentre": {
+      "x": 763,
+      "y": 458
+    },
+    "card": {
+      "height": 182,
+      "width": 200,
+      "x": 229,
+      "y": 137
+    },
+    "destination": {
+      "height": 642,
+      "width": 200,
+      "x": 663,
+      "y": 137
+    },
+    "viewport": {
+      "height": 800,
+      "width": 1280
+    }
+  },
+  "observed": {
+    "announcements": [
+      "\n    You have moved the item from position 1\n    in list 18e54752-0c5f-45ed-84fd-e52c48138f89\n    to list baab0b57-5cb6-4531-9c2d-10ef6ad90ea5\n    in position 2\n  "
+    ],
+    "cards": [
+      {
+        "id": "678ae415-fdd8-473d-b5a1-30481579f3ef",
+        "position": "fixed",
+        "rect": {
+          "height": 182,
+          "width": 200,
+          "x": 659.4319152832031,
+          "y": 309.0194396972656
+        },
+        "stage": "New stage",
+        "transform": "translate(434px, 40px)"
+      }
+    ],
+    "path": "/objects/opportunities",
+    "regions": [
+      {
+        "id": "18e54752-0c5f-45ed-84fd-e52c48138f89",
+        "name": "New stage",
+        "rect": {
+          "height": 642,
+          "width": 200,
+          "x": 229,
+          "y": 137
+        }
+      },
+      {
+        "id": "5319db44-63a5-4f17-8f0d-6796201b50a9",
+        "name": "Screening stage",
+        "rect": {
+          "height": 642,
+          "width": 200,
+          "x": 446,
+          "y": 137
+        }
+      },
+      {
+        "id": "baab0b57-5cb6-4531-9c2d-10ef6ad90ea5",
+        "name": "Meeting stage",
+        "rect": {
+          "height": 642,
+          "width": 200,
+          "x": 663,
+          "y": 137
+        }
+      },
+      {
+        "id": "e3aa72d5-8f36-4fd1-82d5-b9704abdce26",
+        "name": "Proposal stage",
+        "rect": {
+          "height": 642,
+          "width": 200,
+          "x": 880,
+          "y": 137
+        }
+      },
+      {
+        "id": "154ca2c3-fdd5-473f-92e5-6dcce5e601e5",
+        "name": "Customer stage",
+        "rect": {
+          "height": 642,
+          "width": 200,
+          "x": 1097,
+          "y": 137
+        }
+      }
+    ]
+  }
+}

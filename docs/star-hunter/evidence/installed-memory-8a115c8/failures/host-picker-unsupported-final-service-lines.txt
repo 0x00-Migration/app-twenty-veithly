@@ -1,0 +1,7 @@
+1361.769 I acde-child-out acde::host::child: [twenty#backend] [startup] starting: 正在初始化本地 PostgreSQL；完成后将保存到磁盘
+2551.581 I acde-child-out acde::host::child: [twenty#backend] [startup] starting: 正在启动本地 PostgreSQL
+6153.795 I acde-child-out acde::host::child: [twenty#backend] [startup] starting: 正在启动本地 Redis
+6742.241 I acde-child-out acde::host::child: [twenty#backend] [startup] migrating: 正在初始化或升级 CRM 数据结构
+9012.195 I acde-child-out acde::host::child: [twenty#backend] [startup] server: 正在启动 Twenty API
+12371.058 I acde-child-out acde::host::child: [twenty#backend] [startup] worker: 正在启动后台任务处理器
+14258.914 I acde-child-out acde::host::child: [twenty#backend] [startup] ready: Twenty 已就绪

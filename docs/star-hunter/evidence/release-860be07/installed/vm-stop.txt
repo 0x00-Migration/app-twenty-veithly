@@ -1,0 +1,1 @@
+acdev vm: powered off: acdevd ran systemctl poweroff

@@ -1,0 +1,24 @@
+{
+  "picker": {
+    "app": "xdg-desktop-portal-gtk",
+    "focus": true,
+    "hidden": false,
+    "id": 4278190081,
+    "kind": "native",
+    "modal": false,
+    "mode": "window",
+    "parent": null,
+    "pid": 2519,
+    "rect": [
+      70,
+      34,
+      1203,
+      680
+    ],
+    "ref": "w4278190081",
+    "state": "normal",
+    "title": "All - Companies: 打开",
+    "z": 3
+  },
+  "path": "/tmp/twenty-acceptance-companies-1.csv"
+}

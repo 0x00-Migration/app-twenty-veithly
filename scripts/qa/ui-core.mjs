@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { installedDomWindow } from './os-dom-window.mjs';
 import { dragCoordinates } from './drag-geometry.mjs';
+import { boardObservation } from './board-observation.mjs';
 import { chooseInstalledCsv } from './os-file-picker.mjs';
 import { currentDateFormat, explicitYearFirst } from './date-preference.mjs';
 import { assertAcceptanceTarget } from './target-version.mjs';
@@ -156,22 +157,7 @@ try {
     const geometry = dragCoordinates(cardBox, destinationBox,
       await app.evaluate('({width:innerWidth,height:innerHeight})'));
     const { from, to } = geometry;
-    const observedBoard = async () => app.evaluate(name => {
-      const box = element => {
-        const r = element.getBoundingClientRect();
-        return { x: r.x, y: r.y, width: r.width, height: r.height };
-      };
-      return { path: location.pathname,
-      cards: Array.from(document.querySelectorAll('[data-rfd-draggable-id]')).filter(e => e.textContent?.includes(name)).map(e => ({
-        id: e.getAttribute('data-rfd-draggable-id'), stage: e.closest('[role="region"]')?.getAttribute('aria-label'),
-        rect: box(e), position: e.style.position, transform: e.style.transform,
-      })),
-      regions: Array.from(document.querySelectorAll('[role="region"]')).map(e => ({
-        name: e.getAttribute('aria-label'), id: e.getAttribute('data-rfd-droppable-id'), rect: box(e),
-      })),
-      announcements: Array.from(document.querySelectorAll('[aria-live]')).map(e => e.textContent).filter(Boolean),
-      };
-    }, opportunity);
+    const observedBoard = async () => app.evaluate(boardObservation(opportunity));
     const saveDrag = async stage => writeFile(join(output, `ui-drag-${stage}-${round}.json`),
       JSON.stringify({ geometry, observed: await observedBoard() }, null, 2), { flag: 'wx' });
     await saveDrag('before');

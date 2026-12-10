@@ -1,0 +1,8 @@
+{
+  "connected": true,
+  "focused": true,
+  "placeholder": "Name",
+  "tag": "TEXTAREA",
+  "valueAttributeMatches": false,
+  "valueMatchesExpected": true
+}

@@ -1,5 +1,21 @@
 # Migration work log
 
+## Main publication closure — 2026-12-10
+
+Recovered exact successful build `48110054018` and installed integration
+`48111305287` for production source `860be07`. The checksummed hosted artifact
+confirms fresh ordinary-user installation, both core UI rounds in one workspace,
+two complete application restarts, exact data/date-preference preservation and
+three ready/shutdown lifecycles. Resource samples match the manifest's finite
+2 GiB group policy. See [release-860be07](evidence/release-860be07/README.md).
+
+The root README is now a current installation/build/feature guide instead of
+a chronology of old blockers. Detailed scope and historical failures stay in
+the evidence and acceptance documents. The outstanding native QA string/function
+mismatch is corrected without changing production inputs; all **89 unit tests**
+pass. The new published-package native run is recorded separately on completion.
+Actual Dopa operation and system approval still require independent evidence.
+
 ## Independent system identity correction — 2026-12-07
 
 Corrected the unjustified `acdes == acdev version` requirement. Exact 1.2.3

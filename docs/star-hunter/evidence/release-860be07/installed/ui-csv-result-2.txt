@@ -1,0 +1,238 @@
+READ-ONLY DOM TRANSCRIPT; NOT A SYSTEM SEMANTIC TREE
+Star Hunter Installed OS
+Search
+Settings
+Workspace
+People
+Companies
+Opportunities
+Tasks
+Notes
+Companies
+All
+· 11
+Filter
+Sort
+Options
+	
+	
+Name
+	
+Domain Name
+	
+Created by
+	
+Account Owner
+	
+Creation date
+	
+Employees
+	
+Linkedin
+	
+Address
+	
+QA Installed Source Note 1
+	
+QA Installed Source Note 2
+	
+	
+	
+Q
+QA CSV Installed Cliff Workshop 2
+	
+	
+QA Installed OS
+	
+	
+1 minute ago
+	
+34
+	
+	
+	
+	
+	
+	
+	
+Q
+QA CSV Installed Harbor Studio 2
+	
+	
+QA Installed OS
+	
+	
+1 minute ago
+	
+12
+	
+	
+	
+	
+	
+	
+	
+Q
+QA Installed Harbor Labs 2
+	
+	
+Q
+QA Installed OS
+	
+	
+3 minutes ago
+	
+	
+	
+	
+	
+Showroom
+	
+	
+	
+Q
+QA CSV Installed Cliff Workshop
+	
+	
+QA Installed OS
+	
+	
+4 minutes ago
+	
+34
+	
+	
+	
+	
+	
+	
+	
+Q
+QA CSV Installed Harbor Studio
+	
+	
+QA Installed OS
+	
+	
+4 minutes ago
+	
+12
+	
+	
+	
+	
+	
+	
+	
+Q
+QA Installed Harbor Labs 1
+	
+	
+Q
+QA Installed OS
+	
+	
+5 minutes ago
+	
+	
+	
+	
+Showroom
+	
+	
+	
+	
+A
+Airbnb
+	
+airbnb.com
+	
+System
+	
+	
+5 minutes ago
+	
+5,000
+	
+	
+888 Brannan St, San Francisco, United States
+	
+	
+	
+	
+	
+Q
+Qonto
+	
+qonto.com
+	
+System
+	
+	
+5 minutes ago
+	
+800
+	
+	
+18 rue de navarrin, Paris, France
+	
+	
+	
+	
+	
+S
+Stripe
+	
+stripe.com
+	
+System
+	
+	
+5 minutes ago
+	
+8,000
+	
+	
+Eutaw Street, Dublin, Ireland
+	
+	
+	
+	
+	
+F
+Figma
+	
+figma.com
+	
+System
+	
+	
+5 minutes ago
+	
+800
+	
+	
+760 Market St, Floor 10, San Francisco, United States
+	
+	
+	
+	
+	
+N
+Notion
+	
+notion.com
+	
+System
+	
+	
+5 minutes ago
+	
+400
+	
+	
+2300 Harrison St, San Francisco, United States
+	
+	
+	
+Dopame tools

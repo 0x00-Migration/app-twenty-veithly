@@ -1,0 +1,121 @@
+/home/runner/work/_temp/published-package/twenty-linux-x64-860be079a92e3dc8e3283355ccd0817233d4150f.tar.gz: OK
+/home/runner/work/_temp/official-image.qcow2: OK
+acdev vm: --audio host: this QEMU has neither the pipewire nor the pa audio driver (qemu-system -audiodev help): the guest sound card is silent
+acdev vm: new overlay disk on /home/runner/work/_temp/official-image.qcow2
+acdev vm: qemu is running (pid 3634); serial log /home/runner/work/_temp/twenty-installed-vm/logs/serial.log
+acdev vm: waiting up to 300 s for the guest agent (/home/runner/work/_temp/twenty-installed-vm/run/qga.sock); a line every 15 s
+acdev vm: the guest is ready; acdevd 0.5.0 answers over a forwarded port (127.0.0.1:38023)
+dir: /home/runner/work/_temp/twenty-installed-vm
+image: /home/runner/work/_temp/official-image.qcow2 (under the overlay disk)
+accelerator: KVM (this guest)
+guest: running (pid 3634), ready
+3D: off
+acdevd (over a forwarded port (127.0.0.1:38023)): 0.5.0
+serial log: /home/runner/work/_temp/twenty-installed-vm/logs/serial.log
+accelerator: KVM (this guest)
+acdev provision: the package database
+acdev provision: taking away what acdev push put over the packages
+acdev provision: acdes-screen-hold@renderD128.service runs a replaced acdes binary: restarting it
+acdev provision: acdes-system-keeper.service runs a replaced acdes binary: restarting it
+acdev provision: acdes-system-agent (enabled by the acdes package; enabled again in case an older one left it off)
+acdev provision: acdes-proxy (enabled by the acdes package; enabled again in case an older one left it off)
+acdev provision: the user tester
+acdev provision: acdev-guest-tools 1.2.3: acdevd, acdev-agent, the simulated hardware, the test sudo rules
+acdev provision: /usr/local/bin/acdevd (laid out before the package) is gone
+acdev provision: /etc/systemd/system/acdevd.service (laid out before the package) is gone
+acdev provision: sudo rules for tester: the dopame guest checks swap the environment of its session agent unit
+acdev provision: simulated hardware: packages, and the units /usr/lib/acdev has
+acdev provision: acdev-wifi.service is off
+acdev provision: acdev-bt.service is off
+acdev provision: acdev-battery.service is off
+acdev provision: greetd runs the acdes login screen
+acdev provision: restarting greetd
+acdev provision: done: log in as tester
+ok   guest (0.1 s): acdevd answers
+ok   login page (0.0 s): the greeter page answers
+ok   login (0.4 s): logged in: tester
+ok   desktop (4.6 s): the desktop page has loaded and answers
+ok   pages (4.1 s): 2 pages answer: backend:wallpaper-acompositor-1#1, desktop
+smoke passed in 10.2 s
+acdev vm: /home/runner/work/_temp/published-package/twenty-linux-x64-860be079a92e3dc8e3283355ccd0817233d4150f.tar.gz -> guest:/home/tester/twenty-verified-package.tar.gz
+acdev vm: scripts/qa/os-resources.sh -> guest:/tmp/twenty-qa-resources.sh
+/home/tester/twenty-verified-package.tar.gz: 成功
+Installed Twenty CRM for this desktop user: /home/tester/.local/share/acde/packages/twenty
+Open Applications → Twenty CRM. Private services and data initialize automatically.
+PASS fresh ordinary-user install; no external database or application configuration edits.
+Opening the actual application grid.
+Selecting the installed Twenty CRM entry from the actual grid.
+PASS actual Dopame OS launcher selected Twenty CRM and opened its installed application window.
+Installed startup migrating: 正在初始化或升级 CRM 数据结构
+Installed startup server: 正在启动 Twenty API
+Installed startup worker: 正在启动后台任务处理器
+Installed startup ready: Twenty 已就绪
+PASS installed OS package: real services ready and genuine sign-in control rendered.
+Focusing the actual Email input.
+Verified native text entry in Email; value not logged.
+Focusing the actual Password input.
+Verified native text entry in Password; value not logged.
+Submitted synthetic signup using real installed-OS runtime input.
+Focusing the actual Workspace name input.
+Verified native text entry in Workspace name; value not logged.
+Installed activation feedback: Preparing and verifying your local workspace (0 seconds). Keep this window open. No creation request is automatically repeated.
+Focusing the actual Tim input.
+Verified native text entry in Tim; value not logged.
+Focusing the actual Cook input.
+Verified native text entry in Cook; value not logged.
+PASS actual installed-OS UI: authenticated workspace created and Companies is actionable.
+PASS actual fullscreen app geometry settled.
+[UI round 1] create company, person and opportunity through upstream editors
+[UI round 1] drag the actual board card from New to Meeting
+[UI round 1] create and fill a custom text field
+[UI round 1] import a CSV through the native file picker and map both columns
+acdev vm: /home/runner/work/_temp/twenty-private-evidence/ui/companies-1.csv -> guest:/tmp/twenty-acceptance-companies-1.csv
+/home/runner/work/_temp/twenty-private-evidence/ui/portal-picker-1-opened.png
+/home/runner/work/_temp/twenty-private-evidence/ui/portal-picker-1-path-entered.png
+/home/runner/work/_temp/twenty-private-evidence/ui/portal-picker-1-closed.png
+[UI round 1] reopen records and verify fields, both relationships, stage and CSV values
+[UI round 1] explicit year-first date preference verified; lifecycle log establishes restart
+PASS real-window core Installed round 1; no new console errors; read-only DOM and official desktop-input evidence, not a system semantic-tree test; screenshot assertions not run.
+/home/runner/work/app-twenty-veithly/app-twenty-veithly/artifacts/installed-ci/round1-screen.png
+PASS installed Twenty supervisor/server/worker processes are gone.
+PASS installed application closed through the normal window control.
+Opening the actual application grid.
+Selecting the installed Twenty CRM entry from the actual grid.
+PASS actual Dopame OS launcher selected Twenty CRM and opened its installed application window.
+PASS same installed workspace restored through persisted UI session.
+PASS actual fullscreen app geometry settled.
+[UI round 1] reopen records and verify fields, both relationships, stage and CSV values
+[UI round 1] explicit year-first date preference verified; lifecycle log establishes restart
+PASS real-window core Installed round 1 persisted state; no new console errors; read-only DOM and official desktop-input evidence, not a system semantic-tree test; screenshot assertions not run.
+[UI round 2] create company, person and opportunity through upstream editors
+[UI round 2] drag the actual board card from New to Meeting
+[UI round 2] create and fill a custom text field
+[UI round 2] import a CSV through the native file picker and map both columns
+acdev vm: /home/runner/work/_temp/twenty-private-evidence/ui/companies-2.csv -> guest:/tmp/twenty-acceptance-companies-2.csv
+/home/runner/work/_temp/twenty-private-evidence/ui/portal-picker-2-opened.png
+/home/runner/work/_temp/twenty-private-evidence/ui/portal-picker-2-path-entered.png
+/home/runner/work/_temp/twenty-private-evidence/ui/portal-picker-2-closed.png
+[UI round 2] reopen records and verify fields, both relationships, stage and CSV values
+PASS real-window core Installed round 2; no new console errors; read-only DOM and official desktop-input evidence, not a system semantic-tree test; screenshot assertions not run.
+/home/runner/work/app-twenty-veithly/app-twenty-veithly/artifacts/installed-ci/round2-screen.png
+[UI round 1] reopen records and verify fields, both relationships, stage and CSV values
+[UI round 1] explicit year-first date preference verified; lifecycle log establishes restart
+PASS real-window core Installed round 1 persisted state; no new console errors; read-only DOM and official desktop-input evidence, not a system semantic-tree test; screenshot assertions not run.
+PASS installed Twenty supervisor/server/worker processes are gone.
+PASS installed application closed through the normal window control.
+Opening the actual application grid.
+Selecting the installed Twenty CRM entry from the actual grid.
+PASS actual Dopame OS launcher selected Twenty CRM and opened its installed application window.
+PASS same installed workspace restored through persisted UI session.
+PASS actual fullscreen app geometry settled.
+[UI round 1] reopen records and verify fields, both relationships, stage and CSV values
+[UI round 1] explicit year-first date preference verified; lifecycle log establishes restart
+PASS real-window core Installed round 1 persisted state; no new console errors; read-only DOM and official desktop-input evidence, not a system semantic-tree test; screenshot assertions not run.
+[UI round 2] reopen records and verify fields, both relationships, stage and CSV values
+PASS real-window core Installed round 2 persisted state; no new console errors; read-only DOM and official desktop-input evidence, not a system semantic-tree test; screenshot assertions not run.
+/home/runner/work/app-twenty-veithly/app-twenty-veithly/artifacts/installed-ci/final-restored-screen.png
+PASS installed Twenty supervisor/server/worker processes are gone.
+PASS installed application closed through the normal window control.
+PASS three real ready/shutdown cycles in the installed system.
+PASS installed pinned-image integration: genuine signup, same-workspace double core UI, two complete restarts, manifest-declared finite resource policy.
+No system-agent approval or organizer score is inferred.

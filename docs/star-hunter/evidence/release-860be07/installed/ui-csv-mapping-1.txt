@@ -1,0 +1,159 @@
+READ-ONLY DOM TRANSCRIPT; NOT A SYSTEM SEMANTIC TREE
+Star Hunter Installed OS
+Search
+Settings
+Workspace
+People
+Companies
+Opportunities
+Tasks
+Notes
+Companies
+All
+· 6
+Filter
+Sort
+Options
+Upload file
+2
+Match columns
+3
+Validate data
+Match Columns
+Select the correct field for each column you'd like to import.
+Imported data
+Twenty fields
+Company Name
+ex: QA CSV Installed Harbor Studio
+Name
+Employees
+ex: 12
+Employees
+Back
+Next Step
+	
+	
+Name
+	
+Domain Name
+	
+Created by
+	
+Account Owner
+	
+Creation date
+	
+Employees
+	
+Linkedin
+	
+Address
+	
+QA Installed Source Note 1
+	
+	
+	
+Q
+QA Installed Harbor Labs 1
+	
+	
+	
+	
+1 minute ago
+	
+	
+	
+	
+Showroom
+	
+	
+	
+A
+Airbnb
+	
+airbnb.com
+	
+System
+	
+	
+1 minute ago
+	
+5,000
+	
+	
+888 Brannan St, San Francisco, United States
+	
+	
+	
+	
+Q
+Qonto
+	
+qonto.com
+	
+System
+	
+	
+1 minute ago
+	
+800
+	
+	
+18 rue de navarrin, Paris, France
+	
+	
+	
+	
+S
+Stripe
+	
+stripe.com
+	
+System
+	
+	
+1 minute ago
+	
+8,000
+	
+	
+Eutaw Street, Dublin, Ireland
+	
+	
+	
+	
+F
+Figma
+	
+figma.com
+	
+System
+	
+	
+1 minute ago
+	
+800
+	
+	
+760 Market St, Floor 10, San Francisco, United States
+	
+	
+	
+	
+N
+Notion
+	
+notion.com
+	
+System
+	
+	
+1 minute ago
+	
+400
+	
+	
+2300 Harrison St, San Francisco, United States
+	
+	
+Dopame tools

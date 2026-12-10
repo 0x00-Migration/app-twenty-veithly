@@ -1,0 +1,38 @@
+READ-ONLY DOM TRANSCRIPT; NOT A SYSTEM SEMANTIC TREE
+Exit Settings
+User
+Profile
+Experience
+Accounts
+Emails
+Calendars
+Workspace
+General
+Members
+Data model
+Integrations
+Other
+Releases
+Logout
+Advanced:
+User
+/
+Experience
+Experience
+Appearance
+Aa
+Light
+Aa
+Dark
+Aa
+Aa
+System settings
+Date and time
+Configure how dates are displayed across the app
+Time zone
+System settings - (GMT+08:00) China Standard Time - Shanghai
+Date format
+2026 Dec 9
+Time format
+System Settings - 01:00
+Dopame tools

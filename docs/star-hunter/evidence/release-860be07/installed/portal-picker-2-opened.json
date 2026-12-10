@@ -1,0 +1,68 @@
+{
+  "before": [
+    {
+      "app": "twenty",
+      "focus": true,
+      "hidden": false,
+      "id": 4278190113,
+      "kind": "web",
+      "modal": false,
+      "mode": "window",
+      "parent": null,
+      "pid": 9676,
+      "rect": [
+        0,
+        0,
+        1280,
+        800
+      ],
+      "ref": "w4278190113",
+      "state": "fullscreen",
+      "title": "All - Companies",
+      "z": 2
+    },
+    {
+      "app": null,
+      "focus": false,
+      "hidden": false,
+      "id": 0,
+      "kind": "desktop",
+      "modal": false,
+      "mode": "desktop",
+      "parent": null,
+      "pid": 2438,
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ref": "w0",
+      "state": "normal",
+      "title": null,
+      "z": -1
+    }
+  ],
+  "picker": {
+    "app": "xdg-desktop-portal-gtk",
+    "focus": true,
+    "hidden": false,
+    "id": 4278190114,
+    "kind": "native",
+    "modal": false,
+    "mode": "window",
+    "parent": null,
+    "pid": 2530,
+    "rect": [
+      70,
+      34,
+      1203,
+      680
+    ],
+    "ref": "w4278190114",
+    "state": "normal",
+    "title": "All - Companies: 打开",
+    "z": 3
+  },
+  "path": "/tmp/twenty-acceptance-companies-2.csv"
+}

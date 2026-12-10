@@ -1,0 +1,97 @@
+2026-12-07T15:58:00Z
+scope=/user.slice/user-1001.slice/user@1001.service/acdes.slice/acdes-agents.slice/acdes-run-app::twenty:2389-9.scope
+
+=== memory.current ===
+1339670528
+
+=== memory.peak ===
+1406054400
+
+=== memory.high ===
+1932734464
+
+=== memory.max ===
+2147483648
+
+=== memory.events ===
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+sock_throttled 0
+
+=== memory types ===
+anon 1095483392
+file 204570624
+kernel 26136576
+slab 10096280
+pgscan 21715
+pgsteal 20837
+pgmajfault 63
+
+=== memory pressure ===
+some avg10=0.00 avg60=0.00 avg300=0.00 total=15251
+full avg10=0.00 avg60=0.00 avg300=0.00 total=10391
+
+=== process memory totals ===
+pid=3334 Name:	acdes VmRSS:	   30544 kB VmSwap:	       0 kB 
+Pss:               11220 kB Private_Clean:        92 kB Private_Dirty:      8892 kB Swap:                  0 kB 
+pid=3342 Name:	bwrap VmRSS:	    2112 kB VmSwap:	       0 kB 
+Pss:                 135 kB Private_Clean:         0 kB Private_Dirty:        48 kB Swap:                  0 kB 
+pid=3344 Name:	bwrap VmRSS:	    1336 kB VmSwap:	       0 kB 
+Pss:                 117 kB Private_Clean:         0 kB Private_Dirty:        52 kB Swap:                  0 kB 
+pid=3347 Name:	acdes VmRSS:	  494444 kB VmSwap:	       0 kB 
+Pss:              412836 kB Private_Clean:      3900 kB Private_Dirty:    384348 kB Swap:                  0 kB 
+pid=3349 Name:	acdes VmRSS:	   11196 kB VmSwap:	       0 kB 
+Pss:                8277 kB Private_Clean:         0 kB Private_Dirty:      8084 kB Swap:                  0 kB 
+pid=3365 Name:	bun VmRSS:	   62320 kB VmSwap:	       0 kB 
+Pss:               26130 kB Private_Clean:       160 kB Private_Dirty:     16824 kB Swap:                  0 kB 
+pid=3446 Name:	postgres VmRSS:	   24768 kB VmSwap:	       0 kB 
+Pss:               11648 kB Private_Clean:      8204 kB Private_Dirty:      1956 kB Swap:                  0 kB 
+pid=3451 Name:	postgres VmRSS:	    8300 kB VmSwap:	       0 kB 
+Pss:                 708 kB Private_Clean:         0 kB Private_Dirty:       284 kB Swap:                  0 kB 
+pid=3452 Name:	postgres VmRSS:	    8980 kB VmSwap:	       0 kB 
+Pss:                 776 kB Private_Clean:         0 kB Private_Dirty:       280 kB Swap:                  0 kB 
+pid=3454 Name:	postgres VmRSS:	    9460 kB VmSwap:	       0 kB 
+Pss:                1191 kB Private_Clean:         0 kB Private_Dirty:       264 kB Swap:                  0 kB 
+pid=3455 Name:	postgres VmRSS:	   11588 kB VmSwap:	       0 kB 
+Pss:                1167 kB Private_Clean:         0 kB Private_Dirty:       568 kB Swap:                  0 kB 
+pid=3456 Name:	postgres VmRSS:	   10832 kB VmSwap:	       0 kB 
+Pss:                1061 kB Private_Clean:         0 kB Private_Dirty:       520 kB Swap:                  0 kB 
+pid=3469 Name:	redis-server VmRSS:	   16752 kB VmSwap:	       0 kB 
+Pss:               14192 kB Private_Clean:      6204 kB Private_Dirty:      7936 kB Swap:                  0 kB 
+pid=3624 Name:	bun VmRSS:	  470852 kB VmSwap:	       0 kB 
+Pss:              429600 kB Private_Clean:      1124 kB Private_Dirty:    415612 kB Swap:                  0 kB 
+pid=3662 Name:	bun VmRSS:	  265388 kB VmSwap:	       0 kB 
+Pss:              224416 kB Private_Clean:       268 kB Private_Dirty:    211424 kB Swap:                  0 kB 
+pid=6455 Name:	postgres VmRSS:	   20536 kB VmSwap:	       0 kB 
+Pss:                3023 kB Private_Clean:         0 kB Private_Dirty:      1796 kB Swap:                  0 kB 
+pid=7163 Name:	postgres VmRSS:	   23156 kB VmSwap:	       0 kB 
+Pss:                3370 kB Private_Clean:         0 kB Private_Dirty:      1824 kB Swap:                  0 kB 
+pid=7167 Name:	postgres VmRSS:	   23224 kB VmSwap:	       0 kB 
+Pss:                3411 kB Private_Clean:         0 kB Private_Dirty:      1888 kB Swap:                  0 kB 
+pid=7170 Name:	postgres VmRSS:	   22556 kB VmSwap:	       0 kB 
+Pss:                3081 kB Private_Clean:         0 kB Private_Dirty:      1620 kB Swap:                  0 kB 
+pid=7171 Name:	postgres VmRSS:	   22608 kB VmSwap:	       0 kB 
+Pss:                3115 kB Private_Clean:         0 kB Private_Dirty:      1668 kB Swap:                  0 kB 
+pid=7172 Name:	postgres VmRSS:	   22316 kB VmSwap:	       0 kB 
+Pss:                3038 kB Private_Clean:         0 kB Private_Dirty:      1632 kB Swap:                  0 kB 
+pid=7173 Name:	postgres VmRSS:	   22984 kB VmSwap:	       0 kB 
+Pss:                3451 kB Private_Clean:         0 kB Private_Dirty:      1888 kB Swap:                  0 kB 
+pid=7174 Name:	postgres VmRSS:	   23092 kB VmSwap:	       0 kB 
+Pss:                3246 kB Private_Clean:         0 kB Private_Dirty:      1708 kB Swap:                  0 kB 
+pid=7175 Name:	postgres VmRSS:	   21808 kB VmSwap:	       0 kB 
+Pss:                2910 kB Private_Clean:         0 kB Private_Dirty:      1572 kB Swap:                  0 kB 
+pid=7500 Name:	postgres VmRSS:	   19860 kB VmSwap:	       0 kB 
+Pss:                2560 kB Private_Clean:         0 kB Private_Dirty:      1308 kB Swap:                  0 kB 
+pid=7501 Name:	postgres VmRSS:	   19876 kB VmSwap:	       0 kB 
+Pss:                2579 kB Private_Clean:         0 kB Private_Dirty:      1328 kB Swap:                  0 kB 
+pid=7502 Name:	postgres VmRSS:	   23596 kB VmSwap:	       0 kB 
+Pss:                3671 kB Private_Clean:       108 kB Private_Dirty:      1780 kB Swap:                  0 kB 
+pid=7509 Name:	postgres VmRSS:	   19648 kB VmSwap:	       0 kB 
+Pss:                2617 kB Private_Clean:         0 kB Private_Dirty:      1420 kB Swap:                  0 kB 
+
+manifest.heapMb=512 expected.memory.max=2147483648 expected.memory.high=1932734464
+PASS finite memory policy matches the installed application declaration; no OOM events in this lifecycle.

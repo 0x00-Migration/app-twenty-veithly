@@ -1,0 +1,6 @@
+ok   guest (0.1 s): acdevd answers
+ok   login page (0.0 s): the greeter page answers
+ok   login (0.4 s): logged in: tester
+ok   desktop (4.6 s): the desktop page has loaded and answers
+ok   pages (4.1 s): 2 pages answer: backend:wallpaper-acompositor-1#1, desktop
+smoke passed in 10.2 s

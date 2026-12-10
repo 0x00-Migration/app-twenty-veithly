@@ -1,0 +1,92 @@
+READ-ONLY DOM TRANSCRIPT; NOT A SYSTEM SEMANTIC TREE
+Exit Settings
+User
+Profile
+Experience
+Accounts
+Emails
+Calendars
+Workspace
+General
+Members
+Data model
+Integrations
+Other
+Releases
+Logout
+Advanced:
+Workspace
+/
+Objects
+/
+Companies
+Companies
+About
+Manage your object
+Companies
+Standard
+Fields
+Customise the fields available in the Company views and their display order in the Company detail view and menus.
+Name
+Field type
+Data type
+Active
+Account Owner
+Standard
+Workspace Member
+Address
+Standard
+Address
+ARR
+Standard
+Currency
+Attachments
+Standard
+Attachments
+Created by
+Standard
+Actor
+Creation date
+Standard
+Date and Time
+Deleted at
+Standard
+Date and Time
+Domain Name
+Standard
+Links
+Employees
+Standard
+Number
+ICP
+Standard
+True/False
+Last update
+Standard
+Date and Time
+Linkedin
+Standard
+Links
+Name
+Standard
+Text
+Notes
+Standard
+Note Targets
+Opportunities
+Standard
+Opportunities
+People
+Standard
+People
+QA Installed Source Note 1
+Custom
+Text
+Tasks
+Standard
+Task Targets
+X
+Standard
+Links
+Add Field
+Dopame tools

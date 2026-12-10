@@ -1,0 +1,24 @@
+2026-12-07T11:14:26Z
+scope=/user.slice/user-1001.slice/user@1001.service/acdes.slice/acdes-agents.slice/acdes-run-app::twenty:2390-9.scope
+
+=== memory.current ===
+986451968
+
+=== memory.peak ===
+1009991680
+
+=== memory.high ===
+966365184
+
+=== memory.max ===
+1073741824
+
+=== memory.events ===
+low 0
+high 1277618
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+sock_throttled 0
+PASS original installed 1 GiB hard limit; no OOM events in this application lifecycle.

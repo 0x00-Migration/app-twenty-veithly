@@ -1,0 +1,118 @@
+{
+  "build-receipt.json": {
+    "source": "artifacts/declared-memory-candidate/build-receipt.json",
+    "sha256": "98a0324a30560110ea96b1a2826128e3a3aded91fc3e6e99313e3c24e4fa00bd"
+  },
+  "package.sha256": {
+    "source": "artifacts/declared-memory-candidate/package.sha256",
+    "sha256": "7ffad9f7948ca701928a84cf93b03cd0486eeec1622960b195b2a4b398aeaf94"
+  },
+  "unit-suite.txt": {
+    "source": "artifacts/declared-memory-candidate/portal-picker-units.txt",
+    "sha256": "7da91b535135584bd1908a808124f4fb8235de7d06cbedefc912f83e77e8b084"
+  },
+  "failures/default-256-resources.txt": {
+    "source": "artifacts/installed-ci-preparation/run-47805738108/public/installed-ci/failure-resources.txt",
+    "sha256": "f997f0a762989ee13ac974161e8f085f03d286da4c2ba097cb5b0d6f40abda26"
+  },
+  "failures/heap-128-failure-resources.txt": {
+    "source": "artifacts/heap128-candidate/installed/installed-ci/failure-resources.txt",
+    "sha256": "5bdd1b8f7650936efc28a6707764f0b85d6be314113e24b1419a36e8073d2f9d"
+  },
+  "failures/heap-128-final-service-lines.txt": {
+    "source": "artifacts/heap128-candidate/installed/installed-ci/final-service-lines.txt",
+    "sha256": "1661511f8cf8ba77dfff157fb7692f259ac93c951618eee8dc05c1e464957cf1"
+  },
+  "failures/heap-128-target-identity.json": {
+    "source": "artifacts/heap128-candidate/installed/installed-ci/target-identity.json",
+    "sha256": "80e322b59bfcfb31996f1ae56a187199734dc181fcc09660218e8942db326e1c"
+  },
+  "failures/field-offscreen-failure-resources.txt": {
+    "source": "artifacts/declared-memory-candidate/installed/installed-ci/failure-resources.txt",
+    "sha256": "1cd6b45b0305bde65c4d0bd9af42cd66dad0dbeac9724afadf47723b8da0f1fe"
+  },
+  "failures/field-offscreen-final-service-lines.txt": {
+    "source": "artifacts/declared-memory-candidate/installed/installed-ci/final-service-lines.txt",
+    "sha256": "0785838f7e9725c46899e69d63ccaefb6ad1ccb1489dd9c43d4de04f5ff6e48f"
+  },
+  "failures/field-offscreen-target-identity.json": {
+    "source": "artifacts/declared-memory-candidate/installed/installed-ci/target-identity.json",
+    "sha256": "bb2f5f837c7a74bcc36ae38b062ba59b9acbc24fe9127c20701dbb9d90fb7ad7"
+  },
+  "failures/field-offscreen-page.txt": {
+    "source": "artifacts/declared-memory-candidate/installed/installed-ci/core-1-failure-1796658193957.txt",
+    "sha256": "4503534a88b42696e1ebac6dcab3a38c5ba51667b12043ba4fc3a89d66019d5c"
+  },
+  "failures/host-picker-unsupported-failure-resources.txt": {
+    "source": "artifacts/declared-memory-candidate/installed-field-search/installed-ci/failure-resources.txt",
+    "sha256": "5cf7ab2986ba70d38ba66e4cd198c43da83f425c51bf31e8bb1a361cd80d66c0"
+  },
+  "failures/host-picker-unsupported-final-service-lines.txt": {
+    "source": "artifacts/declared-memory-candidate/installed-field-search/installed-ci/final-service-lines.txt",
+    "sha256": "17a6194fffc4c3b33a37e85d6442956bcc24fc6a2f9ca5c7278290f0016aa18b"
+  },
+  "failures/host-picker-unsupported-target-identity.json": {
+    "source": "artifacts/declared-memory-candidate/installed-field-search/installed-ci/target-identity.json",
+    "sha256": "5756e4bd275ee924d77ddf659924be4ca6d1b10f136416d78c0f8768c20e0d0d"
+  },
+  "failures/host-picker-unsupported-page.txt": {
+    "source": "artifacts/declared-memory-candidate/installed-field-search/installed-ci/core-1-failure-1796658619475.txt",
+    "sha256": "b2258e94c5d4a799f364184d0c4fadc3a022da3095891e51b8848a9e29f0dc80"
+  },
+  "failures/mapping-ambiguity-failure-resources.txt": {
+    "source": "artifacts/declared-memory-candidate/installed-portal/installed-ci/failure-resources.txt",
+    "sha256": "9bc1c16e5bda03c0909a8bad3400b18ecca0f1e9a8541b2698f4c4e3cefd913f"
+  },
+  "failures/mapping-ambiguity-final-service-lines.txt": {
+    "source": "artifacts/declared-memory-candidate/installed-portal/installed-ci/final-service-lines.txt",
+    "sha256": "df92c6c217cbe02e12d340ba41fbe8eb1c4c569ace351e0c78f726126294eccf"
+  },
+  "failures/mapping-ambiguity-target-identity.json": {
+    "source": "artifacts/declared-memory-candidate/installed-portal/installed-ci/target-identity.json",
+    "sha256": "a1c3de6f8f429305dfdff1aa82ab78ca690fd98b7fd99a314bb7992378646ae6"
+  },
+  "failures/mapping-ambiguity-page.txt": {
+    "source": "artifacts/declared-memory-candidate/installed-portal/installed-ci/core-1-failure-1796659080340.txt",
+    "sha256": "ea0c07f089e0f108849876b4f0ea2d59793bc8b04723304b4d405cee02768376"
+  },
+  "portal/round1-opened.json": {
+    "source": "artifacts/declared-memory-candidate/installed-portal/installed-ci/portal-picker-1-opened.json",
+    "sha256": "142f3e929dee3f7a9ebdd4f88f0cd190f60794bbe34343b7b08ce229c4c268b7"
+  },
+  "portal/round1-opened.png": {
+    "source": "artifacts/declared-memory-candidate/installed-portal/installed-ci/portal-picker-1-opened.png",
+    "sha256": "668db37f9b75c664af371bd2866d11cba62188bfbd31b932211ce53073f539ee"
+  },
+  "portal/round1-path-entered.json": {
+    "source": "artifacts/declared-memory-candidate/installed-portal/installed-ci/portal-picker-1-path-entered.json",
+    "sha256": "e32bbd6ddeb6b7f9cda2afa62fa29550be3197ba117cda8f9fd6bba3e88c9d83"
+  },
+  "portal/round1-path-entered.png": {
+    "source": "artifacts/declared-memory-candidate/installed-portal/installed-ci/portal-picker-1-path-entered.png",
+    "sha256": "ead66563f71185c1ee1e0fe0fc7a99b0010ad51e3c7173ccae6868dfcb168e49"
+  },
+  "portal/round1-closed.json": {
+    "source": "artifacts/declared-memory-candidate/installed-portal/installed-ci/portal-picker-1-closed.json",
+    "sha256": "e32bbd6ddeb6b7f9cda2afa62fa29550be3197ba117cda8f9fd6bba3e88c9d83"
+  },
+  "portal/round1-closed.png": {
+    "source": "artifacts/declared-memory-candidate/installed-portal/installed-ci/portal-picker-1-closed.png",
+    "sha256": "18bb37b4240843acc6782feb08205901430b50b1b27d5ca21ceed4eb1c95529d"
+  },
+  "failures/heap128-ci.json": {
+    "source": "artifacts/heap128-candidate/installed-receipt.json",
+    "sha256": "1dbdd012d615a8ad2bfa80125b79ac92c7105de971f85de00d957cf2b13228fd"
+  },
+  "failures/field-offscreen-ci.json": {
+    "source": "artifacts/declared-memory-candidate/installed-receipt.json",
+    "sha256": "b823b5bc1be3d8e5bd95d1de8e68f859da51e5555fd549e4d320aeec1e37d777"
+  },
+  "failures/host-picker-ci.json": {
+    "source": "artifacts/declared-memory-candidate/installed-field-search-receipt.json",
+    "sha256": "fc6d1087536c2ac5d5421b8ba8ac5671efcf93a039ce6f4e84ef4e9f188fa14c"
+  },
+  "failures/portal-ci.json": {
+    "source": "artifacts/declared-memory-candidate/installed-portal-receipt.json",
+    "sha256": "980073ced0c873f30314936643755a71e8ecda35a5cd2b1424210c3bd2e55a12"
+  }
+}

@@ -1,0 +1,28 @@
+490.951 I acde-child-out acde::host::child: [twenty#backend] [startup] starting: 正在初始化本地 PostgreSQL；完成后将保存到磁盘
+1153.234 I acde-child-out acde::host::child: [twenty#backend] [startup] starting: 正在启动本地 PostgreSQL
+1486.860 I acde-child-out acde::host::child: [twenty#backend] [startup] starting: 正在启动本地 Redis
+1673.243 I acde-child-out acde::host::child: [twenty#backend] [startup] migrating: 正在初始化或升级 CRM 数据结构
+3855.880 I acde-child-out acde::host::child: [twenty#backend] [startup] server: 正在启动 Twenty API
+7647.815 I acde-child-out acde::host::child: [twenty#backend] [startup] worker: 正在启动后台任务处理器
+9903.413 I acde-child-out acde::host::child: [twenty#backend] [startup] ready: Twenty 已就绪
+130152.402 I acde-child-out acde::host::child: [twenty#backend] [startup] stopping: 正在保存数据并停止服务
+130214.580 I acde-child-out acde::host::child: [twenty#backend] 64:M 09 Dec 2026 00:57:25.248 # Redis is now ready to exit, bye bye...
+130514.591 I acde-child-out acde::host::child: [twenty#backend] [postgres] 2026-12-09 00:57:25.549 CST [48] LOG:  database system is shut down
+173.668 I acde-child-out acde::host::child: [twenty#backend] [startup] starting: 正在启动本地 PostgreSQL
+416.389 I acde-child-out acde::host::child: [twenty#backend] [startup] starting: 正在启动本地 Redis
+582.770 I acde-child-out acde::host::child: [twenty#backend] [startup] migrating: 正在初始化或升级 CRM 数据结构
+2089.227 I acde-child-out acde::host::child: [twenty#backend] [startup] server: 正在启动 Twenty API
+5264.162 I acde-child-out acde::host::child: [twenty#backend] [startup] worker: 正在启动后台任务处理器
+7409.294 I acde-child-out acde::host::child: [twenty#backend] [startup] ready: Twenty 已就绪
+151449.098 I acde-child-out acde::host::child: [twenty#backend] [startup] stopping: 正在保存数据并停止服务
+151509.355 I acde-child-out acde::host::child: [twenty#backend] [redis] 49:M 09 Dec 2026 01:00:00.263 # Redis is now ready to exit, bye bye...
+151623.130 I acde-child-out acde::host::child: [twenty#backend] [postgres] 2026-12-09 01:00:00.377 CST [32] LOG:  database system is shut down
+241.059 I acde-child-out acde::host::child: [twenty#backend] [startup] starting: 正在启动本地 PostgreSQL
+452.437 I acde-child-out acde::host::child: [twenty#backend] [startup] starting: 正在启动本地 Redis
+617.422 I acde-child-out acde::host::child: [twenty#backend] [startup] migrating: 正在初始化或升级 CRM 数据结构
+2065.451 I acde-child-out acde::host::child: [twenty#backend] [startup] server: 正在启动 Twenty API
+5183.075 I acde-child-out acde::host::child: [twenty#backend] [startup] worker: 正在启动后台任务处理器
+7293.372 I acde-child-out acde::host::child: [twenty#backend] [startup] ready: Twenty 已就绪
+54674.952 I acde-child-out acde::host::child: [twenty#backend] [startup] stopping: 正在保存数据并停止服务
+54708.230 I acde-child-out acde::host::child: [twenty#backend] 49:M 09 Dec 2026 01:00:58.256 # Redis is now ready to exit, bye bye...
+54762.426 I acde-child-out acde::host::child: [twenty#backend] [postgres] 2026-12-09 01:00:58.311 CST [32] LOG:  database system is shut down
