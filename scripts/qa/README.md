@@ -1,5 +1,14 @@
 # Development-only native renderer fixtures
 
+For the separate installed OS test, open **Actions → Installed OS integration
+(SDK 1.2.3) → Run workflow** on `main`. The prefilled source, build run and
+tar SHA-256 identify the [verified release](../../docs/star-hunter/evidence/release-860be07/README.md).
+To test a different archive or replace an expired artifact, set all three
+inputs from the same successful **Check and build** run. Use the digest of
+the inner `.tar.gz`, not the GitHub artifact ZIP digest. The guest uses an
+isolated KVM disk and synthetic records. This workflow is manual, not a step
+in the end-user installation.
+
 ## Required stable version
 
 Run `node scripts/qa/target-version.mjs` before native work. All acceptance

@@ -11,9 +11,14 @@ three ready/shutdown lifecycles. Resource samples match the manifest's finite
 
 The root README is now a current installation/build/feature guide instead of
 a chronology of old blockers. Detailed scope and historical failures stay in
-the evidence and acceptance documents. The outstanding native QA string/function
-mismatch is corrected without changing production inputs; all **89 unit tests**
-pass. The new published-package native run is recorded separately on completion.
+the evidence and acceptance documents. The QA observer was corrected without
+changing production inputs. All **89 unit tests** passed, as did the [main build
+for 707cc37](https://github.com/0x00-Migration/app-twenty-veithly/actions/runs/48484359790).
+The [published-package native suite](evidence/release-860be07/native/suite.txt)
+exited 0: both core rounds, two restarts, Unicode CSV, all four local tools
+and all four developer actions. The manual installed workflow now defaults to
+the archive verified in both runs; after artifact expiry, supply the matching
+source SHA, build run ID and tar SHA-256 from a new successful build together.
 Actual Dopa operation and system approval still require independent evidence.
 
 ## Independent system identity correction — 2026-12-07

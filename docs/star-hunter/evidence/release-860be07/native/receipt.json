@@ -1,0 +1,43 @@
+{
+  "applicationSource": "860be079a92e3dc8e3283355ccd0817233d4150f",
+  "qaScriptsMatchCommit": "707cc379fc6f9060e819aff9af7016ef857d6c24",
+  "sourceBuildRun": "48110054018",
+  "artifactId": "16189129104",
+  "artifactZipSha256": "ed4809e2d1277811237fe5006155b38b482cdfe86080ce155dc6db6dfeac2b9c",
+  "applicationTarSha256": "97580f3b7fd5f458a19524440c8db3d770ff7d7cf8dcda8b6ecd239f0a04f0f5",
+  "matchingPackageFingerprintEntries": 168,
+  "upstreamLockSha256": "909b0f7004e72048113d779bb6d1b5805c2af596fbe4064763f92db396c46a51",
+  "exitCode": 0,
+  "lifecycleCounts": {
+    "ready": 3,
+    "postgresShutdown": 3,
+    "redisExit": 3
+  },
+  "privateRuntimeLogSha256": "dd5017451f22a935cd1a1a9a287b53e46ab523bec221f8b91f76ecfe6ace5e4f",
+  "originalSuiteLogSha256": "4408bb2221153b1d74b437f7a8cd338f21e68c78dbe89f825781f7d761ab301c",
+  "nativeHardMemoryLimitBytes": 0,
+  "screenshotAssertionsRun": false,
+  "systemAgentApprovalVerified": false,
+  "publicFilesSha256": {
+    "container-state.txt": "ed79d7e4ad5a37a842b964530a50f660bd91cbd197b4a0d96fc1820b831d6667",
+    "core-1-console.json": "a25f84f287527a2b0955268192b48d4f57cf2cbbb05e5abec1a862a5d4b740c1",
+    "core-2-console.json": "a25f84f287527a2b0955268192b48d4f57cf2cbbb05e5abec1a862a5d4b740c1",
+    "exit-code": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "final-memory-budget.txt": "8326ea5cecfe2c8054a9b0512bdc7dc2c68e8f048fcffe10dff977cdd97320de",
+    "followup-task-receipt.json": "c39b0b7479643ddac969b72dd183fb14f4cacee67ed935870ce9d62e715c2ea4",
+    "native-action-receipts.json": "3d61a416886d517c0966ef960b6db7436ba9c85af1c88705722200105151e24a",
+    "package-fingerprint.json": "66b414699904fa0841068a944b0cb6b3673df8a1f4f7fb40f0adf709417ffbe9",
+    "qa-image.txt": "d99d20baed06519323d2ff869c774c31cecefd828b188aae6c556dc94701f9a4",
+    "record-routes-1.json": "30fe1accb1d95b88d3406f47694370fb35ffad095f33dca39d6220ca51948346",
+    "record-routes-2.json": "4211674b7153b09fe985e7d3be69d9a595f7ccc85af3dfcbc1b43f92ba8bfb1f",
+    "suite.txt": "c00f3e6770911006b9b0b449f5bde29be4d50c42f0a931724cf61bb29be9e00b",
+    "tool-core-changes.json": "5b9e86516d63794223390e08a4593329984841b0d1b0fd1bdfd7af056722e484",
+    "tool-forecast.json": "34a8e413b632a4c815e46587ddcd91233e2d795d6de3e0daaabfc2db44eb3f45",
+    "tool-relationship-audit.json": "74438689f001bf2ae11e2e68f9c144513a6074b5d140bb787278ae4619bca615",
+    "toolchain.txt": "8070b4e14d3484d3ad1c7fd3567d5e2dd4c2e95d431e179898ab71295a16af66",
+    "tools-console.json": "f03d769516dff6acdf43115dfcc46c6faf62ca1b2822b9a54bf2bf95b054b29d",
+    "tools-file-receipts.json": "e6b3439f87b016780f26b5fa08565ae00e0e020a1145d6a73936b45d32886c41",
+    "tools-restart-console.json": "550ea8367ea91f3f79e7fe516cf6d01a723c27ca71345e7150aa002b401aef08",
+    "unicode-csv-console.json": "550ea8367ea91f3f79e7fe516cf6d01a723c27ca71345e7150aa002b401aef08"
+  }
+}

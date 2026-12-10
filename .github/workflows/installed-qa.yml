@@ -6,17 +6,17 @@ on:
       package_source:
         description: 'Exact source SHA of a successful Check and build run'
         required: false
-        default: '237d55ea8ca7cb483617a5d02a2cc21ee89e5393'
+        default: '860be079a92e3dc8e3283355ccd0817233d4150f'
         type: string
       package_run:
         description: 'Successful Check and build run ID for that exact source'
         required: false
-        default: '47746773490'
+        default: '48110054018'
         type: string
       package_sha256:
         description: 'SHA-256 of the application tar from that run'
         required: false
-        default: 'd4ea09f906eb50d5f3895f617a549515a279115ad79bb197ed1bf6566c05468b'
+        default: '97580f3b7fd5f458a19524440c8db3d770ff7d7cf8dcda8b6ecd239f0a04f0f5'
         type: string
 
 permissions:
@@ -36,9 +36,9 @@ jobs:
       ACDEV_VM_TRANSPORT: tcp
       ACDEV_VM_MEMORY: 4G
       ACDEV_VM_CPUS: 2
-      QA_PACKAGE_SOURCE: ${{ inputs.package_source || '237d55ea8ca7cb483617a5d02a2cc21ee89e5393' }}
-      QA_PACKAGE_RUN: ${{ inputs.package_run || '47746773490' }}
-      QA_PACKAGE_SHA256: ${{ inputs.package_sha256 || 'd4ea09f906eb50d5f3895f617a549515a279115ad79bb197ed1bf6566c05468b' }}
+      QA_PACKAGE_SOURCE: ${{ inputs.package_source }}
+      QA_PACKAGE_RUN: ${{ inputs.package_run }}
+      QA_PACKAGE_SHA256: ${{ inputs.package_sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

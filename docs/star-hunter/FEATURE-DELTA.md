@@ -39,9 +39,9 @@
 4. **Relationships：** 用正常编辑控件让测试商机及其联系人属于不同公司，
    重新加载应出现公司不一致提示；保存报告，并确认检查没有改动原记录。
 
-已完成的提交级原生结果、实际文件回执和重启证明集中在
-[90abc99 证据](evidence/release-90abc99/README.md)。后续生产改动的窗口结果
-须以该提交自己的证据为准，不由这份操作说明推定通过。
+`860be07` 发布包已完成四项工具的原生窗口复验。查看[操作与重启日志](evidence/release-860be07/native/suite.txt)、
+[文件保存回执](evidence/release-860be07/native/tools-file-receipts.json)、[分币种结果](evidence/release-860be07/native/tool-forecast.json)、
+[快照差异](evidence/release-860be07/native/tool-core-changes.json)、[跟进任务关系](evidence/release-860be07/native/followup-task-receipt.json)和[关系报告](evidence/release-860be07/native/tool-relationship-audit.json)。
 
 ## 限制与数据保护
 

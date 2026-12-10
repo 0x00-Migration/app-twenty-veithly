@@ -62,10 +62,30 @@ that read-only observation and JSON-encodes the record name; no production
 application or business retry behavior changes. Two regression cases join the
 existing suite: [89 tests passed](unit-suite.txt).
 
-The actual published package is being rechecked separately with this QA fix;
-its new result is recorded only after completion. Historical native evidence
-for other releases is not substituted. Real Dopa operations and system-risk
-approvals remain separately tracked in [the acceptance scope](../../REMAINING-GATES.md).
+## Published package: native 1.2.3 rerun
+
+The [full native workflow](native/suite.txt) exited [0](native/exit-code) on
+the same [published archive](native/receipt.json) used by the installed test.
+The checkout was `860be07` with the two QA changes shown in the
+[fingerprint](native/package-fingerprint.json). The observer and UI driver
+match `707cc37` byte for byte. All 168 recorded package files matched the
+downloaded tar, and the upstream lock matched the repository. The public
+summary omits the local absolute output path. The [main build](https://github.com/0x00-Migration/app-twenty-veithly/actions/runs/48484359790)
+for `707cc37` passed independently.
+
+| Check | Evidence |
+| --- | --- |
+| Both business rounds, two complete restarts and Unicode CSV | [Round 1 record links](native/record-routes-1.json), [round 2 record links](native/record-routes-2.json), [CSV console](native/unicode-csv-console.json), [container exit](native/container-state.txt) |
+| Forecast and snapshot comparison | [Separate USD 72 and EUR 60 scenarios](native/tool-forecast.json), [one changed company name](native/tool-core-changes.json), [file receipts](native/tools-file-receipts.json) |
+| Follow-up and relationship review | [One task and target](native/followup-task-receipt.json), [cross-company mismatch](native/tool-relationship-audit.json), [restart console](native/tools-restart-console.json) |
+| Four developer actions | [Replies](native/native-action-receipts.json) include stable-ID reuse, stale-stage and workspace refusals, and Unicode text readback. |
+
+The app ran with the [paired Linux toolchain](native/toolchain.txt) and
+[no hard container memory limit](native/final-memory-budget.txt). This is
+separate from the installed system's 2 GiB samples. Synthetic reporting
+fixtures were prepared through the API, not counted as core UI steps. The
+native suite did not assert screenshots. Developer replies have `approved:false`;
+actual Dopa operations and system approvals are [tracked separately](../../REMAINING-GATES.md).
 
 ## Historical diagnostics
 

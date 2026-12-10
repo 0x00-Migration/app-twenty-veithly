@@ -123,18 +123,19 @@ sh scripts/verify-clean-source.sh HEAD
 | `set_opportunity_stage` | 按预期原阶段更新商机；过时阶段拒绝，同目标重复调用不再次写入。 | `risky` |
 | `set_company_text_field` | 创建自定义 TEXT 字段、填写并回读；校验字段定义及工作区。 | `risky` |
 
-三个写入动作均要求 `expectedWorkspaceId`，服务端校验它与认证工作区一致。参数定义见 [acde.config.jsonc](acde.config.jsonc)，开发调用复验见 [native-actions.mjs](scripts/qa/native-actions.mjs)。真实 Dopa 操作和系统风险审批独立记录在[验证范围](docs/star-hunter/REMAINING-GATES.md)，不以开发动作回执替代。
+先调用 `workspace_status` 获取当前工作区 ID。三个写入动作均要求 `expectedWorkspaceId`，服务端会核对该 ID 与登录会话。系统根据 `risky` 声明及当前策略决定是否需要审批。查看[参数定义](acde.config.jsonc)和[开发调用示例](scripts/qa/native-actions.mjs)。
 
 ## 验证结果
 
 | 范围 | 对应结果 |
 | --- | --- |
-| 源码构建与离线包 | `860be07` 的 Check and build `48110054018` 成功；包含实际前后端编译、载荷审计、普通用户安装、数据库与队列及完整重启测试。 |
-| 干净安装与核心业务 | 同提交的 Installed OS integration `48111305287` 成功；普通用户安装、系统启动器、新账号与工作区、双轮关联记录、真实拖放、自定义字段和原生 CSV 导入。 |
+| 源码构建与离线包 | [`860be07` 构建](https://github.com/0x00-Migration/app-twenty-veithly/actions/runs/48110054018)通过前后端编译、载荷审计、普通用户安装、数据库与队列及完整重启测试。 |
+| 干净安装与核心业务 | [安装系统测试](https://github.com/0x00-Migration/app-twenty-veithly/actions/runs/48111305287)通过普通用户安装、系统启动器、新账号与工作区、双轮关联记录、真实拖放、自定义字段和原生 CSV 导入。 |
 | 数据与资源 | 两次完整退出重开后两轮数据和日期偏好保留；三次服务就绪／关闭成对，系统有限资源策略与清单声明一致，采样无 OOM。 |
-| 适配与 QA 单测 | 本次提交收口运行 **89 项通过**；认证、缓存、服务生命周期、数据边界、原生输入及测试调用兼容性均有回归。 |
+| 发布包原生复验 | [同一发布包](docs/star-hunter/evidence/release-860be07/native/suite.txt)在 1.2.3 原生开发运行时通过双轮业务、中文 CSV、四项本地工具、四个开发动作和两次完整重启。 |
+| 适配与 QA 单测 | [89 项通过](docs/star-hunter/evidence/release-860be07/unit-suite.txt)，覆盖认证、缓存、服务生命周期、工作区隔离和原生输入。 |
 
-原始回执、包哈希、截图、测试环境和逐项结果保存在[发布验证目录](docs/star-hunter/evidence/release-860be07/README.md)。运行命令见 [QA 指南](scripts/qa/README.md)。历史回归过程集中保留于 `docs/star-hunter/evidence/`，不作为安装步骤。
+查看[重启后的应用画面](docs/star-hunter/evidence/release-860be07/installed/final-restored-screen.png) · [发布验证与测试范围](docs/star-hunter/evidence/release-860be07/README.md) · [QA 指南](scripts/qa/README.md)
 
 ## 迁移实现
 

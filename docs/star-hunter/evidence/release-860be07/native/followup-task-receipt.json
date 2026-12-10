@@ -1,0 +1,12 @@
+{
+  "task": {
+    "id": "5146ee34-504f-48b6-b8a1-dd506f29bf3f",
+    "title": "Follow up: QA Native Action Renewal",
+    "dueAt": "2026-12-11T06:04:23.260Z"
+  },
+  "target": {
+    "id": "02c36070-25a5-4591-987e-7442e07eddd0",
+    "taskId": "5146ee34-504f-48b6-b8a1-dd506f29bf3f",
+    "opportunityId": "eeea1569-4bc5-4908-bfb1-0b139354c0f5"
+  }
+}
